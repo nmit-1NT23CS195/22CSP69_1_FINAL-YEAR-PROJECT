@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from "react";
 import {
   Trophy, CheckCircle2, XCircle, ArrowRight, RotateCcw,
-  ArrowLeft, Target, TrendingUp, Zap, Star, BookOpen
+  ArrowLeft, Target, TrendingUp, Zap, Star, BookOpen, Sparkles
 } from "lucide-react";
 
-function ScoreRing({ score, size = 140 }) {
+function ScoreRing({ score, size = 130 }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -23,16 +23,12 @@ function ScoreRing({ score, size = 140 }) {
     // Track
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(255,255,255,0.06)";
+    ctx.strokeStyle = "rgba(36, 36, 36, 0.08)";
     ctx.lineWidth = 8;
     ctx.stroke();
 
     // Arc color
-    const color = score >= 70 ? "#34d399" : score >= 50 ? "#a78bfa" : score >= 30 ? "#fbbf24" : "#f87171";
-
-    // Glow
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 15;
+    const color = score >= 70 ? "#2E5A44" : score >= 50 ? "#A36F16" : "#942B2B";
 
     // Fill arc
     ctx.beginPath();
@@ -41,34 +37,27 @@ function ScoreRing({ score, size = 140 }) {
     ctx.lineWidth = 8;
     ctx.lineCap = "round";
     ctx.stroke();
-
-    ctx.shadowBlur = 0;
   }, [score, size]);
-
-  const color = score >= 70 ? "from-emerald-400 to-cyan-400"
-    : score >= 50 ? "from-purple-400 to-indigo-400"
-    : score >= 30 ? "from-amber-400 to-orange-400"
-    : "from-red-400 to-rose-400";
 
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <canvas ref={canvasRef} style={{ width: size, height: size }} />
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`text-3xl font-black bg-clip-text text-transparent bg-gradient-to-b ${color} tabular-nums leading-none`}>
+        <span className="text-3xl font-black text-charcoal tabular-nums leading-none">
           {Math.round(score)}
         </span>
-        <span className="text-[10px] font-bold text-zinc-600 mt-0.5 tracking-wider">/ 100</span>
+        <span className="text-[10px] font-bold text-charcoal-muted mt-0.5 tracking-wider">/ 100</span>
       </div>
     </div>
   );
 }
 
-function StatPill({ icon: Icon, label, value, accent }) {
+function StatPill({ icon: Icon, label, value, bg = "bg-[#FAF8FD]" }) {
   return (
-    <div className={`flex flex-col items-center p-4 rounded-2xl border ${accent} bg-white/[0.02]`}>
-      <Icon className="w-5 h-5 mb-2 text-zinc-400" />
-      <span className="text-2xl font-black text-white tabular-nums">{value}</span>
-      <span className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider mt-0.5">{label}</span>
+    <div className={`flex flex-col items-center p-3.5 rounded-2xl border border-[#242424]/8 ${bg}`}>
+      <Icon className="w-4 h-4 mb-1.5 text-charcoal-muted" />
+      <span className="text-xl font-black text-charcoal tabular-nums">{value}</span>
+      <span className="text-[10px] font-bold text-charcoal-muted uppercase tracking-wider mt-0.5">{label}</span>
     </div>
   );
 }
@@ -78,106 +67,115 @@ export default function QuizResult({ result, onStartNew, onBackToDashboard }) {
 
   const { quizScore, correct, total, questions, improvementTip } = result;
   const prsScore = Math.round(quizScore);
-  const grade = prsScore >= 90 ? { label: "Elite", emoji: "🏆", color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/20" }
-    : prsScore >= 70 ? { label: "Proficient", emoji: "⚡", color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20" }
-    : prsScore >= 50 ? { label: "Developing", emoji: "📈", color: "text-purple-400", bg: "bg-purple-500/10 border-purple-500/20" }
-    : { label: "Needs Work", emoji: "🔧", color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/20" };
+
+  const grade = prsScore >= 90
+    ? { label: "Elite", emoji: "🏆", bg: "bg-[#F8E9C8] border-[#EED9AC] text-charcoal" }
+    : prsScore >= 70
+      ? { label: "Proficient", emoji: "⚡", bg: "bg-[#DEECEC] border-[#C3DFDF] text-teal-deep" }
+      : prsScore >= 50
+        ? { label: "Developing", emoji: "📈", bg: "bg-[#FAF8FD] border-[#242424]/10 text-charcoal" }
+        : { label: "Needs Focus", emoji: "🔧", bg: "bg-[#FDE4D3] border-[#F9CCA9] text-peach-dark" };
 
   return (
-    <div className="max-w-2xl mx-auto">
-      {/* Header */}
-      <div className="relative rounded-3xl p-7 mb-4 border border-white/6 overflow-hidden"
-        style={{ background: 'rgba(14,14,22,0.9)', backdropFilter: 'blur(20px)' }}>
-        <div className="absolute -top-20 -right-20 w-60 h-60 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="max-w-2xl mx-auto animate-fade-up">
 
-        <div className="relative z-10 flex flex-col md:flex-row items-center gap-6">
-          {/* Score ring */}
-          <div className="flex-shrink-0 flex flex-col items-center">
+      {/* Main Results Card */}
+      <div className="bg-white rounded-[2rem] p-8 border border-[#242424]/8 shadow-soft-lg mb-5">
+        <div className="flex flex-col md:flex-row items-center gap-7">
+          {/* Score Ring */}
+          <div className="shrink-0 flex flex-col items-center">
             <ScoreRing score={prsScore} size={130} />
-            <div className={`mt-3 px-4 py-1.5 rounded-full border text-xs font-bold ${grade.bg} ${grade.color}`}>
+            <div className={`mt-2.5 px-3.5 py-1 rounded-full border text-xs font-black ${grade.bg}`}>
               {grade.emoji} {grade.label}
             </div>
           </div>
 
-          {/* Info */}
+          {/* Info Details */}
           <div className="flex-1 text-center md:text-left">
-            <div className="flex items-center gap-2 mb-2 justify-center md:justify-start">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Assessment Complete</span>
+            <div className="flex items-center gap-2 mb-1 justify-center md:justify-start">
+              <Trophy className="w-4 h-4 text-cream-deep" />
+              <span className="text-[10px] font-bold text-charcoal-muted uppercase tracking-widest">Assessment Completed</span>
             </div>
-            <h1 className="text-3xl font-black text-white tracking-tight mb-1">
+            <h1 className="text-3xl font-black text-charcoal tracking-tight mb-1">
               Diagnostic Analysis
             </h1>
-            <p className="text-zinc-400 text-sm mb-4">Technical Diagnostic · Module B · PlaceBuddy PRS</p>
+            <p className="text-charcoal-muted text-xs mb-4">Module Calibrated · Placement Readiness Profile</p>
 
-            {/* Stat pills */}
-            <div className="grid grid-cols-3 gap-2">
-              <StatPill icon={CheckCircle2} label="Correct" value={correct} accent="border-emerald-500/20" />
-              <StatPill icon={XCircle} label="Missed" value={total - correct} accent="border-red-500/20" />
-              <StatPill icon={Target} label="Score" value={`${prsScore}%`} accent="border-indigo-500/20" />
+            {/* Stat Pills */}
+            <div className="grid grid-cols-3 gap-2.5">
+              <StatPill icon={CheckCircle2} label="Correct" value={correct} bg="bg-[#EAF4EE]" />
+              <StatPill icon={XCircle} label="Missed" value={total - correct} bg="bg-[#FFF2EB]" />
+              <StatPill icon={Target} label="Score" value={`${prsScore}%`} bg="bg-[#FAF8FD]" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* PRS Badge */}
-      <div className="rounded-2xl p-4 mb-4 border border-indigo-500/15 bg-indigo-500/5 backdrop-blur-sm flex items-center gap-4">
-        <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0">
-          <Zap className="w-5 h-5 text-indigo-400" />
+      {/* PRS Updated Banner */}
+      <div className="rounded-2xl p-4 mb-4 border border-[#C3DFDF] bg-[#DEECEC]/60 flex items-center gap-3.5 shadow-soft-sm">
+        <div className="w-9 h-9 rounded-xl bg-white border border-[#C3DFDF] flex items-center justify-center shrink-0 shadow-soft-sm">
+          <Zap className="w-5 h-5 text-teal-deep fill-teal-deep" />
         </div>
-        <div className="flex-1">
-          <p className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-0.5">PRS Updated</p>
-          <p className="text-sm text-zinc-300">Your Q10 metric has been saved: <span className="font-bold text-indigo-300">{prsScore}/100</span> · Return to Dashboard to view your full PRS profile.</p>
+        <div className="flex-1 min-w-0">
+          <p className="text-[11px] font-bold text-teal-deep uppercase tracking-widest mb-0.5">PRS Metric Synced</p>
+          <p className="text-xs text-charcoal font-medium">
+            Your Q10 assessment score (<span className="font-bold">{prsScore}/100</span>) is now active in your dashboard.
+          </p>
         </div>
       </div>
 
-      {/* Improvement tip */}
+      {/* Improvement Tip */}
       {improvementTip && (
-        <div className="rounded-2xl p-4 mb-4 border border-purple-500/15 bg-purple-500/5 backdrop-blur-sm flex items-start gap-3">
-          <BookOpen className="w-4 h-4 text-purple-400 flex-shrink-0 mt-0.5" />
+        <div className="rounded-2xl p-4 mb-5 border border-[#EED9AC] bg-[#F8E9C8]/70 flex items-start gap-3 shadow-soft-sm">
+          <BookOpen className="w-4 h-4 text-charcoal shrink-0 mt-0.5" />
           <div>
-            <p className="text-[10px] font-bold text-purple-400 uppercase tracking-widest mb-1">Engine Assessment</p>
-            <p className="text-sm text-zinc-300 leading-relaxed">{improvementTip}</p>
+            <p className="text-[10px] font-bold text-charcoal uppercase tracking-widest mb-1">Engine Feedback</p>
+            <p className="text-xs text-charcoal leading-relaxed font-medium">{improvementTip}</p>
           </div>
         </div>
       )}
 
-      {/* Question Review */}
-      <div className="rounded-3xl border border-white/5 overflow-hidden"
-        style={{ background: 'rgba(14,14,22,0.85)', backdropFilter: 'blur(20px)' }}>
-        <div className="px-6 py-4 border-b border-white/5 flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-zinc-500" />
-          <span className="text-xs font-bold text-zinc-500 uppercase tracking-widest">Forensic Question Review</span>
+      {/* Question Review Card */}
+      <div className="bg-white rounded-3xl border border-[#242424]/8 shadow-soft overflow-hidden mb-6">
+        <div className="px-6 py-4 border-b border-[#242424]/6 flex items-center gap-2 bg-[#FAF8FD]">
+          <TrendingUp className="w-4 h-4 text-charcoal" />
+          <span className="text-xs font-extrabold text-charcoal uppercase tracking-wider">Detailed Question Review</span>
         </div>
 
-        <div className="max-h-[420px] overflow-y-auto divide-y divide-white/5">
+        <div className="max-h-[420px] overflow-y-auto divide-y divide-[#242424]/6">
           {questions.map((q, index) => (
-            <div key={index} className={`p-5 transition-colors ${q.isCorrect ? 'hover:bg-emerald-500/3' : 'hover:bg-red-500/3'}`}>
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex items-start gap-3">
-                  <div className={`w-6 h-6 rounded-lg flex-shrink-0 flex items-center justify-center text-[10px] font-black mt-0.5 ${q.isCorrect ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' : 'bg-red-500/10 border border-red-500/20 text-red-400'}`}>
+            <div key={index} className="p-5 hover:bg-[#FAF8FD] transition-colors">
+              <div className="flex items-start justify-between gap-3 mb-2.5">
+                <div className="flex items-start gap-2.5">
+                  <div className={`w-6 h-6 rounded-lg shrink-0 flex items-center justify-center text-[10px] font-black mt-0.5 ${
+                    q.isCorrect ? 'bg-[#EAF4EE] text-emerald-800 border border-[#B2D8C0]' : 'bg-[#FFF2EB] text-peach-dark border border-[#F9CCA9]'
+                  }`}>
                     {index + 1}
                   </div>
-                  <p className="font-semibold text-white text-sm leading-snug">{q.question}</p>
+                  <p className="font-bold text-charcoal text-sm leading-snug">{q.question}</p>
                 </div>
-                <span className={`flex-shrink-0 p-1 rounded-lg ${q.isCorrect ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>
-                  {q.isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+                <span className="shrink-0">
+                  {q.isCorrect ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  ) : (
+                    <XCircle className="w-4 h-4 text-red-500" />
+                  )}
                 </span>
               </div>
 
-              <div className="ml-9 space-y-1">
-                <div className="flex items-center gap-2 text-xs font-mono text-zinc-500">
-                  <span className="text-zinc-700">Your answer:</span>
-                  <span className={q.isCorrect ? 'text-emerald-400 font-semibold' : 'text-red-400 font-semibold'}>{q.userAnswer}</span>
+              <div className="ml-8 space-y-1">
+                <div className="flex items-center gap-2 text-xs font-mono">
+                  <span className="text-charcoal-muted">Your answer:</span>
+                  <span className={q.isCorrect ? 'text-emerald-700 font-bold' : 'text-peach-dark font-bold'}>{q.userAnswer}</span>
                 </div>
                 {!q.isCorrect && (
                   <div className="flex items-center gap-2 text-xs font-mono">
-                    <span className="text-zinc-700">Correct:</span>
-                    <span className="text-emerald-400 font-semibold">{q.answer}</span>
+                    <span className="text-charcoal-muted">Correct answer:</span>
+                    <span className="text-emerald-700 font-bold">{q.answer}</span>
                   </div>
                 )}
-                <div className="mt-2 p-3 rounded-xl bg-white/[0.02] border border-white/5 text-xs text-zinc-500 leading-relaxed">
-                  <span className="font-bold text-zinc-400 mr-1">Explanation:</span>
+                <div className="mt-2 p-3 rounded-xl bg-[#FAF8FD] border border-[#242424]/6 text-xs text-charcoal-muted leading-relaxed font-sans">
+                  <span className="font-bold text-charcoal mr-1">Explanation:</span>
                   {q.explanation}
                 </div>
               </div>
@@ -186,11 +184,11 @@ export default function QuizResult({ result, onStartNew, onBackToDashboard }) {
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="flex flex-col sm:flex-row gap-3 mt-4">
+      {/* Action Buttons */}
+      <div className="flex flex-col sm:flex-row gap-3">
         <button
           onClick={onStartNew}
-          className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-3.5 px-6 rounded-2xl transition-all duration-200 shadow-[0_0_20px_rgba(168,85,247,0.2)]"
+          className="flex-1 flex items-center justify-center gap-2 bg-charcoal hover:bg-black text-white font-bold py-3.5 px-6 rounded-2xl transition-all shadow-button hover:shadow-button-hover active:scale-[0.99] text-xs"
         >
           <RotateCcw className="w-4 h-4" />
           Retake Assessment
@@ -198,13 +196,14 @@ export default function QuizResult({ result, onStartNew, onBackToDashboard }) {
         {onBackToDashboard && (
           <button
             onClick={onBackToDashboard}
-            className="flex-1 flex items-center justify-center gap-2 border border-white/6 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/10 text-zinc-400 hover:text-white font-semibold py-3.5 px-6 rounded-2xl transition-all duration-200"
+            className="flex-1 flex items-center justify-center gap-2 border border-[#242424]/10 bg-white hover:bg-[#FAF8FD] text-charcoal font-bold py-3.5 px-6 rounded-2xl transition-all shadow-soft-sm text-xs"
           >
             <ArrowLeft className="w-4 h-4" />
             Return to Dashboard
           </button>
         )}
       </div>
+
     </div>
   );
 }
