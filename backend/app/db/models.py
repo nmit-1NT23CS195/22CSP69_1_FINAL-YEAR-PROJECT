@@ -75,7 +75,7 @@ ix_aptitude_lookup      -- composite (category, difficulty); primary cache acces
    metrics, vision metrics) for downstream PRS engine consumption.
 """
 
-from sqlalchemy import Column, DateTime, Float, Integer, String, Text, JSON, Index
+from sqlalchemy import Column, DateTime, Float, Integer, String, Text, JSON, Index, inspect, text
 from sqlalchemy.sql import func
 from app.db.database import Base
 
@@ -235,12 +235,14 @@ class InterviewResult(Base):
 
     __tablename__ = "interview_results"
 
-    id              = Column(Integer,  primary_key=True, index=True, autoincrement=True)
-    user_id         = Column(String(255), nullable=False, server_default="anonymous")
-    target_role     = Column(String(120), nullable=False)
-    overall_score   = Column(Float,       nullable=False)
-    detailed_report = Column(JSON,        nullable=False)   # full report dict
-    created_at      = Column(
+    id               = Column(Integer,     primary_key=True, index=True, autoincrement=True)
+    user_id          = Column(String(255), nullable=False, default="anonymous", server_default="anonymous")
+    target_role      = Column(String(120), nullable=False)
+    difficulty       = Column(String(20),  nullable=False, default="medium", server_default="medium")
+    overall_score    = Column(Float,       nullable=False)
+    normalized_score = Column(Float,       nullable=False, default=0.0, server_default="0.0")
+    detailed_report  = Column(JSON,        nullable=False)   # full report dict
+    created_at       = Column(
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
@@ -256,5 +258,77 @@ class InterviewResult(Base):
     def __repr__(self) -> str:
         return (
             f"<InterviewResult id={self.id} user={self.user_id!r} "
-            f"role={self.target_role!r} score={self.overall_score}>"
+            f"role={self.target_role!r} diff={self.difficulty!r} "
+            f"score={self.overall_score}>"
         )
+
+
+# ---------------------------------------------------------------------------
+# AssessmentEvent — Unified PRS telemetry handoff across Modules A–D
+# ---------------------------------------------------------------------------
+class AssessmentEvent(Base):
+    """Unified normalized assessment event table for the Placement Readiness Score (PRS) engine."""
+
+    __tablename__ = "assessment_events"
+
+    id                    = Column(Integer,     primary_key=True, index=True, autoincrement=True)
+    user_id               = Column(String(255), nullable=False, default="anonymous", server_default="anonymous", index=True)
+    module_type           = Column(String(30),  nullable=False)   # "ats" | "technical" | "aptitude" | "interview"
+    raw_score             = Column(Float,       nullable=False)   # 0–100
+    normalized_score      = Column(Float,       nullable=False)   # 0.0–1.0
+    difficulty_multiplier = Column(Float,       nullable=False, default=1.0, server_default="1.0")
+    metadata_json         = Column(JSON,        nullable=True)
+    created_at            = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        index=True,
+    )
+
+    __table_args__ = (
+        Index("ix_assessment_event_user_module", "user_id", "module_type"),
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"<AssessmentEvent id={self.id} user={self.user_id!r} "
+            f"module={self.module_type!r} raw={self.raw_score} norm={self.normalized_score}>"
+        )
+
+
+# ---------------------------------------------------------------------------
+# Idempotent startup migration for additive columns on existing tables
+# ---------------------------------------------------------------------------
+def run_startup_migrations(db_engine) -> None:
+    """Safely add newly introduced columns to existing PostgreSQL/SQLite tables."""
+    dialect = db_engine.dialect.name
+    with db_engine.begin() as conn:
+        if dialect == "postgresql":
+            conn.execute(text(
+                "ALTER TABLE interview_results "
+                "ADD COLUMN IF NOT EXISTS user_id VARCHAR(255) NOT NULL DEFAULT 'anonymous'"
+            ))
+            conn.execute(text(
+                "ALTER TABLE interview_results "
+                "ADD COLUMN IF NOT EXISTS difficulty VARCHAR(20) NOT NULL DEFAULT 'medium'"
+            ))
+            conn.execute(text(
+                "ALTER TABLE interview_results "
+                "ADD COLUMN IF NOT EXISTS normalized_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"
+            ))
+        else:
+            existing_cols = {
+                col["name"] for col in inspect(conn).get_columns("interview_results")
+            }
+            if "user_id" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE interview_results ADD COLUMN user_id VARCHAR(255) NOT NULL DEFAULT 'anonymous'"
+                ))
+            if "difficulty" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE interview_results ADD COLUMN difficulty VARCHAR(20) NOT NULL DEFAULT 'medium'"
+                ))
+            if "normalized_score" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE interview_results ADD COLUMN normalized_score FLOAT NOT NULL DEFAULT 0.0"
+                ))

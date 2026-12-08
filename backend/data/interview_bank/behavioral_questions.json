@@ -1,0 +1,362 @@
+[
+  {
+    "role": "General",
+    "question_text": "Tell me about yourself and walk me through the engineering project you are most proud of.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: delivers a crisp 60-90 second summary connecting education, core engineering skills, and a specific project highlighting personal ownership, technical decisions, and measurable outcome. Partial marks: lists projects chronologically without personal contribution clarity. Deductions: rambles over 3 minutes, skips project impact, or gives unrelated personal trivia.",
+    "tags": ["behavioral", "introduction", "ownership", "communication"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you had to learn a completely new language, framework, or tool quickly to deliver a feature or project.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: uses STAR to explain the context, structured learning strategy (official docs, small spikes, reading existing code/tests), how blockers were resolved, and concrete shipped result. Partial marks: describes picking up a tool via tutorials without concrete delivery details. Deductions: claims they already knew everything or blames lack of formal training for inaction.",
+    "tags": ["behavioral", "learning", "adaptability", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a tricky bug you tracked down in your coursework, internship, or personal project. How did you isolate the root cause?",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: follows STAR with systematic reproduction, hypothesis testing, tool usage (debugger, logs, network inspector, bisect), root cause explanation, and adding regression tests/checks afterward. Partial marks: describes fixing a real bug via trial-and-error without structured isolation. Deductions: only mentions a trivial syntax typo or fails to explain the actual root cause.",
+    "tags": ["behavioral", "debugging", "problem-solving", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Give an example of when you received constructive criticism on your code or design. How did you respond?",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: demonstrates ego-free openness, sought clarification on why the feedback mattered, applied specific technical improvements, and incorporated the lesson into future work. Partial marks: accepts feedback politely without detailing what changed technically. Deductions: becomes defensive, blames the reviewer, or claims they rarely make mistakes needing review.",
+    "tags": ["behavioral", "teamwork", "growth-mindset", "code-review"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a project where you collaborated closely with teammates. How did you divide work and keep everyone aligned?",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: clearly states personal 'I' contributions versus team 'we' efforts, describes concrete coordination practices (API contracts, Git branches, issue trackers, regular syncs), and measurable completion. Partial marks: describes general team structure without specifying individual ownership. Deductions: claims to have done all teammates' work due to distrust without attempting collaboration.",
+    "tags": ["behavioral", "teamwork", "communication", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time you spotted an edge case or potential failure before code shipped and proactively fixed it.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: uses STAR showing attention to detail (e.g., null payload, concurrency, large file handling, empty DB), verification test added, and impact prevented. Partial marks: describes catching an issue during manual testing without concrete guardrails added. Deductions: treats standard happy-path coding as proactive edge-case discovery.",
+    "tags": ["behavioral", "ownership", "quality", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you prioritize your tasks when you have multiple deadlines, assignments, or tickets competing for your time?",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: gives a concrete STAR example showing triage criteria (impact, urgency, unblocking teammates, dependencies), proactive expectation-setting with stakeholders, and calm execution. Partial marks: lists generic time-management frameworks without a real past situation. Deductions: stays silent until missing a deadline or switches tasks chaotically without communicating.",
+    "tags": ["behavioral", "prioritization", "ownership", "time-management"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you helped a teammate or peer get unstuck on a technical problem.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: shows patience and teaching clarity — asked diagnostic questions to understand their blocker, paired or walked through concepts rather than just taking over the keyboard, and shared reusable docs/tips. Partial marks: describes fixing someone's error directly without knowledge transfer. Deductions: speaks condescendingly about the teammate's skill level.",
+    "tags": ["behavioral", "teamwork", "mentorship", "communication"]
+  },
+  {
+    "role": "General",
+    "question_text": "What motivates you to pursue this engineering role, and what kind of engineering problems do you enjoy solving most?",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: connects genuine curiosity and specific past technical experiences to the core responsibilities of the target role with concrete examples of systems built or debugged. Partial marks: gives enthusiastic but generic praise about learning and growth. Deductions: focuses exclusively on compensation, prestige, or gives zero role-specific rationale.",
+    "tags": ["behavioral", "motivation", "career-goals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time you had to explain a complex technical concept or limitation to someone from a non-technical background.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: uses STAR with a concrete analogy/visual tailored to the audience's goals (cost, timeline, UX impact), checks understanding, and achieves a clear aligned decision. Partial marks: describes simplifying jargon without stating the decision outcome. Deductions: insists non-technical stakeholders simply learn the jargon.",
+    "tags": ["behavioral", "communication", "stakeholders", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a small mistake you made early in a project that taught you an important engineering habit.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: takes candid ownership without excuses, traces the exact mistake (e.g., losing work without commits, missing env validation, skipping tests), and describes the durable engineering safeguard adopted afterward. Partial marks: admits a mistake and lesson broadly without systemic change. Deductions: uses a fake humblebrag ('I work too hard') or blames teammates.",
+    "tags": ["behavioral", "ownership", "growth-mindset", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you automated a repetitive manual task for yourself or your team.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: quantifies the manual pain point, describes the script/CI/seeder/tooling built cleanly, edge cases handled, and measurable hours/errors saved. Partial marks: describes writing a helper script without quantifying impact or reuse. Deductions: spends far more time over-engineering automation for a one-off task with no payoff reflection.",
+    "tags": ["behavioral", "ownership", "automation", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a situation where project requirements changed midway through development. How did you adapt?",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: shows composure, clarifies updated priorities and scope trade-offs, refactors cleanly without abandoning quality, and delivers the revised target smoothly. Partial marks: states they updated code to match new specs without discussing scope or communication. Deductions: complains bitterly about scope creep or leaves dead half-built code behind.",
+    "tags": ["behavioral", "adaptability", "communication", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is an engineering best practice you adopted recently that noticeably improved your code quality or speed?",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: names a concrete practice (e.g., typed schemas, structured logging, isolated unit tests, small focused PRs), gives a before/after example from a real project, and explains measurable benefit. Partial marks: names a valid practice conceptually without concrete project evidence. Deductions: gives vague platitudes like 'writing cleaner code'.",
+    "tags": ["behavioral", "engineering", "growth-mindset"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you noticed unclear documentation or onboarding friction and took initiative to fix it.",
+    "question_type": "behavioral",
+    "difficulty": "easy",
+    "rubric": "Full marks: uses STAR showing proactive ownership beyond assigned tickets — documented setup steps/env vars/architecture diagrams, validated with a peer, and reduced setup time/questions. Partial marks: notes updating a README after finishing a task. Deductions: ignores setup friction and expects new teammates to figure it out themselves.",
+    "tags": ["behavioral", "ownership", "documentation", "teamwork"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you disagreed with a teammate or mentor on a technical approach. How did you resolve it?",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: uses STAR demonstrating active listening, framing the debate around objective trade-offs (latency, maintainability, cost, benchmarks/prototypes) rather than ego, and committing cleanly once aligned. Partial marks: describes compromising or picking one approach without data/prototype validation. Deductions: boasts 'I proved them wrong' or suppressed valid concerns passively.",
+    "tags": ["behavioral", "conflict-resolution", "teamwork", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time you had to debug a critical failure under strict time pressure (demo, release, or production incident).",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: shows calm triage under stress — prioritized mitigating customer impact first (rollback/fallback), isolated variables systematically using telemetry/logs, communicated status updates transparently, and implemented a permanent fix + prevention afterward. Partial marks: describes fixing an urgent bug quickly without post-incident prevention. Deductions: panicked, made blind random edits in production, or hid the outage.",
+    "tags": ["behavioral", "debugging", "pressure", "ownership"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a deliberate engineering trade-off where you chose simplicity/speed over ideal architecture — or vice versa. How did you decide?",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: articulates explicit trade-off dimensions (time-to-market, tech debt blast radius, scale assumptions, reversibility), documents why the decision fit current constraints, and states the trigger condition for revisiting later. Partial marks: describes choosing a simpler stack without clear criteria or revisit plan. Deductions: justifies sloppy code solely as 'we were lazy' or over-engineers unnecessarily.",
+    "tags": ["behavioral", "trade-offs", "architecture", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time a project or feature you owned missed expectations or failed. What went wrong and what did you change?",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: exhibits honest self-reflection and full accountability (no scapegoating), diagnoses concrete process/technical root causes (missing load test, unclear assumptions, silent blockers), and details concrete changes applied successfully next time. Partial marks: admits a failure with generic 'test earlier' takeaway. Deductions: blames external people/tools exclusively or refuses to name a real failure.",
+    "tags": ["behavioral", "ownership", "failure", "growth-mindset"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you had to push back on a product requirement, timeline, or feature scope due to technical constraints.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: frames technical risk in user/business impact terms rather than simply saying 'no', offers constructive alternatives/phased delivery (MVP vs v2), and reaches collaborative consensus. Partial marks: explains why a deadline wasn't feasible and negotiated more time. Deductions: flatly refuses requests without alternatives or silently cuts critical testing/security to hit an unrealistic date.",
+    "tags": ["behavioral", "communication", "trade-offs", "stakeholders"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time you inherited messy, undocumented, or legacy code and had to safely extend or refactor it.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: maps current behavior first (characterization/integration tests before touching logic), makes incremental safe strangler refactors instead of risky big-bang rewrites, and validates parity cleanly. Partial marks: describes reading code carefully and cleaning functions incrementally. Deductions: rewrites everything from scratch blindly breaking subtle existing edge cases.",
+    "tags": ["behavioral", "refactoring", "ownership", "engineering"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you had to collaborate with a difficult stakeholder or an unresponsive teammate blocking your deliverable.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: shows empathy and proactive problem-solving — initiated direct respectful 1:1 conversation, clarified expectations/blockers, unblocked parallel paths (e.g., mocked API contract) while escalating constructively only if needed. Partial marks: describes waiting or escalating to a lead without direct resolution attempts. Deductions: vents disrespectfully or lets the project stall passively.",
+    "tags": ["behavioral", "conflict-resolution", "teamwork", "communication"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time you identified a major performance or cost bottleneck nobody had asked you to look into.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: uses STAR showing proactive ownership, measurement before optimization (profiling/metrics baseline), targeted root-cause fix (e.g., caching, batching LLM calls, indexing), and quantified before/after improvement. Partial marks: notices slow code and speeds it up without before/after metrics. Deductions: spends days micro-optimizing non-bottleneck paths without profiling.",
+    "tags": ["behavioral", "ownership", "performance", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you made a technical decision with incomplete information and high ambiguity. How did you de-risk it?",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: distinguishes reversible vs irreversible doors, built a quick time-boxed prototype/spike to validate biggest unknowns, isolated risk behind clean interfaces/feature flags, and iterated as feedback arrived. Partial marks: mentions researching options and checking with seniors. Deductions: freezes indefinitely waiting for 100% certainty or commits blindly to an irreversible design.",
+    "tags": ["behavioral", "ambiguity", "trade-offs", "decision-making"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a situation where you had to balance fixing accumulating technical debt against delivering urgent user-facing features.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: ties tech debt directly to measurable drag (bug rate, build slowness, incident frequency), applies Boy-Scout incremental cleanup alongside feature work or proposes scoped paydown sprints where ROI justifies it. Partial marks: explains negotiating dedicated cleanup time with product/team. Deductions: treats all imperfect code as unacceptable debt needing immediate halt of product work.",
+    "tags": ["behavioral", "trade-offs", "tech-debt", "prioritization"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you caught a subtle flaw during someone else's code review — or had to give tough feedback diplomatically.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: focuses strictly on the code/behavior ('this query could N+1 under load') rather than personal critique, explains the underlying 'why', suggests concrete alternatives/tests, and distinguishes blocking bugs from minor nitpicks. Partial marks: describes catching a bug and leaving polite review comments. Deductions: rubber-stamps large PRs or leaves harsh sarcastic review remarks.",
+    "tags": ["behavioral", "code-review", "communication", "teamwork"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time an external API, library, or dependency behaved unexpectedly or failed right before a milestone. How did you recover?",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: diagnoses boundary discrepancy quickly (logs/minimal repro), implements resilient mitigation (graceful fallback, timeout/retry, adapter wrapper, pinning/switching library), communicates impact clearly, and isolates future risk. Partial marks: describes finding a workaround to unblock demo/release. Deductions: blames the vendor endlessly without implementing defensive fallbacks.",
+    "tags": ["behavioral", "debugging", "resilience", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you noticed a flaw in your own team's workflow or testing process and drove a lasting improvement.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: identifies recurring pain backed by evidence (flaky tests, manual deploy errors, broken PRs), builds/pilots a pragmatic fix (CI check, pre-commit hook, seed script), gains team buy-in, and measures adoption/impact. Partial marks: proposes an improvement adopted by the team without follow-up impact. Deductions: forces rigid heavy process changes on teammates without consensus.",
+    "tags": ["behavioral", "ownership", "leadership", "process"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time you had to scale back your original vision or cut features to ship a reliable release on schedule.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: separates must-have core value from nice-to-have polish, coordinates scope cuts transparently with team/users, protects reliability/core quality rather than shipping broken code, and schedules clean follow-up. Partial marks: drops extra features to hit deadline cleanly. Deductions: ships untested broken features to claim 'feature completeness'.",
+    "tags": ["behavioral", "prioritization", "trade-offs", "delivery"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you worked across multiple disciplines (e.g., frontend, backend, ML, or design) and bridged a gap between teams.",
+    "question_type": "behavioral",
+    "difficulty": "medium",
+    "rubric": "Full marks: highlights translating terminology across domains, aligning shared data/API contracts (OpenAPI, mock payloads, schema validation) so teams didn't block each other, and delivering cohesive integration. Partial marks: describes coordinating API specs between frontend and backend. Deductions: throws code over the wall and blames the other layer for integration mismatches.",
+    "tags": ["behavioral", "teamwork", "communication", "cross-functional"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a high-stakes production outage or critical bug you led the resolution of — from detection through blameless post-mortem.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: demonstrates incident leadership (clear severity assessment, mitigation/rollback priority over premature debugging, crisp stakeholder updates, metric/trace-driven root cause via 5 Whys, blameless post-mortem, and concrete structural guardrails preventing recurrence). Partial marks: resolves outage and writes post-mortem without clear communication/prevention rigor. Deductions: assigns individual blame in post-mortem or hides outage details.",
+    "tags": ["behavioral", "incident-management", "leadership", "ownership"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe the hardest architectural decision you personally championed that faced initial skepticism from peers or leads. How did you validate and land it?",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: articulates problem constraints, fair comparison of alternatives (RFC/ADR), objective benchmarks or spike prototypes resolving skepticism, explicit risk mitigations/rollback plan, and real-world post-launch outcomes (including honest reflection on what worked or didn't). Partial marks: defends an architecture choice with logical pros/cons. Deductions: pulls rank or ignores valid counter-arguments.",
+    "tags": ["behavioral", "leadership", "architecture", "trade-offs"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you discovered a major flaw in your OWN shipped design weeks or months later. How did you handle owning and fixing it?",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: exhibits high integrity — surfaced the flaw proactively rather than sweeping it under the rug, quantified blast radius (data corruption, cost, security, latency), designed backward-compatible migration/remediation without downtime, and updated review/testing criteria. Partial marks: fixes own flaw transparently when noticed. Deductions: waits silently hoping nobody notices or shifts blame to changing requirements.",
+    "tags": ["behavioral", "ownership", "integrity", "architecture"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a complex multi-week project that went off track (missed milestones, team misalignment, or technical dead-end) where you stepped up to turn it around.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: diagnoses root cause candidly (scope creep, integration blind spots, uneven workload), resets plan with clear ownership/milestones, cuts risk early via incremental demos, re-energizes team alignment, and brings project to verified completion. Partial marks: describes stepping in to finish late tasks cleanly. Deductions: takes over silently doing all nighters alone instead of unblocking team.",
+    "tags": ["behavioral", "leadership", "delivery", "ownership"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you had to decide whether to build a custom system in-house versus adopting an existing tool, library, or managed service.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: weighs TCO (initial build + long-term maintenance/on-call), core business differentiation vs commodity, vendor lock-in/cost scaling, latency/privacy requirements, and exit abstraction boundaries with measurable aftermath. Partial marks: compares dev time vs library pros/cons cleanly. Deductions: builds complex custom infrastructure solely due to Not-Invented-Here bias.",
+    "tags": ["behavioral", "trade-offs", "architecture", "decision-making"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time two senior peers or stakeholders wanted mutually contradictory solutions on a shared system. How did you mediate alignment?",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: uncovered underlying non-negotiable constraints behind both positions, synthesized shared evaluation criteria (SLOs, user impact, effort), explored hybrid options or phased experiments, and secured explicit 'disagree and commit' alignment. Partial marks: facilitates meeting comparing pros/cons until majority agrees. Deductions: takes sides politically or stalls progress indefinitely waiting for management fiat.",
+    "tags": ["behavioral", "conflict-resolution", "leadership", "communication"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you faced a security, privacy, or data-integrity risk that clashed with pressure to launch fast.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: stands firm on non-negotiable user/data safety boundaries, quantifies concrete breach/compliance risk clearly to leadership, proposes pragmatic minimal mitigation (scoping access, server validation, encryption/no disk leak) that protects users without unnecessarily blocking safe launch slices. Partial marks: refuses insecure shortcut and delays launch until fixed. Deductions: ships known credential/data leaks just to hit a demo date.",
+    "tags": ["behavioral", "security", "integrity", "trade-offs"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a time you mentored or leveled up a struggling teammate whose PRs or deliverables repeatedly fell short.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: handles feedback with respect and specificity, pairs to identify underlying skill/context gaps (testing, debugging habits, domain context), sets clear actionable milestones, celebrates measurable improvement without micromanaging. Partial marks: spent extra time reviewing PRs and offering guidance. Deductions: bypasses them permanently or complains publicly about their competence.",
+    "tags": ["behavioral", "mentorship", "leadership", "teamwork"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you had to kill, sunset, or completely pivot away from code you invested weeks building because metrics or users proved it wrong.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: overcomes sunk-cost fallacy using objective usage/latency/error evidence, retires dead code cleanly (minimizing maintenance drag), captures learnings transparently, and redirects effort cleanly to high-impact alternatives. Partial marks: accepts project cancellation professionally and pivots. Deductions: clings stubbornly to unused complex features out of personal attachment.",
+    "tags": ["behavioral", "ownership", "trade-offs", "growth-mindset"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe how you drove alignment and execution across multiple independent components/modules where a change in one could silently break another.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: establishes explicit interface contracts/versioning, cross-module integration smoke tests, backward-compatible rollout sequencing, clear communication channels, and verifies end-to-end invariants with real telemetry. Partial marks: tests integrated components together before merging. Deductions: merges breaking contract changes assuming downstream consumers will adapt magically.",
+    "tags": ["behavioral", "architecture", "leadership", "cross-functional"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you operated well outside your job description or comfort zone to prevent a critical team failure.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: demonstrates extreme ownership ('not my job' rejected), rapidly ramps up in an unfamiliar layer (infra, SQL tuning, frontend, QA automation), collaborates respectfully with domain owners, resolves the crisis, and hands back clean documentation. Partial marks: steps in temporarily to help another area under crunch. Deductions: creates hero-syndrome undocumented hacks that break later.",
+    "tags": ["behavioral", "ownership", "adaptability", "leadership"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe the most impactful engineering optimization or reliability project you've done: how did you choose the right target metric and prove causality?",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: avoids vanity averages (tracks p95/p99, error rate, token budget, DB IOPS), rules out confounding variables via controlled before/after benchmarks or A/B slices, balances tradeoffs (e.g., cost vs latency vs accuracy), and sustains gains via CI regression gates. Partial marks: presents clear before/after percentage improvements on a real bottleneck. Deductions: cites fabricated or unmeasured speedup guesses.",
+    "tags": ["behavioral", "performance", "metrics", "ownership"]
+  },
+  {
+    "role": "General",
+    "question_text": "Tell me about a time you predicted an operational or scaling failure weeks ahead of time and convinced your team to invest in prevention before users were hit.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: backed foresight with concrete evidence (growth projections, load tests, query plans, quota math), framed cost of outage vs cost of fix persuasively, shipped targeted guardrails cleanly, and verified capacity headroom. Partial marks: raised scaling concern early and helped patch it. Deductions: cried 'we need microservices' hypothetically without data or realistic growth justification.",
+    "tags": ["behavioral", "leadership", "scalability", "ownership"]
+  },
+  {
+    "role": "General",
+    "question_text": "Describe a complex debugging mystery spanning multiple systems (browser, network, backend, DB, or AI API) where initial hypotheses were completely wrong.",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: demonstrates scientific elimination — traces initial wrong assumption honestly, pivots cleanly when evidence contradicts hypothesis, instruments intermediate boundaries (network capture, trace spans, binary isolation), finds subtle root cause (e.g., clock skew, connection pooling, encoding), and adds permanent observability. Partial marks: persists through failed leads to find multi-layer root cause. Deductions: keeps guessing blindly without verifying invariants at each boundary.",
+    "tags": ["behavioral", "debugging", "problem-solving", "star"]
+  },
+  {
+    "role": "General",
+    "question_text": "Reflecting on your engineering growth over the past year, what major blind spot did you uncover in yourself, and what concrete evidence shows you've improved?",
+    "question_type": "behavioral",
+    "difficulty": "hard",
+    "rubric": "Full marks: identifies a substantive engineering or collaboration blind spot (e.g., over-engineering before validating, skipping failure-mode tests, poor async written updates, avoiding tough pushback), explains the catalyst incident, concrete deliberate habits built, and verifiable recent outcomes. Partial marks: shares an honest growth area and general improvement. Deductions: offers a cliché non-weakness ('I am a perfectionist').",
+    "tags": ["behavioral", "growth-mindset", "self-awareness", "leadership"]
+  }
+]

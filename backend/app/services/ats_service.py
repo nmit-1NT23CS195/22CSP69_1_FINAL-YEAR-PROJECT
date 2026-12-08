@@ -32,7 +32,7 @@ from app.services.nlp_service import (
     extract_soft_skills,
     extract_action_verbs,
 )
-from app.services.role_service import get_role_requirements
+from app.services.role_service import get_role_entry, get_role_requirements
 from app.services.skill_loader import load_priority_skills
 from app.services.scoring_service import compute_smart_ats_score
 
@@ -154,12 +154,13 @@ async def run_pipeline(
         jd_skills = extract_skills(final_jd_text)
 
     elif role and role.strip():
-        # Priority 3: Role-based skill lookup
-        jd_skills = get_role_requirements(role)
-        # Normalize to lowercase
-        jd_skills = [s.lower() for s in jd_skills]
-        # Build synthetic JD text from skills for keyword/TF-IDF analysis
-        final_jd_text = " ".join(jd_skills)
+        # Priority 3: Role-based skill lookup (with fallback for custom role titles)
+        jd_skills = [s.lower() for s in get_role_requirements(role)]
+        if not jd_skills:
+            jd_skills = extract_skills(role) or [
+                s.lower() for s in get_role_requirements("software engineer")
+            ]
+        final_jd_text = " ".join(jd_skills) if jd_skills else role.strip()
 
     # ------------------------------------------------------------------
     # Validate: at least one JD source must be provided
@@ -394,7 +395,11 @@ async def run_core_pipeline(
         jd_skills = extract_skills(final_jd_text)
     elif role and role.strip():
         jd_skills = [s.lower() for s in get_role_requirements(role)]
-        final_jd_text = " ".join(jd_skills)
+        if not jd_skills:
+            jd_skills = extract_skills(role) or [
+                s.lower() for s in get_role_requirements("software engineer")
+            ]
+        final_jd_text = " ".join(jd_skills) if jd_skills else role.strip()
 
     if not jd_skills and not final_jd_text:
         return {"error": "No valid job description or role provided"}
@@ -452,15 +457,7 @@ async def run_core_pipeline(
 
     # Role Mode: compute semantic cert matches and pass them as context to LLM
     if role and role.strip():
-        from app.main import ROLES_DB
-        role_key = role.strip().lower()
-        # Fuzzy match: try exact key, then scan for closest match
-        role_entry = ROLES_DB.get(role_key)
-        if role_entry is None:
-            for k, v in ROLES_DB.items():
-                if v.get("display_name", "").lower() == role_key:
-                    role_entry = v
-                    break
+        role_entry = get_role_entry(role)
         if role_entry:
             role_certs: List[str] = role_entry.get("certifications", [])
             matched_certs = _compute_cert_matches(role_certs, resume_text)
@@ -571,15 +568,7 @@ async def run_deep_pipeline(
     effective_jd = jd_text
     if job_role and job_role.strip():
         try:
-            from app.main import ROLES_DB
-            role_key = job_role.strip().lower()
-            role_entry = ROLES_DB.get(role_key)
-            if role_entry is None:
-                # Fuzzy fallback: match by display_name
-                for v in ROLES_DB.values():
-                    if v.get("display_name", "").lower() == role_key:
-                        role_entry = v
-                        break
+            role_entry = get_role_entry(job_role)
             if role_entry:
                 skills_str = ", ".join(role_entry.get("skills", [])[:30]) or "N/A"
                 certs_str  = ", ".join(role_entry.get("certifications", [])) or "None"

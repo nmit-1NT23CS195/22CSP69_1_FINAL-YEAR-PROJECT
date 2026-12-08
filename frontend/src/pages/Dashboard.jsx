@@ -87,7 +87,26 @@ export default function Dashboard({ onViewChange }) {
   const [hoveredCard, setHoveredCard] = useState(null);
   const [prsValue, setPrsValue] = useState(0);
   const [launchingModule, setLaunchingModule] = useState(null); // 'technical' | 'aptitude' | null
+  const [latestInterview, setLatestInterview] = useState(null);
   const canvasRef = useRef(null);
+
+  // ── Fetch latest Module D interview score on mount / return ───────────────
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('http://127.0.0.1:8080/api/interview/latest', { signal: controller.signal })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && data.overall_score != null) {
+          setLatestInterview(data);
+        } else {
+          setLatestInterview(null);
+        }
+      })
+      .catch(() => {
+        // Non-fatal if backend isn't reachable yet
+      });
+    return () => controller.abort();
+  }, []);
 
   // ── Handler: Module D ──────────────────────────────────────────────────────
   const handleLaunchInterview = () => {
@@ -148,18 +167,22 @@ export default function Dashboard({ onViewChange }) {
   // ── Transition to quiz when active module questions arrive ────────────────
   useEffect(() => {
     if (!launchingModule) return;
+    if (streamError) {
+      setLaunchingModule(null);
+      return;
+    }
     if (!isLoadingActive && activeModule === launchingModule) {
       const hasQs =
         launchingModule === 'technical'
           ? technicalQuestions.length > 0
           : aptitudeQuestions.length > 0;
+      setLaunchingModule(null);
       if (hasQs) {
-        setLaunchingModule(null);
         onViewChange(launchingModule === 'technical' ? 'mcq' : 'aptitude');
       }
     }
   }, [
-    isLoadingActive, activeModule, launchingModule,
+    isLoadingActive, activeModule, launchingModule, streamError,
     technicalQuestions, aptitudeQuestions, onViewChange,
   ]);
 
@@ -245,7 +268,10 @@ export default function Dashboard({ onViewChange }) {
       {streamError && (
         <StreamErrorBanner
           message={streamError}
-          onDismiss={resetAssessment}
+          onDismiss={() => {
+            setLaunchingModule(null);
+            resetAssessment();
+          }}
         />
       )}
 
@@ -491,7 +517,9 @@ export default function Dashboard({ onViewChange }) {
                     Module D
                   </span>
                   <span className="text-[11px] font-bold text-emerald-700 bg-[#EAF4EE] px-2.5 py-1 rounded-full border border-[#B2D8C0]">
-                    ● Ready
+                    {latestInterview?.overall_score != null
+                      ? `Last: ${Number(latestInterview.overall_score).toFixed(1)}/100`
+                      : '● Ready'}
                   </span>
                 </div>
               </div>

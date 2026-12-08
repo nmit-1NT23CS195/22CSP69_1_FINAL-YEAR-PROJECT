@@ -1,0 +1,1682 @@
+[
+  {
+    "role": "Backend Developer",
+    "question_text": "What is a RESTful API, and how do HTTP methods map to standard CRUD operations?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains statelessness, uniform interface, resource-oriented URIs, and accurately maps GET/POST/PUT/PATCH/DELETE with idempotency notes. Partial marks: names HTTP verbs and CRUD equivalents without REST constraints. Deductions: confuses PUT and PATCH or describes RPC-style verb URLs as RESTful.",
+    "tags": ["rest", "api", "http", "backend"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Explain the difference between HTTP status codes 401 Unauthorized and 403 Forbidden.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: clearly distinguishes authentication failure (401: missing/invalid credentials) from authorization failure (403: authenticated identity lacks permission). Partial marks: identifies both as client auth errors without precise distinction. Deductions: swaps the two definitions or labels them server errors.",
+    "tags": ["http", "authentication", "authorization", "api"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "What is an ORM (Object-Relational Mapper) like SQLAlchemy, and why do backend developers use it?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains mapping database tables to Python classes/objects, automatic SQL parameterization preventing SQL injection, and cleaner CRUD code. Partial marks: describes mapping tables to classes without mentioning safety or abstraction benefits. Deductions: claims ORMs replace relational databases or eliminate SQL completely.",
+    "tags": ["orm", "sqlalchemy", "databases", "sql"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Compare SQL and NoSQL databases and give one ideal use case for each.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts fixed schema, joins, and ACID guarantees (SQL) against flexible documents/key-values and horizontal scaling (NoSQL) with concrete examples like financial ledgers vs session/catalog stores. Partial marks: names one difference and gives examples. Deductions: claims NoSQL cannot store structured data or SQL cannot scale.",
+    "tags": ["sql", "nosql", "databases", "architecture"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "What is middleware in a web framework like FastAPI or Express, and why is it used?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains request/response interception pipeline and gives cross-cutting examples such as CORS, logging, auth verification, and timing headers. Partial marks: defines it vaguely as code that runs before routes. Deductions: confuses middleware with database drivers or frontend state.",
+    "tags": ["middleware", "fastapi", "express", "web"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Why should passwords never be stored in plaintext, and what is the difference between encryption and hashing?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: states hashing is one-way while encryption is reversible, mentions salted adaptive password hashes (bcrypt/Argon2), and breach mitigation. Partial marks: knows passwords must be hashed without explaining salting or reversibility difference. Deductions: recommends AES encryption or unsalted MD5/SHA-1 for passwords.",
+    "tags": ["security", "hashing", "authentication", "backend"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "What is environment configuration via .env files, and why must secrets stay out of Git?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains separation of config from code across dev/staging/prod, irreversible git history leaks, and rotation/secrets manager practices. Partial marks: states committing API keys is insecure. Deductions: suggests deleting the file in a later commit removes secret exposure.",
+    "tags": ["security", "configuration", "git", "12-factor"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Explain what JSON serialization and deserialization mean in a backend API.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines converting in-memory objects/models to JSON text for network transport and parsing incoming JSON into typed validated structures (e.g., Pydantic). Partial marks: defines JSON format without serialization lifecycle. Deductions: confuses JSON parsing with binary compression.",
+    "tags": ["json", "api", "pydantic", "serialization"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "What is a primary key versus a foreign key in a relational database?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains primary key uniquely identifies each row (non-null, unique) and foreign key enforces referential integrity by referencing another table's primary/unique key. Partial marks: defines uniqueness of primary key without referential integrity. Deductions: claims a table can have multiple primary keys without composite keys.",
+    "tags": ["sql", "databases", "schema", "relational"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "What is pagination in list endpoints, and why is returning all database rows dangerous?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains bounding response payloads (limit/offset or cursor) to protect DB memory, network bandwidth, and latency as tables grow. Partial marks: mentions limit/offset for UI pages only. Deductions: claims browsers automatically paginate raw JSON arrays.",
+    "tags": ["pagination", "api", "performance", "databases"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "How do database B-tree indexes speed up reads, and what cost do they impose on writes?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains O(log n) sorted tree lookup avoiding full table scans, covering indexes, and write amplification on INSERT/UPDATE/DELETE plus extra disk/RAM usage. Partial marks: knows indexes accelerate SELECTs and slow writes without explaining why. Deductions: suggests indexing every column.",
+    "tags": ["databases", "indexing", "postgresql", "performance"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Walk through the N+1 query problem and how to resolve it in SQLAlchemy or raw SQL.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: illustrates 1 parent query + N child queries in a loop, and resolves via JOINs, IN-clauses, or SQLAlchemy joinedload/selectinload. Partial marks: identifies repeated queries without naming eager loading fixes. Deductions: confuses N+1 with connection pool exhaustion.",
+    "tags": ["orm", "sqlalchemy", "sql", "performance"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Compare offset-based pagination and cursor-based (keyset) pagination in high-write tables.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains offset skipping overhead O(offset) and duplicate/missed rows during concurrent inserts, versus O(log n) index seek with cursor pagination and its lack of arbitrary page jumps. Partial marks: notes offset is slower on deep pages. Deductions: claims cursor pagination allows jumping directly to page 50.",
+    "tags": ["pagination", "databases", "api", "scalability"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "How does JWT authentication work, and what are the security trade-offs of stateless tokens?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: details header.payload.signature verification, short-lived access + refresh tokens, inability to immediately revoke stateless JWTs without a blocklist, and httpOnly cookies vs XSS/CSRF. Partial marks: describes signing and Bearer header flow only. Deductions: claims JWT payloads are encrypted by default.",
+    "tags": ["jwt", "authentication", "security", "api"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Explain database connection pooling and what happens when a backend exhausts its pool.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains reusing expensive TCP/TLS/auth DB connections, pool_size/max_overflow/timeout settings, and queued requests/504/timeout cascading failures when connections leak or block. Partial marks: knows connections are reused for speed. Deductions: recommends setting pool size to 10,000 per worker.",
+    "tags": ["databases", "connection-pooling", "performance", "sqlalchemy"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "How would you implement idempotency for a payment creation POST endpoint?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: describes client-generated Idempotency-Key header, atomic DB/Redis lookup storing request hash + cached response, handling concurrent in-flight duplicates, and safe retry semantics. Partial marks: suggests checking for recent identical timestamps. Deductions: claims POST requests are naturally idempotent.",
+    "tags": ["idempotency", "api", "distributed-systems", "backend"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Contrast synchronous thread-per-request servers with asyncio event-loop servers like FastAPI/Uvicorn.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains non-blocking I/O awaiting on a single event loop vs OS thread context switching, and warns that blocking CPU or sync I/O inside async def stalls all concurrent coroutines. Partial marks: differentiates async I/O concurrency from threads. Deductions: claims asyncio bypasses the GIL for CPU-bound Python loops.",
+    "tags": ["asyncio", "fastapi", "concurrency", "uvicorn"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Explain caching strategies: cache-aside, write-through, and write-behind, plus how TTL prevents stale reads.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: accurately defines all three strategies, consistency vs write-latency trade-offs, and TTL/explicit invalidation limits. Partial marks: accurately describes cache-aside with Redis and TTL. Deductions: claims write-behind guarantees zero data loss on cache crash.",
+    "tags": ["caching", "redis", "architecture", "performance"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "What is CORS, when does a browser trigger a preflight OPTIONS request, and how do you configure it safely?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains Same-Origin Policy enforcement by browsers, non-simple requests triggering OPTIONS preflight, and allow-listing explicit origins instead of wildcard '*' with credentials. Partial marks: explains origin headers needed for frontend-backend calls. Deductions: claims CORS stops curl or Postman requests.",
+    "tags": ["cors", "security", "http", "fastapi"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "How do you structure database migrations cleanly in production so deployments remain zero-downtime?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains expand-and-contract pattern (additive nullable columns first, backfill, deploy app code, then drop old columns) and avoiding long table locks. Partial marks: mentions Alembic/Flyway versioned migrations. Deductions: suggests renaming or dropping active columns in one step before code rollout.",
+    "tags": ["migrations", "databases", "postgresql", "deployment"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Explain PostgreSQL MVCC and how READ COMMITTED vs SERIALIZABLE isolation levels behave under concurrent updates.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains row versioning (xmin/xmax snapshots) avoiding reader-writer locks, non-repeatable/phantom reads in READ COMMITTED, serialization failure retries (40001) in SERIALIZABLE, and vacuum bloat trade-offs. Partial marks: defines isolation levels without MVCC internals. Deductions: states MVCC uses exclusive read locks.",
+    "tags": ["postgresql", "mvcc", "transactions", "concurrency"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Design a distributed rate limiter in Redis supporting sliding-window counters across 30 API nodes.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: compares fixed window boundary bursts vs sliding log/counter, uses atomic Redis Lua script (ZREMRANGEBYSCORE/ZADD or weighted window counters) to prevent race conditions, and discusses Redis failure fallback. Partial marks: uses INCR + EXPIRE without addressing atomicity or window boundaries. Deductions: stores rate limits in local process memory.",
+    "tags": ["redis", "rate-limiting", "distributed-systems", "scalability"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "How does the Transactional Outbox pattern solve dual-write failures between PostgreSQL and Kafka?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains why DB commit + network publish cannot share 2PC easily, storing events in an outbox table within the same ACID transaction, tailing via CDC (Debezium) or polling relay, and idempotent consumers. Partial marks: identifies dual-write inconsistency and suggests retrying Kafka sends. Deductions: claims wrapping DB and Kafka in try/except guarantees atomicity.",
+    "tags": ["distributed-systems", "kafka", "postgresql", "architecture"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Diagnose and fix a cache stampede (thundering herd) when a hot Redis key expires under 20k RPS.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains simultaneous cache misses slamming DB, and proposes mutex/singleflight request coalescing, probabilistic early recomputation (XFetch), or stale-while-revalidate serving. Partial marks: proposes pre-warming cache or increasing TTL. Deductions: suggests clearing dependent keys simultaneously.",
+    "tags": ["caching", "redis", "scalability", "performance"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Design a multi-tenant URL shortener handling 50k redirects/sec and custom aliases with analytics.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: covers key generation (Snowflake/KGS/base62), read-heavy cache layer, 301 vs 302 trade-offs for analytics, async click-event ingestion, DB sharding by short code, and abuse/rate controls. Partial marks: provides basic schema + base62 encoding without caching/analytics scaling. Deductions: uses sequential integers without collision/enumeration protection or DB-on-every-redirect.",
+    "tags": ["system-design", "caching", "databases", "scalability"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Explain how deadlocks happen in relational databases, and how you design transactions to minimize them.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: describes circular lock-wait cycles, consistent lock-acquisition ordering across rows/tables, keeping transactions short (no external HTTP calls inside TX), lower isolation where safe, and automatic retry with backoff. Partial marks: explains two transactions waiting on each other. Deductions: recommends disabling row locks globally.",
+    "tags": ["databases", "deadlocks", "transactions", "concurrency"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "How would you implement graceful shutdown and backpressure in an async Python FastAPI + worker microservice?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: details SIGTERM handling, failing readiness probes first while draining in-flight HTTP requests/tasks, bounded semaphores/queues returning 503/429 under overload, and closing DB pools cleanly. Partial marks: mentions draining active requests on SIGTERM. Deductions: suggests kill -9 or unbounded asyncio.create_task calls.",
+    "tags": ["fastapi", "backpressure", "reliability", "concurrency"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Compare consistent hashing against modulo hashing for partitioning stateful caches or shards.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: proves modulo (key % N) remaps almost all keys on node add/remove, whereas consistent hashing ring remaps only ~K/N keys and uses virtual nodes (vnodes) to prevent hot spots. Partial marks: knows consistent hashing minimizes key movement. Deductions: omits virtual nodes or claims consistent hashing needs zero data movement.",
+    "tags": ["distributed-systems", "sharding", "caching", "algorithms"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "How do you investigate tail latency spikes (p99 = 3s while p50 = 40ms) in a production backend API?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: uses distributed tracing (OpenTelemetry) spans, checks GC pauses, DB lock/connection pool queueing, cold caches, noisy neighbors, and N+1 outliers on specific tenants. Partial marks: checks slow SQL logs and CPU metrics. Deductions: relies solely on mean response time or restarts pods without tracing.",
+    "tags": ["observability", "performance", "latency", "debugging"]
+  },
+  {
+    "role": "Backend Developer",
+    "question_text": "Design a Saga pattern for an e-commerce checkout spanning Inventory, Payment, and Shipping services.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts choreography vs orchestration, defines compensating transactions on failure (e.g., release inventory if payment fails), idempotency, and handling non-compensable steps. Partial marks: outlines sequential service calls with rollback APIs. Deductions: relies on distributed 2PC across external payment gateways.",
+    "tags": ["microservices", "saga", "distributed-systems", "architecture"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain the difference between `let`, `const`, and `var` in JavaScript.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: distinguishes block scope vs function scope, hoisting behavior and Temporal Dead Zone (TDZ), and `const` binding immutability vs object property mutability. Partial marks: identifies block vs function scope and reassignment rule. Deductions: claims `const` deeply freezes objects.",
+    "tags": ["javascript", "es6", "scope", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What is the CSS Box Model, and how does `box-sizing: border-box` alter element dimensions?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: names content, padding, border, margin layers and explains `content-box` (width excludes padding/border) vs `border-box` (width includes content+padding+border). Partial marks: lists the four layers accurately. Deductions: claims margin is included inside `border-box` width.",
+    "tags": ["css", "layout", "box-model", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What is semantic HTML, and why does it matter for accessibility and SEO?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: gives examples (`<nav>`, `<main>`, `<button>`, `<article>`), explains screen-reader landmarks, built-in keyboard/focus behavior, and search engine structural parsing. Partial marks: names semantic tags and readability benefits. Deductions: suggests `<div onClick>` is functionally identical to `<button>`.",
+    "tags": ["html", "accessibility", "seo", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain what props and state represent in React and how data flows between components.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains unidirectional top-down data flow, immutable external configuration (`props`) vs mutable internal component memory (`state`), and state lifting for shared data. Partial marks: distinguishes external vs internal data. Deductions: claims child components can mutate props directly.",
+    "tags": ["react", "state", "props", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What is event bubbling and event delegation in the browser DOM?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: describes events propagating from target upward to root, delegating via one parent listener checking `event.target`, memory savings, and automatic support for dynamic children. Partial marks: explains bubbling order without delegation benefits. Deductions: claims all events bubble (e.g., focus/blur do not).",
+    "tags": ["javascript", "dom", "events", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Compare `==` and `===` in JavaScript and explain why strict equality is preferred.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts abstract equality with implicit type coercion against strict equality checking value and type without coercion, citing examples like `'0' == false`. Partial marks: states `===` checks type too. Deductions: claims `===` compares object contents by deep equality.",
+    "tags": ["javascript", "fundamentals", "types", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Compare CSS Flexbox and CSS Grid and when you would choose each.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: distinguishes 1D axis alignment (Flexbox: navbars, button groups) from 2D row-and-column layout control (Grid: page skeletons, card dashboards). Partial marks: names Flexbox as row/column and Grid as 2D. Deductions: claims Flexbox cannot wrap onto multiple lines.",
+    "tags": ["css", "flexbox", "grid", "layout"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What is the purpose of the `key` prop when rendering lists in React?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `key` gives each list element a stable unique identity so React can track added, removed, or reordered items without unnecessary DOM recreation. Partial marks: knows `key` suppresses React warnings and must be unique among siblings. Deductions: claims `key` is readable via `props.key` inside the child component.",
+    "tags": ["react", "keys", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What is the difference between `localStorage`, `sessionStorage`, and HTTP cookies?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: compares lifetime (persistent vs tab-scoped vs expiry), capacity (~5MB vs ~4KB), and that cookies are automatically sent on HTTP requests. Partial marks: contrasts persistence duration across the three. Deductions: recommends storing sensitive auth secrets in `localStorage` as XSS-safe.",
+    "tags": ["browser", "storage", "cookies", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What is the Virtual DOM in React, and why does React use it?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains the Virtual DOM is a lightweight JavaScript representation of UI elements that React diffs before applying only the necessary updates to the real browser DOM. Partial marks: describes it as an in-memory copy of the DOM for speed. Deductions: confuses Virtual DOM with Shadow DOM or server-side rendering.",
+    "tags": ["react", "virtual-dom", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain the JavaScript Event Loop, call stack, microtask queue, and macrotask queue with an execution order example.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: traces sync stack completion -> draining ALL microtasks (`Promise.then`, `queueMicrotask`) -> rendering -> next macrotask (`setTimeout`), accurately predicting output order. Partial marks: distinguishes task queues from call stack without microtask priority. Deductions: claims `setTimeout(fn, 0)` runs before resolved Promises.",
+    "tags": ["javascript", "event-loop", "async", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "How does React's `useEffect` dependency array work, what is a stale closure bug, and why do cleanup functions matter?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: covers absent vs `[]` vs `[deps]`, explains capturing outdated state in closures when deps are omitted, and cleanup preventing memory leaks or race conditions in subscriptions/fetches. Partial marks: explains dependency behaviors and cleanup syntax. Deductions: claims `useEffect` blocks browser painting.",
+    "tags": ["react", "hooks", "useeffect", "closures"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain debouncing vs throttling and give a concrete UI scenario where each is the right choice.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts waiting for quiet period (debounce: search autocomplete) vs capping execution cadence at fixed intervals (throttle: scroll/resize/drag listeners), including timer cancellation. Partial marks: defines both accurately without distinct examples. Deductions: swaps their definitions.",
+    "tags": ["javascript", "performance", "events", "ux"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "How is CSS specificity calculated, and how do modern architectures avoid `!important` wars?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains specificity tuple (inline, ID, class/attr/pseudo-class, element), cascade order, and structured solutions like CSS Modules, BEM, Tailwind utilities, or `@layer`. Partial marks: knows ID > class > element hierarchy. Deductions: claims `!important` is good practice for utility overrides.",
+    "tags": ["css", "specificity", "architecture", "tailwind"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What are controlled vs uncontrolled components in React forms, and when would you pick each?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts React-state single source of truth (`value`/`onChange` for instant validation/formatting) against DOM-managed state via `useRef` (file inputs, high-frequency forms with zero re-renders). Partial marks: defines state-driven vs ref-driven inputs. Deductions: claims file inputs can be fully controlled via `value`.",
+    "tags": ["react", "forms", "state", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "How does TypeScript improve frontend reliability? Contrast `interface` vs `type` and `unknown` vs `any`.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains compile-time API contract checking, `unknown` forcing narrowing vs `any` disabling checks, and `interface` declaration merging vs `type` unions/intersections. Partial marks: explains static typing and `any` risks. Deductions: claims TypeScript enforces runtime validation on JSON responses automatically.",
+    "tags": ["typescript", "javascript", "type-safety", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain how client-side routing works in SPAs (History API) and what server configuration it requires on refresh.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains `history.pushState` updating URL without page reload, intercepting link clicks, and configuring the static host/CDN fallback to serve `index.html` on unknown paths to avoid 404s. Partial marks: describes `pushState` without server rewrite rule. Deductions: claims hash routing requires server fallback rewrites.",
+    "tags": ["routing", "spa", "browser", "react"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "What are Core Web Vitals (LCP, INP, CLS), and what concrete code changes improve each?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: accurately defines LCP (loading, preload hero/optimize images), INP (responsiveness, break up long JS tasks), and CLS (visual stability, explicit width/height attributes and reserving space). Partial marks: names 2 of 3 metrics with generic optimizations. Deductions: confuses FID/CLS with server TTFB.",
+    "tags": ["performance", "web-vitals", "browser", "optimization"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Compare `Promise.all`, `Promise.allSettled`, and `Promise.race` with frontend data-fetching use cases.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts fail-fast rejection (`all`), full outcome inspection (`allSettled` for partial dashboard widgets), and first-settled timeout pattern (`race`), with `AbortController` mention. Partial marks: explains `all` vs `allSettled`. Deductions: claims `Promise.all` runs promises sequentially.",
+    "tags": ["javascript", "promises", "async", "api"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "How do you diagnose and prevent race conditions in React data fetching when a user types quickly or changes filters?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: describes out-of-order network resolution overwriting newer state, fixed via `AbortController` in `useEffect` cleanup, boolean `ignore` flag, or TanStack Query cancellation/deduping. Partial marks: mentions debouncing only (which reduces but does not eliminate out-of-order overlap). Deductions: claims `setState` automatically discards stale fetches.",
+    "tags": ["react", "async", "race-condition", "useeffect"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain React Fiber and Concurrent Rendering: how does React prioritize urgent input over heavy list rendering?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains Fiber linked-list work units allowing interruptible, time-sliced rendering, lane priorities, and `useTransition`/`useDeferredValue` yielding to high-priority browser events. Partial marks: describes Fiber as async incremental rendering without lanes/transitions. Deductions: claims Fiber executes render phases on Web Workers.",
+    "tags": ["react", "fiber", "concurrency", "performance"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "When do `React.memo`, `useMemo`, and `useCallback` actually hurt performance instead of helping?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains shallow prop comparison + closure memory overhead, broken memoization from unstable inline object/children props, and how composition/state colocation beats premature memoization. Partial marks: warns against overusing memoization due to memory overhead. Deductions: recommends wrapping every component and handler in `React.memo`/`useCallback`.",
+    "tags": ["react", "performance", "memoization", "profiling"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Compare CSR, SSR, SSG, and React Server Components (RSC) in Next.js across TTFB, bundle size, and hydration.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts client-only JS hydration cost, per-request server HTML + hydration (SSR), build-time CDN HTML (SSG), and zero-client-bundle RSC streaming payloads. Partial marks: differentiates CSR/SSR/SSG cleanly. Deductions: claims RSCs can use `useState` and `useEffect` directly.",
+    "tags": ["nextjs", "ssr", "rsc", "architecture"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Walk through the Critical Rendering Path from bytes over TCP to GPU compositing, and explain why animating `transform` beats `top/left`.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: traces HTML->DOM, CSS->CSSOM, Render Tree, Layout/Reflow, Paint, Composite layers; proves `top/left` triggers expensive layout+paint per frame whereas `transform`/`opacity` stay on GPU compositor thread. Partial marks: explains DOM+CSSOM->Render Tree->Layout->Paint. Deductions: claims `transform` triggers layout recalculation.",
+    "tags": ["browser", "rendering", "performance", "css"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Design an accessible custom combobox/autocomplete widget from scratch: detail ARIA attributes, keyboard handling, and focus management.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: specifies `role='combobox'`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `role='listbox'`/`'option'`, ArrowUp/Down/Enter/Escape handlers, and screen-reader announcements. Partial marks: handles keyboard arrows and Escape without proper ARIA roles. Deductions: moves actual DOM focus off the text input on every arrow key.",
+    "tags": ["accessibility", "aria", "ui", "frontend"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "How do you build a virtualized list rendering 100,000 variable-height rows at 60fps?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains viewport windowing + overscan buffer, prefix-sum height index with binary search (`ResizeObserver` dynamic measurement updates), and absolute positioning transforms. Partial marks: describes fixed-height slice windowing cleanly. Deductions: renders all 100k nodes with CSS `display: none` or `visibility: hidden`.",
+    "tags": ["performance", "virtualization", "dom", "algorithms"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain XSS attack vectors in React apps (including `dangerouslySetInnerHTML` and URLs) and how Content Security Policy (CSP) mitigates them.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: notes React auto-escapes text children but leaves `javascript:` hrefs and raw HTML injection exposed, recommends DOMPurify sanitization, and explains strict CSP with nonces/hashes blocking inline script execution. Partial marks: describes HTML escaping and CSP header purpose. Deductions: claims React makes apps 100% immune to XSS.",
+    "tags": ["security", "xss", "csp", "react"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "How do browser Web Workers and SharedArrayBuffer work, and how do you structure communication to avoid serialization bottlenecks?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains off-main-thread execution without DOM access, structured clone cost on `postMessage`, zero-copy Transferable objects (`ArrayBuffer`), and COOP/COEP headers for `SharedArrayBuffer` + `Atomics`. Partial marks: explains Worker isolation and `postMessage`. Deductions: claims Web Workers can manipulate `document.getElementById` directly.",
+    "tags": ["web-workers", "performance", "concurrency", "browser"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "Explain tree-shaking, code splitting, and chunk caching strategies in Vite/Webpack for production SPAs.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains ES module static analysis (`import`/`export` dead-code elimination, `sideEffects: false`), dynamic `import()` chunk boundaries, content-hashed filenames with immutable long-term Cache-Control, and vendor chunk trade-offs. Partial marks: defines lazy loading and bundle splitting. Deductions: claims CommonJS `require()` tree-shakes as effectively as ESM.",
+    "tags": ["vite", "webpack", "bundling", "performance"]
+  },
+  {
+    "role": "Frontend Developer",
+    "question_text": "How would you architect optimistic UI updates with rollback, offline queueing, and conflict handling in a collaborative React app?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: details snapshot-and-rollback on mutation failure (TanStack Query `onMutate`), client-side temporary IDs reconciled with server IDs, IndexedDB outbox queue, and server timestamp/version conflict resolution. Partial marks: updates UI before API response and reverts on catch. Deductions: ignores concurrent mutation races overwriting newer edits.",
+    "tags": ["architecture", "state-management", "react", "ux"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Explain the difference between frontend (client-side) and backend (server-side) code in a web application.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: distinguishes UI rendering and user interaction running in the user's browser (HTML/CSS/JS/React) from business logic, auth checks, and database persistence running on secure servers (FastAPI/Node.js). Partial marks: names browser vs server responsibilities accurately. Deductions: assumes frontend JavaScript safely hides secrets or connects directly to production PostgreSQL.",
+    "tags": ["fullstack", "web", "architecture"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "What is the difference between client-side form validation and server-side validation, and why are both necessary?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains client validation gives instant UX feedback while server validation enforces security and data integrity since clients/APIs can be bypassed via curl/DevTools. Partial marks: states frontend is for UX and backend is for security. Deductions: claims frontend validation alone secures the database.",
+    "tags": ["validation", "security", "fullstack", "api"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Explain the difference between `GET`, `POST`, `PUT`, and `DELETE` requests when designing a resource API.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: covers retrieval (GET), creation (POST), replacement/update (PUT), and deletion (DELETE), noting query parameters vs JSON request bodies. Partial marks: maps all four verbs to CRUD accurately. Deductions: places sensitive passwords in GET query strings.",
+    "tags": ["rest", "http", "api", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "In a React + Express/FastAPI app, what role does backend middleware play compared to React components?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: distinguishes server-side HTTP request pipeline handlers (logging, CORS, auth before routes) from client-side reusable UI building blocks rendered by React. Partial marks: defines each concept accurately in isolation. Deductions: confuses backend Express/FastAPI routes with React Router views.",
+    "tags": ["fullstack", "express", "react", "fastapi"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "What is JSON, and how do a React frontend and a backend API use it to exchange data?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains JavaScript Object Notation as a lightweight text format for structured key-value data, sent via `fetch` with `Content-Type: application/json` and parsed via `response.json()` on the client and Pydantic/Express JSON parsers on the server. Partial marks: defines JSON format and API usage. Deductions: claims JSON executes JavaScript functions natively across HTTP.",
+    "tags": ["json", "api", "fullstack", "http"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "What is CORS (Cross-Origin Resource Sharing), and why do you encounter CORS errors during local React + API development?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains browser Same-Origin Policy blocks cross-origin calls (e.g., `localhost:5173` calling `localhost:8080`) unless the backend sends `Access-Control-Allow-Origin` headers permitting the frontend origin. Partial marks: identifies different ports/domains triggering browser block fixed in backend config. Deductions: tries fixing CORS purely inside React `fetch` headers.",
+    "tags": ["cors", "http", "security", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "What is the difference between a SQL database like PostgreSQL and a NoSQL database like MongoDB in a full-stack app?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts fixed relational tables with foreign keys/joins (PostgreSQL) against flexible JSON-like document collections (MongoDB) with a simple example use case for each. Partial marks: describes tables vs documents accurately. Deductions: claims MongoDB cannot enforce indexes or PostgreSQL cannot store JSON.",
+    "tags": ["sql", "mongodb", "postgresql", "databases"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "What are the `Content-Type` and `Authorization` headers used for in a full-stack HTTP request?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `Content-Type` tells the receiver the payload format (`application/json` or `multipart/form-data`), while `Authorization` carries credentials such as `Bearer <token>` to authenticate requests. Partial marks: identifies one accurately and partially explains the other. Deductions: puts file contents or passwords inside `Content-Type`.",
+    "tags": ["http", "headers", "api", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "What is the difference between `localStorage` and HTTP cookies when storing user session data in a browser?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: notes `localStorage` persists client-side until cleared and requires manual JS headers, whereas cookies are auto-sent with HTTP requests and support `httpOnly` flags blocking JavaScript access. Partial marks: explains persistence and automatic cookie transmission. Deductions: claims `localStorage` is invisible to malicious XSS scripts.",
+    "tags": ["browser", "cookies", "storage", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Why do full-stack applications use environment-specific build configs (`VITE_API_URL`, `.env`) instead of hardcoded localhost URLs?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains portability across local, staging, and production origins, build-time replacement in Vite vs runtime env vars in Node/Python, and avoiding leaking private backend secrets into `VITE_*` client bundles. Partial marks: explains dev vs prod URL switching. Deductions: places DB passwords inside `VITE_*` frontend env vars.",
+    "tags": ["configuration", "vite", "deployment", "security"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Design an end-to-end file upload flow (PDF resume) from React through FastAPI/Express to object storage (S3) without choking your API server.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: proposes backend-issued pre-signed S3 upload URLs after auth + MIME/size validation, direct browser-to-S3 PUT upload, callback/webhook updating DB metadata, and fallback streaming if proxied. Partial marks: describes `multipart/form-data` streaming to S3. Deductions: loads 500MB files into RAM buffers or stores large binaries in SQL columns.",
+    "tags": ["s3", "file-upload", "architecture", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Compare session-based cookie auth vs JWT Bearer auth vs OAuth 2.0 / OIDC in a React + API architecture.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts server session store (instant revocation, CSRF mitigations via SameSite/CSRF token), stateless JWTs (refresh rotation), and delegated OAuth2/OIDC identity flows (PKCE for SPAs). Partial marks: accurately contrasts stateful sessions vs stateless JWTs. Deductions: confuses OAuth2 authorization with authentication or stores tokens insecurely without CSRF/XSS awareness.",
+    "tags": ["authentication", "oauth2", "jwt", "security"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "How do you maintain type safety and shared validation contracts between a TypeScript frontend and Python/Node backend?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: recommends OpenAPI schema generation (FastAPI -> `openapi-typescript`) or shared monorepo Zod/tRPC schemas so breaking API changes fail frontend typecheck in CI. Partial marks: mentions manual TypeScript interfaces matching backend Pydantic models. Deductions: claims TypeScript interfaces enforce backend database constraints.",
+    "tags": ["typescript", "openapi", "pydantic", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Explain how CSRF attacks work against cookie-authenticated APIs and how SameSite cookies and CSRF tokens block them.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: shows how malicious sites trigger state-changing cross-origin requests carrying ambient browser cookies, and explains `SameSite=Lax/Strict`, custom header/synchronizer CSRF tokens, and CORS origin checks. Partial marks: defines cross-site forged requests and mentions SameSite cookies. Deductions: claims HTTPS alone prevents CSRF.",
+    "tags": ["security", "csrf", "cookies", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "How does Node.js handle CPU-bound work differently from I/O-bound work, and how do you offload heavy tasks in a MERN backend?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains single-threaded JS event loop blocking on CPU tasks while libuv handles async I/O, offloading via Worker Threads or background job queues (BullMQ/Redis). Partial marks: notes CPU work blocks other requests and mentions queues/workers. Deductions: claims `async/await` runs heavy loops on separate threads automatically.",
+    "tags": ["nodejs", "event-loop", "queues", "performance"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Walk through implementing full-stack real-time notifications using SSE or WebSockets with Redis Pub/Sub across multiple backend replicas.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains why in-memory socket maps fail with multiple instances, using Redis Pub/Sub as a fan-out bus so any pod publishes events to the pod holding the user's open connection, plus reconnect replay. Partial marks: describes WebSocket/SSE push without multi-instance Pub/Sub. Deductions: relies solely on global JS/Python dicts across load-balanced servers.",
+    "tags": ["websockets", "redis", "pubsub", "scalability"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Explain optimistic concurrency control (version numbers/ETags) to prevent lost updates when two users edit the same record.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: describes version column or HTTP `ETag`/`If-Match`, conditional `UPDATE ... WHERE id=? AND version=?`, returning `409 Conflict` or `412` on mismatch, and prompting user merge/reload in UI. Partial marks: explains version checking before update. Deductions: relies on client timestamps without atomic server check.",
+    "tags": ["concurrency", "databases", "http", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "How do you debug a slow page load when users complain the dashboard takes 6 seconds to become interactive?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: systematically isolates Network waterfall (DevTools), large JS bundle parse/hydration, unindexed DB queries/N+1 API endpoints, sequential client waterfalls (`Promise.all` parallelization), and server tracing. Partial marks: inspects Network tab and backend logs. Deductions: blindly adds `React.memo` before profiling.",
+    "tags": ["debugging", "performance", "profiling", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Compare MongoDB aggregation pipelines vs SQL window functions and joins for generating analytics dashboards.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts `$match/$group/$lookup` stages against relational joins and window functions (`ROW_NUMBER`, `SUM() OVER`), noting SQL's optimizer strength for complex multi-table aggregations vs MongoDB's pre-aggregated/document model. Partial marks: describes syntax of one and basic comparison. Deductions: claims MongoDB `$lookup` performs identically to normalized PostgreSQL joins at scale.",
+    "tags": ["mongodb", "sql", "databases", "analytics"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "How do you structure error handling and observability across a React frontend and FastAPI/Node backend?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: details React Error Boundaries, friendly UI fallbacks, normalized backend error envelopes with correlation/request IDs, structured JSON logging, and Sentry/OpenTelemetry trace propagation. Partial marks: uses `try/catch`, HTTP error codes, and React error states. Deductions: exposes raw stack traces and SQL errors directly to end users.",
+    "tags": ["observability", "error-handling", "logging", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Design a multi-tenant SaaS application architecture using PostgreSQL: compare Row-Level Security (RLS) vs schema-per-tenant vs DB-per-tenant.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: analyzes operational/migration cost, noisy-neighbor isolation, connection pooling efficiency, and leak blast radius across shared-table+RLS, schema-per-tenant, and DB-per-tenant, recommending tiering or RLS with context enforcement. Partial marks: compares shared DB vs separate DB trade-offs. Deductions: relies only on frontend filters for tenant isolation.",
+    "tags": ["multi-tenancy", "postgresql", "security", "system-design"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Design a real-time collaborative document or kanban board handling offline edits, conflict resolution, and live cursors.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: discusses CRDTs (Yjs) or Operational Transformation for conflict-free text merges, WebSocket broadcast + Redis presence for cursors, IndexedDB local persistence, and snapshot compaction in DB. Partial marks: proposes WebSockets + last-write-wins timestamps. Deductions: locks entire documents globally or polls REST every second.",
+    "tags": ["realtime", "crdt", "websockets", "system-design"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "How do you prevent race conditions and double-billing when handling Stripe/Razorpay webhooks alongside client redirect callbacks?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: verifies webhook HMAC signatures, treats webhook as source of truth over client redirect, persists processed `event_id` with UNIQUE constraint inside DB transaction, and ensures client UI polls/subscribes idempotently. Partial marks: checks signatures and updates order status on webhook. Deductions: marks orders paid based solely on frontend success redirect URL.",
+    "tags": ["payments", "webhooks", "idempotency", "security"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Explain HTTP/2 multiplexing, TLS session resumption, and CDN edge caching (stale-while-revalidate) in scaling a global full-stack app.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains single-TCP frame multiplexing overcoming HTTP/1.1 6-connection limit (and TCP head-of-line blocking), Vary/Surrogate-Key CDN invalidation, and `stale-while-revalidate` shielding origin servers. Partial marks: explains CDN edge caching and HTTP/2 multiplexing. Deductions: caches authenticated personalized user responses on public CDNs.",
+    "tags": ["networking", "cdn", "http2", "scalability"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Architect an end-to-end search feature (typeahead + filters + ranking) over 5 million records across React, API, and Postgres/Elasticsearch.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: covers debounced requests + `AbortController` on client, cursor pagination + cached facets on API, inverted/GIN trigram or BM25 index (Elasticsearch/OpenSearch/Postgres FTS), and async CDC indexing pipeline. Partial marks: uses debounced frontend calling Postgres `ILIKE` or FTS. Deductions: recommends unindexed `LIKE '%query%'` over 5M rows.",
+    "tags": ["search", "elasticsearch", "postgresql", "system-design"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "How do you diagnose and fix a memory leak occurring in either a Node.js SSR server or a long-lived React SPA?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: compares Chrome DevTools Heap Snapshots (detached DOM trees, forgotten timers/listeners) and Node `--inspect`/clinic.js heap diffs (unbounded Map caches, unclosed streams/closures), applying WeakMap/bounded LRU and cleanups. Partial marks: mentions heap snapshots and removing listeners. Deductions: claims garbage collection collects objects still referenced by global arrays.",
+    "tags": ["memory-leak", "debugging", "nodejs", "react"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Design a secure refresh-token rotation architecture with reuse detection across React and an API gateway.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: describes short-lived access token + single-use opaque refresh token stored in `httpOnly; Secure; SameSite` cookie, token family tracking in Redis/DB, and revoking entire family if a rotated token is replayed, plus tab mutex coordination. Partial marks: explains rotating refresh tokens on `/refresh`. Deductions: ignores concurrent multi-tab refresh races or stores refresh tokens in JS-accessible cookies.",
+    "tags": ["authentication", "security", "jwt", "architecture"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Explain hydration mismatches in SSR React/Next.js apps and how streaming SSR (`Suspense`) changes TTFB and interactivity.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: identifies non-deterministic server vs client markup (`Date.now()`, `window`), selective hydration via `<Suspense>` boundaries unblocking fast shell delivery and prioritizing interacted chunks. Partial marks: explains hydration mismatch causes. Deductions: disables SSR everywhere via `'use client'` root wraps as primary fix.",
+    "tags": ["ssr", "nextjs", "react", "performance"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "How do you implement end-to-end distributed tracing linking a user button click in React to SQL queries and background queue jobs?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains W3C `traceparent` header injection by browser OTel SDK, propagation through CORS-allowed API headers into FastAPI/Express spans, SQL instrumentation, and injecting trace context into queue message headers. Partial marks: passes `X-Request-ID` across frontend and backend logs. Deductions: forgets CORS `Access-Control-Allow-Headers` for trace headers.",
+    "tags": ["observability", "opentelemetry", "tracing", "fullstack"]
+  },
+  {
+    "role": "Full Stack Developer",
+    "question_text": "Design a resilient background video/report processing workflow where the user submits work, sees live progress, and recovers after page refresh.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: returns `202 Accepted` with persisted `job_id`, enqueues worker task, updates job state in DB/Redis, streams live progress via SSE/WS, and re-hydrates state cleanly via `GET /jobs/{id}` on reload. Partial marks: separates async job queue from HTTP request and polls status. Deductions: holds single HTTP POST open for 10 minutes or loses job tracking on refresh.",
+    "tags": ["async", "queues", "sse", "system-design"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain the difference between `INNER JOIN`, `LEFT JOIN`, and `FULL OUTER JOIN` in SQL.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: accurately defines matching-only (`INNER`), all left rows + NULLs for unmatched right (`LEFT`), and all rows from both sides (`FULL OUTER`), noting row multiplication on many-to-many keys. Partial marks: defines INNER and LEFT accurately. Deductions: claims LEFT JOIN drops unmatched left rows.",
+    "tags": ["sql", "joins", "databases", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "What is the difference between `WHERE` and `HAVING` clauses in SQL?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains execution order — `WHERE` filters individual rows before `GROUP BY` aggregation while `HAVING` filters grouped rows after aggregate functions (`SUM`, `COUNT`). Partial marks: notes `HAVING` works with aggregates. Deductions: claims `WHERE COUNT(*) > 5` is valid SQL.",
+    "tags": ["sql", "aggregation", "queries", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "When should you use median instead of mean (average) when summarizing business metrics like salaries or order values?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains sensitivity of the arithmetic mean to extreme outliers/skewed distributions vs robustness of the 50th percentile (median), plus when mean is still needed (total revenue calculations). Partial marks: explains outliers skew the mean. Deductions: claims median and mean are equal in right-skewed income data.",
+    "tags": ["statistics", "metrics", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "What is the difference between `NULL`, `0`, and an empty string `''` in SQL and Pandas?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines `NULL`/`NaN` as unknown/missing value affecting three-valued logic (`IS NULL`, skipped by `COUNT(col)` and `AVG`), unlike concrete `0` or `''` values. Partial marks: knows `NULL` means missing and uses `IS NULL`. Deductions: writes `WHERE col = NULL` or claims `AVG` treats `NULL` as zero.",
+    "tags": ["sql", "pandas", "data-cleaning", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do `GROUP BY` and `DISTINCT` differ when deduplicating or summarizing a table?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `DISTINCT` removes duplicate combinations across selected columns whereas `GROUP BY` partitions rows into groups enabling aggregate computations (`COUNT`, `MAX`, `SUM`). Partial marks: describes both as deduplication mechanisms. Deductions: claims `DISTINCT` is always faster than `GROUP BY`.",
+    "tags": ["sql", "queries", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Which chart types are best for (a) time-series trends, (b) part-to-whole composition, and (c) relationship between two continuous variables?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: recommends line chart for time-series, stacked bar (or simple bar over crowded pie) for composition, and scatter plot for two continuous variables, explaining why. Partial marks: chooses line and scatter accurately. Deductions: recommends 3D pie charts for 15 categories or line charts for unordered categorical labels.",
+    "tags": ["data-visualization", "tableau", "dashboards", "bi"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "In Pandas, what is the difference between `.loc` and `.iloc` indexing?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `.loc` uses index/column labels (inclusive slice bounds, boolean masks) whereas `.iloc` uses zero-based integer positions (exclusive end bound). Partial marks: differentiates label-based vs position-based selection. Deductions: claims `.loc[0:5]` excludes row label 5.",
+    "tags": ["pandas", "python", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "What is primary data normalization vs denormalization in analytics tables?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains normalization reduces redundancy and update anomalies for OLTP, whereas denormalized star/wide schemas reduce joins for fast OLAP analytical reads. Partial marks: contrasts avoiding duplicates vs duplicating for faster reads. Deductions: claims denormalized tables should replace transactional systems.",
+    "tags": ["data-warehousing", "databases", "sql", "bi"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain what `VLOOKUP` / `XLOOKUP` and Pivot Tables do in Excel and when you move from Excel to Python/SQL.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains key lookups (`XLOOKUP` advantages over `VLOOKUP`), cross-tab summarization via Pivot Tables, and migrating to SQL/Python for reproducibility, row limits (>1M), and automation. Partial marks: describes lookup/pivot usage accurately. Deductions: claims Excel handles 50M rows efficiently.",
+    "tags": ["excel", "python", "sql", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "What is the difference between `UNION` and `UNION ALL` in SQL?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: states `UNION` deduplicates rows (incurring sort/hash cost) while `UNION ALL` appends all rows verbatim and is faster when duplicates are impossible or desired. Partial marks: knows `UNION` removes duplicates. Deductions: claims `UNION` joins tables horizontally by columns.",
+    "tags": ["sql", "performance", "queries", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain SQL window functions (`ROW_NUMBER`, `RANK`, `DENSE_RANK`) and write how to find the top 2 earners per department.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: clearly differentiates tie handling across the three functions (`1,2,3`, `1,1,3`, `1,1,2`), uses `PARTITION BY dept ORDER BY salary DESC` inside a CTE, and filters `<= 2`. Partial marks: knows `PARTITION BY` and `ROW_NUMBER` without tie distinction. Deductions: filters window functions directly in `WHERE` without a subquery/CTE.",
+    "tags": ["sql", "window-functions", "cte", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do you design and evaluate an A/B test? Explain p-value, statistical power, and peeking pitfalls.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: covers randomization unit, sample size via MDE/power (80%)/alpha (5%), null hypothesis & p-value definition, and why stopping early ('peeking') inflates false-positive rate. Partial marks: defines control/treatment and p-value threshold < 0.05. Deductions: interprets p-value as probability that null hypothesis is true.",
+    "tags": ["a/b-testing", "statistics", "experimentation", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain how you perform a customer cohort retention analysis in SQL or Pandas.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: assigns each user an acquisition cohort (`MIN(order_date)` truncated to month/week), calculates period offset (`period_number`), counts active users per `(cohort, period)`, and divides by cohort size. Partial marks: groups users by signup month and counts returning activity. Deductions: forgets to divide by initial cohort size or confuses cumulative revenue with active retention.",
+    "tags": ["sql", "pandas", "cohorts", "product-analytics"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "What is Simpson's Paradox, and how can aggregating data mislead executive stakeholders?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains a trend appearing within subgroups reversing when groups are combined due to confounding variables or unequal subgroup sizes (e.g., mobile vs desktop mix shift), stressing stratified checks. Partial marks: explains aggregated averages hide subgroup trends. Deductions: claims larger sample sizes always eliminate confounding bias.",
+    "tags": ["statistics", "causality", "data-analysis", "metrics"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do you handle missing values, duplicate rows, and outliers in a messy transactional Pandas dataset?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: diagnoses missingness mechanism (MCAR/MAR/MNAR) before choosing drop vs domain imputation, deduplicates on business keys with deterministic sort, and separates data errors from valid extreme whales (IQR/winsorizing). Partial marks: calls `dropna`/`fillna` and `drop_duplicates`. Deductions: blindly replaces missing transaction IDs or categorical prices with global mean.",
+    "tags": ["pandas", "data-cleaning", "python", "statistics"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Contrast star schema (fact and dimension tables) vs wide flat OBT tables in Tableau/Power BI and cloud warehouses like BigQuery.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: defines granular fact events + descriptive slowly changing dimensions (SCD), storage/BI flexibility trade-offs vs columnar OBT scan speed in BigQuery, and preventing double-counting across fan traps. Partial marks: defines fact vs dimension tables. Deductions: stores repetitive descriptive text inside billion-row OLTP transactional tables as star schema.",
+    "tags": ["bigquery", "data-warehousing", "tableau", "bi"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do you optimize slow SQL analytical queries running on PostgreSQL or BigQuery?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: inspects `EXPLAIN ANALYZE` / query execution plans, avoids `SELECT *` in columnar stores, filters on partition/clustering keys, replaces correlated subqueries with CTEs/joins, and avoids wrapping indexed columns in functions (`WHERE YEAR(dt)=...`). Partial marks: suggests indexing and avoiding `SELECT *`. Deductions: claims adding indexes speeds up BigQuery columnar scans.",
+    "tags": ["sql", "bigquery", "postgresql", "performance"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain rolling 7-day active users (DAU/WAU) and how to prevent double-counting users in SQL window frames.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: warns `SUM(dau)` over 7 days double-counts returning users; solves via range/self-join over `[d-6, d]` with `COUNT(DISTINCT user_id)` or pre-aggregated bitmaps/HLL. Partial marks: uses `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` for rolling averages. Deductions: sums daily distinct counts to compute weekly distinct users.",
+    "tags": ["sql", "metrics", "window-functions", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do you investigate a sudden 20% drop in daily conversion rate reported on an executive dashboard?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: follows structured funnel triage: check ETL pipeline freshness/tracking bugs first, segment by platform/browser/geo/acquisition channel, isolate numerator vs denominator shift, and check recent deploys/promotions. Partial marks: breaks down metric by country and device. Deductions: immediately blames marketing spend without checking tracking/data quality.",
+    "tags": ["product-analytics", "debugging", "metrics", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Compare Tableau extracts vs live connections and explain LOD (Level of Detail) expressions (`FIXED`, `INCLUDE`, `EXCLUDE`).",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts Hyper extracts (fast in-memory snapshots) vs live queries (freshness, warehouse load), and explains computing aggregations independent of view granularity via `FIXED`/`INCLUDE`/`EXCLUDE`. Partial marks: explains extracts vs live connections accurately. Deductions: claims `FIXED` LOD respects standard dimension filters by default (without Context filters).",
+    "tags": ["tableau", "bi", "data-visualization", "analytics"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "When an A/B test cannot be cleanly randomized (e.g., regional feature rollout), what quasi-experimental methods can estimate causal impact?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: discusses Difference-in-Differences (DiD) and parallel trends assumption, Synthetic Control, Propensity Score Matching (PSM), and Regression Discontinuity, noting limitations around unobserved confounders. Partial marks: names Difference-in-Differences or matching without assumptions. Deductions: treats pre/post observational correlation as causal proof.",
+    "tags": ["statistics", "causality", "experimentation", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain Slowly Changing Dimensions (SCD Type 1, Type 2, Type 3) and how to join historical facts accurately to Type 2 dimensions.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts overwrite (Type 1), full history rows with `valid_from`/`valid_to`/`is_current` (Type 2), and previous-value column (Type 3); joins facts using `event_ts BETWEEN valid_from AND valid_to` via surrogate keys. Partial marks: explains Type 1 vs Type 2 history preservation. Deductions: joins SCD Type 2 on natural key without date range filter, causing fan-out.",
+    "tags": ["data-warehousing", "sql", "scd", "data-modeling"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do you solve the multiple comparisons problem and false discovery rate when evaluating 30 metrics across 5 segments in an experiment?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: quantifies inflated family-wise Type I error (`1 - 0.95^k`), distinguishes pre-registered primary OEC metric vs exploratory guardrails, and applies Bonferroni or Benjamini-Hochberg (FDR) corrections. Partial marks: notes testing many metrics yields false positives by chance. Deductions: cherry-picks p < 0.05 subgroup wins as primary launches.",
+    "tags": ["statistics", "a/b-testing", "experimentation", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain how you would compute user sessionization in SQL from a billion-row clickstream table with a 30-minute inactivity timeout.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: uses `LAG(event_ts) OVER (PARTITION BY user_id ORDER BY event_ts)`, flags new session where gap > 30 mins or NULL, takes cumulative `SUM(is_new_session)` to mint `session_id`, and optimizes with partitioning/clustering by date and `user_id`. Partial marks: describes `LAG` timestamp diff logic without cumulative sum session ID. Deductions: uses quadratic self-joins on 1B rows.",
+    "tags": ["sql", "window-functions", "bigquery", "scalability"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do CUPED (Controlled-experiment Using Pre-Experiment Data) or variance reduction techniques improve A/B test sensitivity?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains reducing metric variance by subtracting correlated pre-experiment covariate (`Y_adj = Y - theta * (X - E[X])`), shrinking confidence intervals and required sample size/runtime without biasing treatment effect. Partial marks: states pre-period data helps adjust baseline variance. Deductions: adjusts using post-treatment covariates.",
+    "tags": ["a/b-testing", "statistics", "experimentation", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Design an automated data quality & anomaly detection pipeline for an analytics warehouse feeding C-suite dashboards.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: covers schema contracts, dbt-style freshness/uniqueness/referential/volume assertions before downstream publish (circuit breaker), seasonal z-score/EWMA metric anomaly alerts, and lineage impact tracking. Partial marks: proposes row-count checks and null assertions. Deductions: only checks errors when stakeholders complain.",
+    "tags": ["data-quality", "pipelines", "sql", "bi"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Contrast Frequentist p-value testing vs Bayesian A/B testing for business product decisions under unequal traffic or early decisions.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: compares fixed-horizon null rejection (`alpha`, error rates) vs posterior probability of B > A (`P(B>A)`, expected loss, informative priors), noting Bayesian still suffers from bad priors/stopping bias if misconfigured. Partial marks: explains posterior probability vs p-value interpretation. Deductions: claims Bayesian A/B testing requires zero sample size planning.",
+    "tags": ["statistics", "bayesian", "a/b-testing", "data-analysis"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do BigQuery partitioning and clustering work internally, and how would you redesign a 10TB table costing too much per dashboard query?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains date/integer partitioning pruning scanned bytes upfront, clustering sorting within partitions (up to 4 columns) for block pruning, materialized views/pre-aggregations, and enforcing `require_partition_filter`. Partial marks: mentions partition on date and clustering on filter keys. Deductions: suggests adding B-tree indexes in BigQuery.",
+    "tags": ["bigquery", "performance", "data-warehousing", "cost-optimization"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "Explain attribution modeling (First-Touch, Last-Touch, Linear, Markov/Shapley) for multi-channel marketing ROI and the biases of Last-Touch.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts heuristic single-touch biases (Last-Touch over-credits branded search/retargeting and starves top-of-funnel awareness) against data-driven Markov removal effect / Shapley value models and incrementality geo-lift tests. Partial marks: compares single-touch vs multi-touch rules. Deductions: claims Last-Touch proves causal channel incrementality.",
+    "tags": ["analytics", "attribution", "statistics", "business"]
+  },
+  {
+    "role": "Data Analyst",
+    "question_text": "How do you structure a metric hierarchy (North Star, driver metrics, counter/guardrail metrics) so teams don't game KPIs (Goodhart's Law)?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: defines single cohesive North Star tied to user value, actionable input drivers, and balancing guardrails (e.g., pairing conversion rate with refund/churn/latency to prevent spam/clickbait gaming). Partial marks: explains driver and guardrail metrics conceptually. Deductions: optimizes solely for raw click-through rate or vanity signups.",
+    "tags": ["metrics", "product-analytics", "strategy", "data-analysis"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "What is overfitting vs underfitting in machine learning, and how do you spot overfitting on training vs validation accuracy?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains underfitting (high error on both train and val) vs overfitting (memorizing training noise -> high train accuracy, poor validation accuracy), plus basic fixes like regularization, dropout, or more data. Partial marks: accurately distinguishes train/val behavior. Deductions: claims adding more model layers always fixes overfitting.",
+    "tags": ["machine-learning", "fundamentals", "evaluation"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Why do we split a dataset into training, validation, and test sets before building a machine learning model?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: separates training (fit weights), validation (tune hyperparameters without peeking at test), and held-out test set (unbiased final evaluation), warning against fitting scalers on test data. Partial marks: explains train vs test split to prevent memorizing answers. Deductions: suggests tuning hyperparameters directly on the test set.",
+    "tags": ["scikit-learn", "machine-learning", "validation"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Why is accuracy misleading for a 99:1 imbalanced fraud dataset, and what metrics work better?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: notes predicting 'not fraud' for everything gives 99% accuracy with zero fraud caught, and recommends Precision, Recall, and F1 Score. Partial marks: names Precision/Recall/F1 as better alternatives. Deductions: relies solely on accuracy for skewed classes.",
+    "tags": ["evaluation", "classification", "machine-learning"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "What is the difference between Supervised Learning and Unsupervised Learning? Give one example of each.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts labeled input-output training data (Supervised: spam detection, house price regression) with unlabeled pattern discovery (Unsupervised: K-Means customer clustering, PCA). Partial marks: defines labeled vs unlabeled data accurately. Deductions: labels Linear Regression as unsupervised.",
+    "tags": ["machine-learning", "fundamentals"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "In PyTorch, what is the difference between `model.train()` and `model.eval()`?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `.train()` enables training behaviors like Dropout and BatchNorm batch-stat updates, whereas `.eval()` disables Dropout and uses frozen BatchNorm running statistics for deterministic evaluation. Partial marks: knows `.eval()` turns off Dropout during testing. Deductions: claims `model.eval()` disables autograd gradients automatically without `torch.no_grad()`.",
+    "tags": ["pytorch", "deep-learning", "inference"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "What is the difference between Classification and Regression in Machine Learning? Give an example algorithm for each.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: distinguishes predicting discrete class labels (Classification: Logistic Regression, Random Forest Classifier) from continuous numerical values (Regression: Linear Regression, Gradient Boosting Regressor). Partial marks: distinguishes categories vs continuous numbers accurately. Deductions: mistakes Logistic Regression for a continuous regression target.",
+    "tags": ["machine-learning", "classification", "scikit-learn"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "What is cosine similarity, and why is it commonly used for text embeddings?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains it measures the angle between two vectors (-1 to 1) rather than magnitude/length, making it ideal for comparing text/document embeddings regardless of length. Partial marks: describes vector angle similarity. Deductions: claims cosine similarity ignores semantic direction.",
+    "tags": ["embeddings", "nlp", "semantic-search"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "What is k-fold cross-validation, and why is it better than a single train-test split on small datasets?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains splitting data into k equal folds, rotating each fold once as validation and averaging all k scores for a lower-variance estimate without wasting data. Partial marks: describes rotating validation folds and averaging. Deductions: claims k-fold cross-validation combines all k models into one single test-set leak.",
+    "tags": ["validation", "scikit-learn", "machine-learning"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Why do neural networks need non-linear activation functions like ReLU or Sigmoid?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains stacking linear layers without non-linearities collapses mathematically into a single linear transformation, so activations like ReLU let networks learn complex non-linear patterns. Partial marks: states activations add non-linearity for complex patterns. Deductions: claims ReLU is mainly used to normalize output probabilities to sum to 1.",
+    "tags": ["deep-learning", "neural-networks", "pytorch"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "What is feature scaling (standardization/normalization), and why do models like KNN or Gradient Descent need it?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains scaling features to comparable ranges (e.g., 0–1 MinMax or zero-mean unit-variance Z-score) so large-magnitude features (salary) don't dominate distance metrics in KNN/SVM or distort gradient steps. Partial marks: explains bringing features to similar scales. Deductions: claims decision trees/Random Forests strictly require standardization.",
+    "tags": ["machine-learning", "scikit-learn", "preprocessing"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Walk through Scaled Dot-Product Self-Attention in Transformers: why divide by `sqrt(d_k)`?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: writes `softmax(QK^T / sqrt(d_k))V`, proves dot-product variance scales linearly with `d_k` pushing softmax into saturated vanishing-gradient regions without `sqrt(d_k)` scaling, and explains Q/K/V roles. Partial marks: describes Q, K, V projections and scaling factor purpose. Deductions: claims attention scales O(N) with sequence length.",
+    "tags": ["transformers", "deep-learning", "attention", "nlp"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do you diagnose and fix vanishing vs exploding gradients during deep neural network training?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: traces chain-rule Jacobian multiplication; fixes exploding via gradient clipping (`clip_grad_norm_`) and LR warmup, and fixes vanishing via residual skip connections, LayerNorm/BatchNorm, and He/Xavier initialization. Partial marks: names gradient clipping and skip connections. Deductions: suggests increasing learning rate to cure exploding NaN losses.",
+    "tags": ["deep-learning", "pytorch", "optimization"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Explain how Retrieval-Augmented Generation (RAG) works and how you mitigate hallucinations and poor chunk retrieval.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: covers chunking/overlap, hybrid dense + BM25 search, cross-encoder reranking, citation grounding prompts, and RAGAS-style faithfulness/context-precision evals. Partial marks: describes embed -> vector DB -> prompt injection pipeline. Deductions: claims RAG eliminates hallucinations completely or updates base model weights.",
+    "tags": ["llm", "rag", "embeddings", "ai"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do you structure a PyTorch training loop for GPU efficiency (`DataLoader` workers, `pin_memory`, mixed precision AMP)?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: details `num_workers` async CPU prefetching, `pin_memory=True` for faster host-to-device DMA transfer, `torch.cuda.amp.autocast` (fp16/bf16) + `GradScaler`, and zeroing gradients (`zero_grad(set_to_none=True)`). Partial marks: mentions AMP and DataLoader multiprocessing. Deductions: forgets `GradScaler` with fp16 or computes validation metrics on CPU inside batch loop.",
+    "tags": ["pytorch", "gpu", "performance", "deep-learning"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Explain data drift vs concept drift in production ML systems and how you monitor for both without immediate ground-truth labels.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: distinguishes P(X) input distribution shifts (PSI, KS test, embedding drift without labels) from P(Y|X) relationship shifts (requires delayed labels, proxy feedback, or confidence/calibration tracking). Partial marks: defines both drift types accurately. Deductions: claims checking input feature distributions alone detects concept drift.",
+    "tags": ["mlops", "monitoring", "drift", "machine-learning"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do LoRA and QLoRA fine-tuning reduce memory when adapting a 7B+ LLM compared to full fine-tuning?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains freezing base weights and injecting trainable low-rank adapters (`W + BA`, `r << d`), slashing optimizer states (AdamW 8-12 bytes/param), while QLoRA quantizes frozen base weights to 4-bit NormalFloat + paged optimizers. Partial marks: explains low-rank matrix decomposition on frozen weights. Deductions: claims LoRA halves inference FLOPs automatically before merging.",
+    "tags": ["llm", "lora", "pytorch", "fine-tuning"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Compare batch offline inference vs real-time synchronous API inference vs streaming async inference in MLOps.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts latency vs throughput vs cost across precomputed batch predictions (recommendations), synchronous REST/gRPC (fraud/scoring <50ms), and async queue-based heavy multimodal inference (Whisper/video). Partial marks: gives appropriate use cases for batch vs real-time. Deductions: serves 30-second video transcription inside a synchronous blocking HTTP thread.",
+    "tags": ["mlops", "architecture", "deployment", "inference"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do you guarantee reliable structured JSON outputs from an LLM API in production?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: uses native constrained decoding / `response_schema`, Pydantic validation with coercion/clamping, bounded retries with fallback models, and deterministic fallbacks when schema fails. Partial marks: mentions prompt instructions + `json.loads`. Deductions: relies solely on regex parsing without schema validation or fallback.",
+    "tags": ["llm", "pydantic", "reliability", "ai"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Explain AdamW vs SGD with Momentum, and why decoupled weight decay matters.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts per-parameter adaptive first/second moment scaling in Adam against global LR momentum SGD, and explains why standard L2 regularization breaks inside adaptive variance denominators vs decoupled weight decay in AdamW. Partial marks: describes adaptive LR + momentum in Adam. Deductions: claims L2 penalty and AdamW weight decay are mathematically identical.",
+    "tags": ["optimization", "deep-learning", "pytorch"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do you prevent feature skew (training-serving skew) when engineering features for online ML models?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains discrepancies between offline training pipelines and online serving code; recommends shared feature transformation modules/containers, Feature Stores (Feast) with offline/online parity, and point-in-time joins + shadow logging. Partial marks: suggests sharing preprocessing code and scaling artifacts. Deductions: re-implements complex window aggregations separately in SQL and Java/Python.",
+    "tags": ["mlops", "feature-engineering", "architecture"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Explain KV caching during autoregressive LLM decoding, why prefill is compute-bound while decode is memory-bandwidth-bound, and how GQA/PagedAttention help.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: derives KV cache growth (`2 * layers * heads * seq * d_head`), contrasts parallel prompt GEMMs vs sequential memory-bound token generation, and explains Grouped-Query Attention (shrinking KV heads) and vLLM PagedAttention (eliminating fragmentation). Partial marks: explains caching past K/V tensors to avoid recomputing prefix tokens. Deductions: claims KV cache reduces prefill FLOPs for the first token.",
+    "tags": ["llm", "inference", "transformers", "performance"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Design an end-to-end MLOps platform (training, model registry, shadow/canary rollout, rollback) for a high-throughput ranking model.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: covers immutable data/feature versioning, reproducible training orchestration, MLflow/registry gates against baseline slices, shadow traffic parity validation, canary rollout with automated guardrail rollback, and drift telemetry. Partial marks: links training pipeline -> registry -> Docker serving -> monitoring. Deductions: promotes models straight to 100% traffic based solely on aggregate offline AUC.",
+    "tags": ["mlops", "system-design", "kubernetes", "deployment"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Explain FlashAttention and how IO-aware tiling minimizes HBM reads/writes on GPUs.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts SRAM speed/size vs slow large HBM, avoiding materializing the O(N^2) attention matrix in HBM via block-wise tiling + online softmax rescaling, achieving exact attention with O(N) memory and huge wall-clock speedups. Partial marks: notes avoiding N^2 HBM writes via GPU SRAM tiling. Deductions: claims FlashAttention is an approximate linear attention.",
+    "tags": ["deep-learning", "gpu", "transformers", "performance"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Compare INT8/INT4 post-training quantization methods (PTQ vs QAT, AWQ/GPTQ) and their impact on accuracy and throughput.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts PTQ calibration vs QAT fake-quantization gradients, outlier activation channels breaking naive quantization, AWQ activation-aware salient weight scaling, and INT8 compute speedup vs W4A16 weight-only bandwidth speedup. Partial marks: distinguishes PTQ vs QAT accurately. Deductions: claims 4-bit weight quantization requires zero calibration or causes zero accuracy drop on small models.",
+    "tags": ["quantization", "llm", "inference", "optimization"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do you design an offline + online evaluation harness for a multi-step LLM agent or ATS evaluator so prompt changes don't regress quality?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: builds golden curated adversarial/edge datasets, deterministic structural/schema assertions, calibrated LLM-as-judge pairwise/rubric scoring (controlling position/verbosity bias), latency/token budgets, and statistical significance testing before rollout. Partial marks: runs golden prompt tests and checks JSON schema. Deductions: evaluates prompt tweaks on 3 ad-hoc examples visually.",
+    "tags": ["llm", "evaluation", "mlops", "ai"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Compare Data Parallelism (DDP), Tensor Parallelism, Pipeline Parallelism, and ZeRO/FSDP for multi-GPU LLM training.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: distinguishes DDP model replication + AllReduce gradients vs ZeRO/FSDP sharding optimizer/gradients/params across nodes vs intra-layer Tensor Parallelism (NVLink high bandwidth) vs inter-layer Pipeline Parallelism (bubble overhead). Partial marks: contrasts DDP vs model parallelism. Deductions: claims DDP fits a 70B parameter model into a single 24GB GPU.",
+    "tags": ["distributed-training", "pytorch", "gpu", "deep-learning"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Explain DPO (Direct Preference Optimization) vs PPO/RLHF for aligning LLMs with human preferences.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: compares 3-stage RLHF (SFT + separate Reward Model + unstable PPO actor/critic loop with KL penalty) vs DPO's closed-form Bradley-Terry classification objective directly optimizing policy/reference log-prob ratios on chosen/rejected pairs. Partial marks: explains DPO removes the separate reward model and RL loop. Deductions: claims DPO requires zero reference model or KL constraint.",
+    "tags": ["llm", "rlhf", "dpo", "alignment"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do HNSW and IVF-PQ vector indexes work in approximate nearest neighbor (ANN) search, and how do you tune recall vs latency/RAM?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains HNSW multi-layer navigable small-world graphs (`M`, `efConstruction`, `efSearch`: high recall, high RAM) vs IVF inverted coarse centroids + Product Quantization sub-vector compression (`nlist`, `nprobe`: lower RAM, faster build, quantizer loss). Partial marks: explains graph-based vs inverted-cluster ANN trade-offs. Deductions: claims HNSW guarantees 100% exact nearest neighbor recall.",
+    "tags": ["vector-search", "embeddings", "algorithms", "rag"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "Design a multi-signal ranking/recommendation system (candidate generation -> scoring -> re-ranking) serving 50M items under 80ms.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: details two-tower ANN candidate retrieval (~100M -> 1,000), feature store hydration, heavy deep/GBDT scoring model (1,000 -> 100), business-rule/diversity re-ranking, and negative sampling/position-bias mitigation. Partial marks: separates retrieval and ranking stages cleanly. Deductions: scores all 50M items through a neural network per request.",
+    "tags": ["recommendations", "system-design", "machine-learning", "scalability"]
+  },
+  {
+    "role": "ML Engineer",
+    "question_text": "How do you handle cold-start, feedback loops, and non-stationarity in an online contextual bandit or dynamic pricing ML system?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: proposes exploration/exploitation (Thompson Sampling, LinUCB) balanced with safety bounds, logged propensity scores for unbiased off-policy evaluation (IPS/DR), and sliding-window/decay retraining to track shifting rewards. Partial marks: mentions epsilon-greedy exploration and content priors. Deductions: updates greedily with zero exploration, locking out new items.",
+    "tags": ["reinforcement-learning", "machine-learning", "mlops", "statistics"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "What is the difference between a Virtual Machine and a Docker container?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains VMs virtualize full hardware and run a separate guest OS kernel (heavier RAM/boot), whereas Docker containers package app + dependencies sharing the host OS kernel (lightweight, millisecond/second startup). Partial marks: contrasts heavy guest OS vs lightweight shared kernel. Deductions: claims containers run completely separate guest Linux kernels.",
+    "tags": ["docker", "containers", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Explain the difference between Continuous Integration (CI), Continuous Delivery, and Continuous Deployment.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains automated build/test/lint on commit (CI), automated release readiness with manual approval before production (Delivery), and fully automated production push after passing gates (Deployment). Partial marks: distinguishes CI testing from automated CD releases. Deductions: conflates Continuous Delivery and Continuous Deployment as identical.",
+    "tags": ["ci/cd", "devops", "automation"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "In Linux, explain what file permissions `755` and `644` mean and what `chmod +x` does.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: breaks down read(4)/write(2)/execute(1) bits for User/Group/Others (`rwxr-xr-x` vs `rw-r--r--`) and adding execute permission for scripts/binaries. Partial marks: translates permissions accurately. Deductions: recommends `777` for general application directories.",
+    "tags": ["linux", "permissions", "security", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "What is DNS, and what is the difference between an `A` record and a `CNAME` record?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains domain-name-to-IP resolution, `A` record mapping a domain directly to an IPv4 address, and `CNAME` pointing one domain name as an alias to another domain name. Partial marks: defines DNS lookup and at least one record type accurately. Deductions: claims `CNAME` maps directly to an IP address.",
+    "tags": ["networking", "dns", "cloud", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "What is Infrastructure as Code (IaC), and why is Terraform preferred over manual cloud console clicks?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains declarative version-controlled infra definitions, repeatability across environments, peer-reviewed drift prevention, and automated teardown/recreation. Partial marks: notes repeatability and version control in Git. Deductions: claims Terraform only works with AWS.",
+    "tags": ["terraform", "iac", "cloud", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "In Kubernetes, what is the difference between a Pod, a Deployment, and a Service?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains Pod (smallest deployable container unit), Deployment (manages replica count and rolling updates), and Service (stable network endpoint/load balancer routing traffic to Pods). Partial marks: differentiates Pod vs Deployment/Service. Deductions: claims Pod IPs remain static forever across recreations.",
+    "tags": ["kubernetes", "containers", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Which basic Linux commands do you use to inspect disk usage, running processes, and live log files?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: names `df -h` / `du -sh` (disk), `ps aux` / `top` / `htop` (processes), and `tail -f` / `journalctl -f` (live logs). Partial marks: gives valid commands for at least two categories. Deductions: confuses `free -h` (RAM) with `df -h` (disk).",
+    "tags": ["linux", "bash", "debugging", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "What is a Dockerfile, and what do the `FROM`, `COPY`, and `RUN` instructions do?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines Dockerfile as recipe to build an image; `FROM` sets base image, `COPY` moves local files into image, and `RUN` executes shell commands (e.g., `pip install`) during build time. Partial marks: explains Dockerfile and 2 instructions accurately. Deductions: confuses build-time `RUN` with runtime `CMD`.",
+    "tags": ["docker", "containers", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "What is a Load Balancer, and why do we place one in front of multiple web servers?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains distributing incoming traffic across healthy backend instances, avoiding single points of failure via health checks, and enabling horizontal scaling. Partial marks: notes splitting traffic across servers for scale. Deductions: claims a load balancer increases single-server CPU clock speed.",
+    "tags": ["scalability", "networking", "cloud", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "What is the difference between vertical scaling and horizontal scaling with a simple example?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts upgrading CPU/RAM on a single server (vertical — simple but hits hardware limits) vs adding more server instances behind a load balancer (horizontal — handles higher load and resilience). Partial marks: defines scale-up vs scale-out accurately. Deductions: reverses vertical and horizontal definitions.",
+    "tags": ["scalability", "cloud", "architecture", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Explain Kubernetes `livenessProbe`, `readinessProbe`, and `startupProbe`, and the production outage caused by misconfiguring a liveness probe.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: distinguishes restarting stuck containers (`liveness`), gating Service traffic (`readiness`), and protecting slow-boot apps (`startup`); shows checking external DB health inside `livenessProbe` causes cascading cluster-wide restart storms if DB blips. Partial marks: defines liveness vs readiness accurately. Deductions: advises putting third-party dependency checks inside `livenessProbe`.",
+    "tags": ["kubernetes", "reliability", "probes", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "How does Terraform state management work in a team, and how do you prevent concurrent `apply` corruption?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains `terraform.tfstate` mapping real resource IDs, using encrypted remote backends (S3 + DynamoDB/S3 lockfile or Terraform Cloud) for locking, state isolation per env, and never editing state manually. Partial marks: mentions remote S3 backend and locking. Deductions: suggests committing `terraform.tfstate` containing plaintext secrets to Git.",
+    "tags": ["terraform", "aws", "iac", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Compare Blue-Green deployment vs Canary deployment vs Rolling update strategies in Kubernetes or AWS.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts instant router flip with 2x infra + instant rollback (Blue-Green), progressive % traffic shifting validated by error/latency metrics (Canary), and in-place replica replacement (Rolling), noting DB backward-compatibility constraints. Partial marks: defines all three rollout mechanisms. Deductions: claims Blue-Green works seamlessly with destructive schema drops.",
+    "tags": ["deployment", "kubernetes", "ci/cd", "reliability"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Explain Linux cgroups and namespaces: how do they together isolate a Docker container?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains namespaces isolate visibility (`pid`, `net`, `mnt`, `ipc`, `uts`, `user`) while cgroups enforce and meter hardware resource quotas (`cpu`, `memory` OOM killer, `blkio`), sharing the host Linux kernel. Partial marks: distinguishes visibility isolation vs resource limits. Deductions: claims containers run separate isolated Linux kernels.",
+    "tags": ["linux", "docker", "containers", "internals"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Design an AWS VPC network topology with public and private subnets, NAT Gateway, and security groups for a 3-tier web app.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: places ALB/NAT Gateway in public subnets (route to IGW), app pods/EC2 and RDS in private subnets across multi-AZs, outbound updates via NAT Gateway, and stateful Security Groups chaining ALB -> App -> DB (least privilege). Partial marks: separates public ALB from private DB/app layers. Deductions: assigns public IPs to RDS databases or omits NAT for private egress.",
+    "tags": ["aws", "networking", "vpc", "security"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "How do Kubernetes CPU requests/limits and memory requests/limits differ when a node runs low on resources?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains scheduler guarantees via `requests`, compressible CPU CFS throttling on `limits` vs incompressible memory resulting in `OOMKilled` (Exit 137), and QoS classes (`Guaranteed`, `Burstable`, `BestEffort`). Partial marks: knows CPU throttles while memory OOMKills. Deductions: claims exceeding CPU limit OOMKills the container.",
+    "tags": ["kubernetes", "linux", "performance", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Explain the difference between L4 (Transport) and L7 (Application) load balancing, and when you need each.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts TCP/UDP IP+port packet forwarding (NLB: extreme throughput, preserves client IP, gRPC/non-HTTP) vs HTTP-aware TLS termination, path/header routing, sticky cookies, and WAF integration (ALB/Envoy). Partial marks: contrasts TCP forwarding vs HTTP routing. Deductions: claims L4 load balancers inspect HTTP URL paths and cookies.",
+    "tags": ["networking", "load-balancing", "aws", "architecture"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "How do you manage secrets securely across CI/CD pipelines and Kubernetes clusters without plaintext credentials in YAML?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: uses OIDC federation in CI (GitHub Actions -> AWS IAM without long-lived static keys), External Secrets Operator / Vault syncing KMS-encrypted secrets into K8s with RBAC & envelope encryption at rest. Partial marks: warns K8s Secrets are only base64-encoded and mentions Vault/AWS Secrets Manager. Deductions: claims base64 inside K8s Secret YAML encrypts data.",
+    "tags": ["security", "kubernetes", "ci/cd", "secrets"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Compare Prometheus pull-based metrics, structured JSON logs (Loki/ELK), and distributed tracing (Jaeger/Tempo): what question does each answer?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: maps Metrics (aggregated numeric time-series trends/SLOs/alerting), Logs (discrete event context), and Traces (cross-service request latency/causality), linking them via trace/exemplar IDs. Partial marks: defines the three pillars of observability accurately. Deductions: recommends storing high-cardinality `user_id` labels inside Prometheus metrics.",
+    "tags": ["observability", "prometheus", "monitoring", "devops"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Write or describe a bash troubleshooting workflow when an HTTPS endpoint returns `502 Bad Gateway` behind Nginx/ALB.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: checks LB/Nginx error logs (`upstream prematurely closed` / `connection refused`), target process health (`systemctl`/`kubectl get pods`), socket port mismatch, keepalive timeout races (`ALB 60s vs Gunicorn 5s`), and `curl -v` directly against upstream. Partial marks: checks backend process status and Nginx logs. Deductions: assumes `502` means DNS failure or client bad payload.",
+    "tags": ["linux", "nginx", "debugging", "networking"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Design a multi-region active-active vs active-passive disaster recovery strategy on AWS, specifying RPO, RTO, DNS failover, and database replication.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: defines RPO (acceptable data loss) and RTO (recovery duration), compares pilot-light/warm-standby async replication against active-active Route53 latency/health routing + DynamoDB Global Tables / Aurora Global DB split-brain prevention, and regular chaos game-days. Partial marks: explains RPO/RTO and cross-region DB replication. Deductions: assumes cross-region synchronous PostgreSQL writes preserve sub-5ms latency.",
+    "tags": ["aws", "disaster-recovery", "architecture", "cloud"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Trace the Linux network packet path inside Kubernetes when a Pod in Node A calls a ClusterIP Service backed by a Pod on Node B.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: traces CoreDNS resolution to ClusterIP, kube-proxy iptables/IPVS or eBPF (Cilium) DNAT rewriting ClusterIP->Endpoint Pod IP, veth pair -> host bridge/CNI overlay (VXLAN/Geneve/BGP) across nodes, conntrack reverse SNAT/NAT, into target Pod netns. Partial marks: mentions CoreDNS, kube-proxy NAT translation, and CNI overlay. Deductions: claims ClusterIP is an actual bound NIC interface receiving ARP requests.",
+    "tags": ["kubernetes", "networking", "linux", "ebpf"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Explain SLIs, SLOs, SLAs, and Error Budgets: how do you use burn-rate alerting to prevent alert fatigue?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: defines SLI (ratio good/total), SLO (internal reliability target), SLA (contractual penalty), Error Budget (`1 - SLO`) gating feature vs reliability sprints, and multi-window burn-rate alerts (catching fast catastrophic spikes and slow drips without paging on noisy transient blips). Partial marks: distinguishes SLI/SLO/SLA cleanly. Deductions: targets 100% uptime SLOs or pages engineers on instantaneous CPU > 70%.",
+    "tags": ["sre", "observability", "reliability", "monitoring"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Design a supply-chain security pipeline for containers (SBOM, image signing, admission control, runtime detection).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: integrates pinned SHA256 base digests, Trivy/Grype CVE gating + Syft SBOM generation, Sigstore/Cosign cryptographic image signatures, Kyverno/OPA Gatekeeper verifying signatures at K8s admission, and eBPF Falco runtime anomaly rules. Partial marks: adds CVE scanning and read-only root filesystems. Deductions: relies solely on `latest` image tags or dev-machine scans.",
+    "tags": ["security", "docker", "kubernetes", "ci/cd"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "How do Kubernetes HPA, VPA, and Karpenter/Cluster Autoscaler interact, and how do you avoid thrashing during traffic spikes?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: shows HPA (replicas via CPU/custom KEDA queue depth metrics) triggers Pending pods which Cluster Autoscaler/Karpenter resolves by provisioning nodes, warns VPA+HPA fighting on CPU metrics, and tunes stabilization windows, PodDisruptionBudgets, and warm headroom. Partial marks: differentiates Pod scaling vs Node scaling. Deductions: configures HPA and VPA both scaling on CPU simultaneously.",
+    "tags": ["kubernetes", "autoscaling", "cloud", "performance"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Diagnose a Linux host experiencing `100%` disk inode exhaustion or zombie/D-state processes even though `df -h` shows free GB.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: checks `df -i` for inode exhaustion (millions of small temp/session files) and `lsof +L1` for deleted-but-open log file descriptors; distinguishes `Z` zombies (unreaped by parent `wait`) from `D` uninterruptible I/O sleep (NFS/disk stall, unkillable via `SIGKILL`). Partial marks: identifies `df -i` and deleted open files. Deductions: tries `kill -9` on zombies or uninterruptible D-state processes expecting immediate exit.",
+    "tags": ["linux", "debugging", "os", "sre"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Compare GitOps (ArgoCD/Flux) pull-based reconciliation against push-based CI pipelines (GitHub Actions `kubectl apply`).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts continuous state drift detection/self-healing and keeping cluster admin credentials inside the cluster (pull) vs imperative CI push needing external kubeconfig access and missing drift reconciliation. Partial marks: explains pull loop vs CI push security and drift benefits. Deductions: stores application code commits and Helm manifests in one infinite trigger loop.",
+    "tags": ["gitops", "kubernetes", "ci/cd", "argocd"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "How do you optimize container startup latency and CI build times in a large monorepo targeting Kubernetes?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: applies path-filtered CI triggers, remote BuildKit/Bazel layer caching, slim images + lazy/parallel image streaming (Seekable OCI / eStargz), pre-pulled base DaemonSets, and tuning readiness vs startup probes. Partial marks: uses Docker layer caching and slim base images. Deductions: rebuilds untouched services on every commit or uses `ubuntu:latest` with build tools in production.",
+    "tags": ["docker", "ci/cd", "kubernetes", "performance"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Explain how mTLS and a Service Mesh (Istio/Linkerd) work in Kubernetes and weigh their operational and latency costs.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: details sidecar Envoy proxies (or Istio ambient L4/L7 split), SPIFFE IDs & automated short-lived X.509 rotation via control plane, zero-trust AuthZ policies + retries, balanced against memory overhead, extra network hops, and proxy debugging complexity. Partial marks: explains sidecar proxy mTLS encryption and traffic control. Deductions: assumes adding a service mesh requires zero CPU/latency cost.",
+    "tags": ["kubernetes", "security", "networking", "service-mesh"]
+  },
+  {
+    "role": "DevOps Engineer",
+    "question_text": "Explain Linux `TIME_WAIT` socket exhaustion on a high-churn reverse proxy or load generator and how to mitigate it safely.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains ephemeral port range limits (`ip_local_port_range`) and 2MSL `TIME_WAIT` state preventing delayed packet corruption, mitigated primarily via HTTP keep-alive connection pooling to upstreams (rather than dangerous `tcp_tw_recycle` removed in modern kernels), plus `tcp_tw_reuse`/extra local IPs. Partial marks: links ephemeral port exhaustion to short-lived connections and proposes keep-alive pooling. Deductions: recommends enabling `tcp_tw_recycle` behind NAT.",
+    "tags": ["linux", "networking", "performance", "tcp"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain the difference between a process and a thread, and what resources they share or isolate.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains process isolation (virtual address space, file descriptors, PID) vs threads sharing heap/code/globals within a process while keeping independent stacks and registers, plus context-switch cost. Partial marks: differentiates isolated memory vs shared memory. Deductions: claims threads have completely separate heap address spaces.",
+    "tags": ["os", "concurrency", "processes", "threads"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Name and briefly explain the five SOLID principles of object-oriented design.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: accurately defines Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion with short concrete examples. Partial marks: accurately explains 3 of 5 principles. Deductions: confuses Dependency Inversion with Dependency Injection frameworks only.",
+    "tags": ["oop", "solid", "design-principles", "architecture"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Compare `git merge` and `git rebase` and state the golden rule for rebasing.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts preserving non-linear branch topology with a merge commit vs replaying commits linearly onto new base rewriting commit SHAs; golden rule: never rebase shared public branches. Partial marks: explains merge commit vs linear history. Deductions: encourages rebasing shared `main` after team pulls.",
+    "tags": ["git", "version-control", "engineering"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Compare time and space complexity of binary search on a sorted array vs lookup in a hash table.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: states O(log n) time / O(1) space for iterative binary search (supports range queries/order) vs O(1) average / O(n) worst-case collision time and O(n) space for hash tables. Partial marks: gives O(log n) and O(1) accurately. Deductions: claims hash tables run O(1) worst-case under adversarial hash collisions or support O(log n) range scans natively.",
+    "tags": ["dsa", "algorithms", "complexity"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain the difference between a compiled language (like C++ or Rust) and an interpreted language (like Python or JavaScript).",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts translating source code upfront into machine code before execution (faster runtime, early compile-time checks) vs executing line-by-line/bytecode at runtime (faster iteration, cross-platform portability). Partial marks: identifies upfront translation vs runtime execution. Deductions: claims Python cannot catch syntax errors before running lines.",
+    "tags": ["fundamentals", "python", "programming"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "What is the Testing Pyramid, and how do unit, integration, and end-to-end tests balance speed and confidence?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: describes wide fast isolated unit base, medium integration layer testing DB/module seams, and narrow slow brittle E2E top verifying critical journeys. Partial marks: defines the three test scopes accurately. Deductions: recommends exclusively writing E2E browser tests for every edge case.",
+    "tags": ["testing", "tdd", "quality", "engineering"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain how a stack differs from a queue and describe one everyday use case for each.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines LIFO vs FIFO, O(1) push/pop/enqueue/dequeue, and pairs Stack with undo-redo/call stack and Queue with task queues/BFS. Partial marks: defines LIFO/FIFO with valid examples. Deductions: swaps LIFO and FIFO definitions.",
+    "tags": ["dsa", "data-structures", "algorithms"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain the core pillars of Object-Oriented Programming (Encapsulation, Inheritance, Polymorphism, Abstraction) with quick examples.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: accurately defines bundling data + hiding internals (Encapsulation), reusing parent class traits (Inheritance), same interface behaving differently per subclass (Polymorphism), and exposing essential contracts (Abstraction). Partial marks: explains at least 3 of 4 accurately. Deductions: confuses Encapsulation with Inheritance.",
+    "tags": ["oop", "fundamentals", "engineering"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain TCP vs UDP and give two real-world protocols or applications suited for each.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts TCP connection-oriented 3-way handshake, ACKs, ordering, congestion control (HTTP/SSH/DB) against UDP lightweight connectionless datagrams trading reliability for minimal latency (DNS/WebRTC/gaming). Partial marks: compares reliable ordered vs fast unreliable delivery. Deductions: claims UDP guarantees packet arrival order.",
+    "tags": ["networking", "tcp", "udp", "os"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "What is clean error handling: why is catching `Exception` and silently passing (`except: pass`) dangerous?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains swallowing failures hides root causes, corrupts downstream state silently, makes production incidents undebuggable, and recommends catching specific exceptions with structured logging/contextual re-raising. Partial marks: notes debugging difficulty when hiding errors. Deductions: encourages broad try/except returning dummy success values.",
+    "tags": ["engineering", "debugging", "reliability"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Compare stack vs heap memory allocation and contrast Reference Counting + Cyclic GC (Python) with Tracing Mark-and-Sweep / Generational GC (JVM/Go).",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts deterministic LIFO stack frames vs dynamic heap pointers, explains Python deterministic refcount deallocation + cycle detector (and refcount write overhead) vs generational tracing pause-time trade-offs. Partial marks: distinguishes stack vs heap and describes garbage collection. Deductions: claims Python reference counting alone collects circular linked lists.",
+    "tags": ["memory", "os", "python", "java"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain the CAP Theorem and classify PostgreSQL vs Cassandra/DynamoDB during a network partition.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: defines Consistency (linearizable reads), Availability (every non-failing node responds), Partition Tolerance (mandatory in distributed networks), classifying single-leader/strict-quorum SQL as CP vs tunable-quorum AP eventual consistency, plus PACELC latency insight. Partial marks: defines C, A, P and states partitions force C vs A choice. Deductions: claims a distributed system can guarantee C, A, and P simultaneously during a partition.",
+    "tags": ["distributed-systems", "cap-theorem", "databases"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Design an LRU Cache with O(1) `get` and `put` operations and walk through every pointer/data structure update.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: combines a Hash Map (`key -> Node`) with a Doubly Linked List (head=MRU, tail=LRU), cleanly handling update-move-to-head, tail eviction at capacity, and edge cases (`capacity <= 1`). Partial marks: identifies Hash Map + Doubly Linked List without detailing eviction/move steps. Deductions: uses singly linked list claiming O(1) middle deletion.",
+    "tags": ["dsa", "algorithms", "system-design", "caching"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain race conditions, mutexes, semaphores, and deadlocks — state the four Coffman conditions for deadlock.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: defines unsynchronized shared-state corruption, binary ownership mutex vs counting permit semaphore, and all four Coffman conditions (mutual exclusion, hold & wait, no preemption, circular wait) plus breaking circular wait via lock ordering. Partial marks: contrasts mutex vs semaphore and gives a deadlock example. Deductions: claims semaphores track thread ownership strictly like mutexes.",
+    "tags": ["concurrency", "os", "threads", "synchronization"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain Observer, Strategy, and Dependency Injection patterns with practical software engineering examples.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: demonstrates Observer (event listeners/pub-sub decoupling), Strategy (swappable scoring/payment algorithms), and DI (injecting interfaces via constructor/FastAPI `Depends` for testability and mock substitution). Partial marks: explains two patterns accurately. Deductions: conflates Dependency Injection with Singleton pattern.",
+    "tags": ["design-patterns", "architecture", "testing", "oop"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "How does HTTPS/TLS handshake establish encrypted communication and verify server identity?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: covers ClientHello/ServerHello, X.509 certificate chain verification against trusted root CAs, asymmetric ephemeral Diffie-Hellman (ECDHE) key exchange for forward secrecy, and symmetric AES-GCM/ChaCha20 bulk encryption. Partial marks: explains asymmetric handshake -> shared symmetric session key. Deductions: claims the entire HTTP payload is encrypted directly with the server's RSA private key.",
+    "tags": ["security", "networking", "tls", "https"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "When conducting a code review, what architectural, correctness, and maintainability signals do you inspect beyond syntax formatting?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: checks edge/error boundaries, concurrency/N+1/DB migration safety, API backward compatibility, test coverage of failure modes, naming clarity, and avoiding formatting bikeshedding via automated linters. Partial marks: checks logic bugs, readability, and tests. Deductions: focuses primarily on indentation and variable casing.",
+    "tags": ["code-review", "engineering", "quality", "testing"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain how Trie (Prefix Tree) or Aho-Corasick / FlashText matches dictionaries in O(N) text length vs O(M*N) naive regex loops.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains character/token traversal down a prefix trie in a single pass over the input text independent of dictionary size M, avoiding repeated scans per keyword, plus longest-match/word-boundary handling. Partial marks: explains shared prefix tree storage speeding up prefix/keyword lookups. Deductions: claims Trie lookup scales linearly with number of stored words M.",
+    "tags": ["dsa", "algorithms", "flashtext", "performance"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Compare REST, GraphQL, and gRPC across payload efficiency, type contracts, caching, and ideal use cases.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: compares HTTP/JSON cacheable resource APIs (REST), client-driven graph queries solving over/under-fetching with N+1 Dataloader risk (GraphQL), and binary Protobuf + HTTP/2 streaming for internal low-latency microservices (gRPC). Partial marks: differentiates all three protocols cleanly. Deductions: claims browsers execute raw gRPC without gRPC-Web or proxies.",
+    "tags": ["api", "grpc", "graphql", "rest"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "How do mocks, stubs, and fakes differ in automated testing, and how can over-mocking create brittle false-confidence tests?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: distinguishes canned-return stubs, interaction-verifying mocks, and lightweight working fakes (in-memory DB); warns mocking internal collaborators couples tests to implementation details and hides real SQL/contract bugs. Partial marks: explains mocks vs integration tests against real dependencies. Deductions: mocks the unit under test itself.",
+    "tags": ["testing", "engineering", "tdd"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Design a distributed notification system (Email, SMS, Push) delivering reliably to 10M users within 5 minutes with user preferences and rate limits.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: partitions event ingestion (Kafka), checks user opt-out/dedup idempotency store, routes to per-channel worker pools, throttles vendor API quotas with token buckets, retries with jittered backoff + DLQ, and monitors delivery SLOs. Partial marks: splits async queues per channel with retries. Deductions: runs synchronous loops from API handlers.",
+    "tags": ["system-design", "kafka", "distributed-systems", "scalability"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain how CPU caches (L1/L2/L3), 64-byte cache lines, spatial locality, and false sharing affect multi-threaded algorithm speed.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts sequential array traversal prefetching vs pointer-chasing linked lists, and explains false sharing when two threads mutate independent variables sharing a 64B cache line causing MESI invalidation ping-pong (fixed via padding/alignment). Partial marks: explains spatial locality and array vs linked-list cache miss rate. Deductions: confuses CPU L1 cache with Redis or browser cache.",
+    "tags": ["computer-architecture", "performance", "concurrency", "algorithms"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain lock-free programming using Compare-And-Swap (CAS), the ABA problem, and when mutexes outperform lock-free queues.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains atomic hardware CAS loop avoiding OS blocking/priority inversion, ABA stale pointer trap solved via tagged pointers/epoch reclamation, and heavy CAS retry contention thrashing vs adaptive futex mutexes. Partial marks: explains atomic CAS and lock-free vs mutex trade-offs. Deductions: claims CAS eliminates memory contention across cores.",
+    "tags": ["concurrency", "os", "algorithms", "performance"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Design a distributed unique ID generator (Snowflake-style) across data centers without centralized coordination bottlenecks.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: constructs 64-bit layout (timestamp bits + datacenter/machine ID + per-ms sequence), handles sequence overflow by waiting next ms, addresses NTP backward clock drift traps, and compares against UUIDv4 B-tree page-split fragmentation vs UUIDv7. Partial marks: proposes timestamp + node + counter bit-packing. Deductions: generates sequential IDs from a single central DB auto-increment lock.",
+    "tags": ["system-design", "distributed-systems", "databases"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain Raft consensus at a high level: leader election, log replication, quorum majority, and how it prevents split-brain.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains randomized election timeouts + term numbers, strict majority quorum `(N/2 + 1)` guaranteeing at most one leader per term, AppendEntries log commitment on majority ACK, and why even node counts hurt availability. Partial marks: describes leader election and majority commits. Deductions: claims a partitioned 2-node cluster preserves consensus availability.",
+    "tags": ["distributed-systems", "consensus", "raft", "architecture"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Design a rate-limited, fault-tolerant web crawler indexing 1 billion pages without trapping itself or overwhelming target domains.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: designs politeness-enforcing frontier (front/back queues per host enforcing `robots.txt` + delay), Bloom filter / disk-backed URL seen set, SimHash/MinHash near-duplicate content detection, DNS caching, and spider-trap max-depth guards. Partial marks: covers BFS queue, visited set, and politeness delays. Deductions: stores 1B URLs in an unsharded Python `set()` or ignores per-domain rate limits.",
+    "tags": ["system-design", "algorithms", "distributed-systems"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "How do LSM-Trees (RocksDB/Cassandra) achieve high write throughput compared to B-Trees (PostgreSQL), and what is read/space amplification?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts B-Tree in-place random page writes vs LSM-Tree sequential WAL + in-memory MemTable flushed to immutable SSTables + background compaction, Bloom filters accelerating negative point reads, and write/read/space amplification trade-offs. Partial marks: contrasts sequential append+compaction vs B-tree page updates. Deductions: claims LSM-Trees always beat B-Trees on point-read latency.",
+    "tags": ["databases", "storage", "algorithms", "architecture"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Explain backpressure, circuit breakers, bulkheads, and retry-with-jitter: how do naive retries worsen a partial outage into a total collapse?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains retry storms multiplying load by N× at the worst time (mitigated by exponential backoff + full jitter + retry budgets), circuit breakers failing fast during open state, and bulkheads isolating thread/connection pools per downstream dependency. Partial marks: explains circuit breaker states and exponential backoff. Deductions: configures 5 immediate synchronous retries per client layer.",
+    "tags": ["reliability", "distributed-systems", "architecture"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "How does OS virtual memory paging, page faults, TLB shootdowns, and `mmap` copy-on-write work under the hood?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: traces virtual-to-physical multi-level page tables cached in TLB, minor vs major (disk) page faults, lazy allocation, `fork()` copy-on-write page sharing, and TLB invalidation overhead on munmap. Partial marks: explains virtual memory isolation, page tables, and page faults. Deductions: claims virtual memory accesses disk on every read.",
+    "tags": ["os", "memory", "linux", "performance"]
+  },
+  {
+    "role": "Software Engineer",
+    "question_text": "Plan a zero-downtime strangler-fig migration splitting a critical billing module out of a 500k-LOC monolith with shared database tables.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: outlines boundary API facade/interface extraction, dark-launching + shadow read/write parity comparison, CDC or dual-write backfill to separate schema/DB, progressive traffic shifting with instant rollback, and finally cutting monolith table ownership. Partial marks: proposes routing new traffic gradually via API gateway while keeping fallback. Deductions: proposes a 6-month feature freeze big-bang rewrite.",
+    "tags": ["architecture", "microservices", "databases", "refactoring"]
+  }
+]

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { UserCircle, UploadCloud, FileText, ChevronDown, CheckCircle2, AlertCircle, XCircle, Target, Compass, BrainCircuit, Rocket, Activity, Briefcase, Lightbulb, ArrowLeft, ArrowRight, Eye, EyeOff, Download, History, Trash2, Clock, ShieldCheck, Sparkles } from 'lucide-react';
+import { UserCircle, UploadCloud, FileText, ChevronDown, ChevronRight, CheckCircle2, AlertCircle, XCircle, Target, Compass, BrainCircuit, Rocket, Activity, Briefcase, Lightbulb, ArrowLeft, ArrowRight, Eye, EyeOff, Download, History, Trash2, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import jsPDF from 'jspdf';
 import { useApp } from './context/AppContext';
@@ -18,11 +18,12 @@ const formatSkillName = (skill) => {
   }).join(' ');
 };
 
-export default function PlaceBuddyDashboard() {
+export default function PlaceBuddyDashboard({ onBack }) {
   // ── Global State Vault ────────────────────────────────────────────────────
-  const { resumeFile, initialTargetRole } = useApp();
+  const { resumeFile, setResumeFile, initialTargetRole } = useApp();
 
   const [appState, setAppState] = useState('idle'); // idle, analyzing, results_heatmap, results_detailed
+  const [atsError, setAtsError] = useState('');
   const [loadingText, setLoadingText] = useState('Processing Analysis...');
   const [coreResult, setCoreResult] = useState(null);
   const [deepResult, setDeepResult] = useState(null);
@@ -201,8 +202,9 @@ export default function PlaceBuddyDashboard() {
   };
 
   const handleAnalyze = async (type) => {
+    setAtsError('');
     if (!resumeFile) {
-      alert("Resume not found. Please re-onboard from the Dashboard.");
+      setAtsError("Resume not found in session. Please click Re-onboard on the Dashboard to re-upload your PDF.");
       return;
     }
 
@@ -230,7 +232,14 @@ export default function PlaceBuddyDashboard() {
       });
 
       if (!coreRes.ok) {
-        console.error("Backend returned error:", await coreRes.text());
+        const rawText = await coreRes.text().catch(() => '');
+        let detail = rawText || coreRes.statusText;
+        try {
+          const parsed = JSON.parse(rawText);
+          if (parsed?.detail) detail = typeof parsed.detail === 'string' ? parsed.detail : JSON.stringify(parsed.detail);
+        } catch {}
+        console.error("Backend returned error:", rawText);
+        setAtsError(`ATS analysis failed (${coreRes.status}): ${detail}`);
         setAppState('idle');
       } else {
         const data = await coreRes.json();
@@ -283,6 +292,7 @@ export default function PlaceBuddyDashboard() {
       }
     } catch (error) {
       console.error("Network or fetch error:", error);
+      setAtsError(error?.message || "Failed to reach ATS service. Please verify the backend is running.");
       setAppState('idle');
     }
   };
@@ -630,6 +640,16 @@ export default function PlaceBuddyDashboard() {
   const renderNavbar = () => (
     <nav className="flex items-center justify-between px-6 sm:px-10 py-4 bg-white/75 backdrop-blur-md border-b border-[#242424]/6 sticky top-0 z-50">
       <div className="flex items-center gap-3">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:text-slate-900 text-sm font-medium shadow-xs transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Dashboard</span>
+          </button>
+        )}
         <div className="w-9 h-9 rounded-xl bg-charcoal flex items-center justify-center shadow-soft-sm text-white font-black text-base">
           P
         </div>
@@ -795,7 +815,14 @@ export default function PlaceBuddyDashboard() {
 
   // ── Action Buttons ───────────────────────────────────────────────────────
   const renderActionButtons = () => (
-    <div className="max-w-4xl mx-auto mt-10 flex flex-col sm:flex-row gap-5 justify-center px-6 sm:px-8 animate-fade-up">
+    <div className="max-w-4xl mx-auto mt-10 px-6 sm:px-8 animate-fade-up">
+      {atsError && (
+        <div className="mb-4 flex items-start gap-2.5 rounded-2xl border border-[#F9CCA9] bg-[#FDE4D3] px-4 py-3 text-xs font-bold text-peach-dark shadow-soft-sm">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{atsError}</span>
+        </div>
+      )}
+      <div className="flex flex-col sm:flex-row gap-5 justify-center">
       <button
         onClick={() => handleAnalyze('results_heatmap')}
         className="flex-1 bg-white hover:bg-[#FAF8FD] text-charcoal border-2 border-charcoal font-bold py-4 px-6 rounded-2xl transition-all duration-200 shadow-soft hover:shadow-soft-lg flex items-center justify-center gap-2 group pb-card-hover"
@@ -813,6 +840,7 @@ export default function PlaceBuddyDashboard() {
         <span className="text-base tracking-tight">Cognitive ATS Insights</span>
         <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
       </button>
+      </div>
     </div>
   );
 

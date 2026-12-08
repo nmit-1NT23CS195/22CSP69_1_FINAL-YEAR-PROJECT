@@ -35,7 +35,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import InterviewQuestion, InterviewResult
+from app.db.models import AssessmentEvent, InterviewQuestion, InterviewResult
 from app.services.interview_evaluation_service import get_interview_evaluator
 from app.services.media_processing_service import MediaProcessor
 
@@ -159,10 +159,83 @@ _FALLBACK_QUESTIONS: list[dict] = [
 
 
 # ---------------------------------------------------------------------------
+# Canonical role aliasing & strict difficulty helpers
+# ---------------------------------------------------------------------------
+_ROLE_ALIASES: dict[str, str] = {
+    "full stack": "Full Stack Developer",
+    "fullstack": "Full Stack Developer",
+    "full-stack": "Full Stack Developer",
+    "full stack developer": "Full Stack Developer",
+    "full stack engineer": "Full Stack Developer",
+    "fullstack developer": "Full Stack Developer",
+    "fullstack engineer": "Full Stack Developer",
+    "mern": "Full Stack Developer",
+    "mern developer": "Full Stack Developer",
+    "backend": "Backend Developer",
+    "backend dev": "Backend Developer",
+    "backend engineer": "Backend Developer",
+    "backend developer": "Backend Developer",
+    "frontend": "Frontend Developer",
+    "frontend dev": "Frontend Developer",
+    "frontend engineer": "Frontend Developer",
+    "frontend developer": "Frontend Developer",
+    "data analyst": "Data Analyst",
+    "data analytics": "Data Analyst",
+    "data": "Data Analyst",
+    "ml": "ML Engineer",
+    "ml engineer": "ML Engineer",
+    "machine learning": "ML Engineer",
+    "machine learning engineer": "ML Engineer",
+    "ai engineer": "ML Engineer",
+    "ai/ml engineer": "ML Engineer",
+    "ai ml engineer": "ML Engineer",
+    "data scientist": "ML Engineer",
+    "devops": "DevOps Engineer",
+    "devops engineer": "DevOps Engineer",
+    "sre": "DevOps Engineer",
+    "cloud engineer": "DevOps Engineer",
+    "software engineer": "Software Engineer",
+    "sde": "Software Engineer",
+    "swe": "Software Engineer",
+    "software developer": "Software Engineer",
+}
+
+_ADJACENT_DIFFICULTIES: dict[str, tuple[str, ...]] = {
+    "easy": ("medium",),
+    "medium": ("easy", "hard"),
+    "hard": ("medium",),
+}
+
+
+def normalize_role(role: Optional[str]) -> str:
+    """Map frontend/ATS role variants deterministically to canonical DB role names."""
+    if not role:
+        return "Software Engineer"
+    cleaned = " ".join(role.strip().lower().replace("_", " ").replace("/", " / ").split())
+    cleaned_no_slash = " ".join(cleaned.replace("/", " ").split())
+    if cleaned in _ROLE_ALIASES:
+        return _ROLE_ALIASES[cleaned]
+    if cleaned_no_slash in _ROLE_ALIASES:
+        return _ROLE_ALIASES[cleaned_no_slash]
+    # Substring fallback across known aliases (longest key first)
+    for alias in sorted(_ROLE_ALIASES.keys(), key=len, reverse=True):
+        if alias in cleaned_no_slash:
+            return _ROLE_ALIASES[alias]
+    return "Software Engineer"
+
+
+def normalize_difficulty(difficulty: Optional[str]) -> str:
+    """Normalize difficulty strictly to 'easy' | 'medium' | 'hard'."""
+    d = (difficulty or "medium").strip().lower()
+    return d if d in {"easy", "medium", "hard"} else "medium"
+
+
+# ---------------------------------------------------------------------------
 # Response Schemas
 # ---------------------------------------------------------------------------
 class QuestionOut(BaseModel):
     id: int
+    role: Optional[str] = None
     question_text: str
     question_type: str
     difficulty: str
@@ -172,7 +245,11 @@ class QuestionOut(BaseModel):
 
 class QuestionsResponse(BaseModel):
     role: str
+    normalized_role: str
+    requested_difficulty: str
+    difficulty_mismatch_count: int = 0
     questions: List[QuestionOut]
+    personalized_count: int = 0
     source: str  # 'database' | 'fallback' | 'mixed'
 
 
@@ -182,112 +259,298 @@ class QuestionsResponse(BaseModel):
 @router.get(
     "/questions",
     response_model=QuestionsResponse,
-    summary="Fetch 5 interview questions for a target role",
+    summary="Fetch 5 skill-aware interview questions with strict difficulty matching",
     tags=["Mock Interview"],
 )
 async def get_interview_questions(
-    role: str,
-    question_type: Optional[str] = None,
+    role: str = "Software Engineer",
     difficulty: str = "medium",
+    skills: Optional[str] = None,
+    question_type: Optional[str] = None,
     db: Session = Depends(get_db),
 ) -> QuestionsResponse:
-    """Return exactly 5 interview questions for *role*.
+    """Return 5 unique interview questions assembled across skill, role-core, and behavioral slots.
 
-    Parameters
-    ----------
-    role:
-        Target job role string (case-insensitive, e.g. ``"backend developer"``).
-    question_type:
-        Optional filter — ``"behavioral"`` or ``"technical"``.  When omitted
-        both types are returned.
-    difficulty:
-        Preferred difficulty — ``"easy"``, ``"medium"`` (default), or ``"hard"``.
-        If fewer than 5 questions exist for that exact difficulty the pool is
-        padded with questions of *any* difficulty to guarantee 5 results.
-
-    Returns
-    -------
-    QuestionsResponse
-        ``questions`` list (always length 5), ``role``, and a ``source`` hint
-        (``'database'``, ``'fallback'``, or ``'mixed'``).
+    Priority order (strict difficulty preservation):
+      - Priority 1: Exact ``normalized_role`` (or matched ``skills`` tag) + exact ``difficulty``.
+      - Priority 2: Relax ``role`` to ``"Software Engineer"`` / ``"General"`` (then any role)
+                    while keeping ``difficulty`` strictly unchanged.
+      - Priority 3: Last resort only — relax to an *adjacent* difficulty
+                    (``easy -> medium``, ``hard -> medium``, ``medium -> easy/hard``).
+                    Never jumps directly from ``easy`` to ``hard`` or vice versa.
     """
-    role_normalised       = role.strip().lower()
-    difficulty_normalised = difficulty.strip().lower() or "medium"
+    canonical_role = normalize_role(role)
+    canonical_role_low = canonical_role.lower()
+    difficulty_normalised = normalize_difficulty(difficulty)
+    adjacent_diffs = _ADJACENT_DIFFICULTIES[difficulty_normalised]
+
+    parsed_skills: list[str] = []
+    if skills:
+        seen_s: set[str] = set()
+        for raw_s in skills.split(","):
+            norm_s = raw_s.strip().lower()
+            if norm_s and norm_s not in seen_s:
+                seen_s.add(norm_s)
+                parsed_skills.append(norm_s)
 
     def _row_to_dict(row: InterviewQuestion) -> dict:
         return {
             "id": row.id,
+            "role": (row.role or "General").strip(),
+            "role_low": (row.role or "general").strip().lower(),
             "question_text": row.question_text,
-            "question_type": row.question_type,
-            "difficulty": row.difficulty,
+            "question_type": (row.question_type or "technical").strip().lower(),
+            "difficulty": normalize_difficulty(row.difficulty),
             "rubric": row.rubric,
-            "tags": row.tags,
+            "tags": [str(t).strip().lower() for t in (row.tags or []) if str(t).strip()],
         }
 
-    # -- Base query: filter by role (and optionally question_type) -------------
-    base_query = db.query(InterviewQuestion).filter(
-        InterviewQuestion.role.ilike(f"%{role_normalised}%")
-    )
+    all_db_rows = [_row_to_dict(r) for r in db.query(InterviewQuestion).all()]
+
+    def _tags_match_skills(q_tags: list[str], skill_list: list[str]) -> list[str]:
+        if not q_tags or not skill_list:
+            return []
+        tag_set = set(q_tags)
+        matched = []
+        for sk in skill_list:
+            if sk in tag_set or any(sk in t or t in sk for t in tag_set if len(t) >= 2 and len(sk) >= 2):
+                matched.append(sk)
+        return matched
+
+    selected: list[dict] = []
+    seen_ids: set[int] = set()
+    personalized_count = 0
+
+    def _pick(pool: list[dict], count: int) -> list[dict]:
+        avail = [q for q in pool if q["id"] not in seen_ids]
+        if not avail or count <= 0:
+            return []
+        chosen = random.sample(avail, min(count, len(avail)))
+        for q in chosen:
+            seen_ids.add(q["id"])
+        return chosen
+
+    # Legacy optional question_type filter override (keeps strict difficulty)
     if question_type:
-        base_query = base_query.filter(
-            InterviewQuestion.question_type == question_type.lower()
+        qt_norm = question_type.strip().lower()
+        p1 = [
+            q for q in all_db_rows
+            if q["question_type"] == qt_norm
+            and q["difficulty"] == difficulty_normalised
+            and (q["role_low"] == canonical_role_low or (qt_norm == "behavioral" and q["role_low"] == "general"))
+        ]
+        selected.extend(_pick(p1, 5))
+        if len(selected) < 5:
+            p2 = [
+                q for q in all_db_rows
+                if q["question_type"] == qt_norm and q["difficulty"] == difficulty_normalised
+            ]
+            selected.extend(_pick(p2, 5 - len(selected)))
+        if len(selected) < 5:
+            for adj in adjacent_diffs:
+                p3 = [q for q in all_db_rows if q["question_type"] == qt_norm and q["difficulty"] == adj]
+                selected.extend(_pick(p3, 5 - len(selected)))
+        source = "database" if len(selected) == 5 else ("fallback" if not selected else "mixed")
+        if len(selected) < 5:
+            fb = [
+                {**q, "role": "General", "role_low": "general"}
+                for q in _FALLBACK_QUESTIONS if q["id"] not in seen_ids
+            ]
+            fb_same = [q for q in fb if q["difficulty"] == difficulty_normalised]
+            selected.extend(_pick(fb_same, 5 - len(selected)))
+            if len(selected) < 5:
+                for adj in adjacent_diffs:
+                    selected.extend(_pick([q for q in fb if q["difficulty"] == adj], 5 - len(selected)))
+        mismatch = sum(1 for q in selected if q["difficulty"] != difficulty_normalised)
+        return QuestionsResponse(
+            role=canonical_role_low,
+            normalized_role=canonical_role,
+            requested_difficulty=difficulty_normalised,
+            difficulty_mismatch_count=mismatch,
+            questions=[
+                QuestionOut(
+                    id=q["id"], role=q.get("role"), question_text=q["question_text"],
+                    question_type=q["question_type"], difficulty=q["difficulty"],
+                    rubric=q["rubric"], tags=q.get("tags"),
+                )
+                for q in selected
+            ],
+            personalized_count=0,
+            source=source,
         )
 
-    # -- Primary pool: exact difficulty match ----------------------------------
-    primary_rows = base_query.filter(
-        InterviewQuestion.difficulty == difficulty_normalised
-    ).all()
-    primary_pool = [_row_to_dict(r) for r in primary_rows]
+    # ── Slots 1–2: Resume skill-personalized technical questions (EXACT difficulty) ─
+    if parsed_skills:
+        skill_candidates = []
+        for q in all_db_rows:
+            if q["id"] in seen_ids:
+                continue
+            if q["question_type"] != "technical" or q["difficulty"] != difficulty_normalised:
+                continue
+            matched_sk = _tags_match_skills(q["tags"], parsed_skills)
+            if matched_sk:
+                if q["role_low"] == canonical_role_low:
+                    role_pref = 0
+                elif q["role_low"] in ("general", "software engineer"):
+                    role_pref = 1
+                else:
+                    role_pref = 2
+                best_skill_idx = min(parsed_skills.index(ms) for ms in matched_sk)
+                skill_candidates.append((role_pref, best_skill_idx, -len(matched_sk), q, matched_sk[0]))
 
-    if len(primary_pool) >= 5:
-        # Enough exact-difficulty DB rows — sample and return.
-        selected = random.sample(primary_pool, 5)
-        source   = "database"
-    else:
-        # -- Fallback padding strategy (3-tier priority) ----------------------
-        # 1. Use all exact-difficulty DB rows we do have.
-        # 2. Pad from other-difficulty DB rows for the same role.
-        # 3. Last resort: use hardcoded _FALLBACK_QUESTIONS.
+        if skill_candidates:
+            random.shuffle(skill_candidates)
+            skill_candidates.sort(key=lambda item: (item[0], item[1], item[2]))
+            used_skills: set[str] = set()
+            for _, _, _, q, primary_sk in skill_candidates:
+                if len(selected) >= 2:
+                    break
+                if q["id"] not in seen_ids and primary_sk not in used_skills:
+                    selected.append(q)
+                    seen_ids.add(q["id"])
+                    used_skills.add(primary_sk)
+                    personalized_count += 1
+            for _, _, _, q, _ in skill_candidates:
+                if len(selected) >= 2:
+                    break
+                if q["id"] not in seen_ids:
+                    selected.append(q)
+                    seen_ids.add(q["id"])
+                    personalized_count += 1
 
-        already_ids = {q["id"] for q in primary_pool}
-
-        # Other-difficulty DB rows for the same role
-        other_rows = [
-            _row_to_dict(r)
-            for r in base_query.filter(
-                InterviewQuestion.difficulty != difficulty_normalised
-            ).all()
-            if r.id not in already_ids
+    # ── Slots 1–4 remainder: Priority 1 — Exact role + exact difficulty (technical) ─
+    if len(selected) < 4:
+        p1_tech = [
+            q for q in all_db_rows
+            if q["question_type"] == "technical"
+            and q["difficulty"] == difficulty_normalised
+            and q["role_low"] == canonical_role_low
         ]
+        selected.extend(_pick(p1_tech, 4 - len(selected)))
 
-        combined_db = primary_pool + other_rows
+    # ── Priority 2 — Relax role to Software Engineer / General (STRICT exact difficulty) ─
+    if len(selected) < 4:
+        p2_swe_gen = [
+            q for q in all_db_rows
+            if q["question_type"] == "technical"
+            and q["difficulty"] == difficulty_normalised
+            and q["role_low"] in ("software engineer", "general")
+        ]
+        selected.extend(_pick(p2_swe_gen, 4 - len(selected)))
 
-        if len(combined_db) >= 5:
-            # We have enough DB rows across all difficulties — prefer primary.
-            padding = random.sample(other_rows, 5 - len(primary_pool))
-            selected = primary_pool + padding
-            random.shuffle(selected)
-            source = "database" if not primary_pool else "mixed_difficulty"
-        else:
-            # Need to reach into hardcoded fallbacks.
-            db_ids = {q["id"] for q in combined_db}
-            fallback_pool = [
-                q for q in _FALLBACK_QUESTIONS
-                if q["id"] not in db_ids
+    if len(selected) < 4:
+        p2_any_role = [
+            q for q in all_db_rows
+            if q["question_type"] == "technical"
+            and q["difficulty"] == difficulty_normalised
+        ]
+        selected.extend(_pick(p2_any_role, 4 - len(selected)))
+
+    # ── Priority 3 — Last resort: adjacent difficulty ONLY (never easy <-> hard) ─
+    if len(selected) < 4:
+        for adj_diff in adjacent_diffs:
+            p3_role = [
+                q for q in all_db_rows
+                if q["question_type"] == "technical"
+                and q["difficulty"] == adj_diff
+                and q["role_low"] in (canonical_role_low, "software engineer", "general")
             ]
-            need    = 5 - len(combined_db)
-            padding = random.sample(fallback_pool, min(need, len(fallback_pool)))
-            selected = combined_db + padding
-            random.shuffle(selected)
-            source   = "fallback" if not combined_db else "mixed"
-            logger.warning(
-                "Insufficient DB questions for role=%r difficulty=%r "
-                "(found %d DB rows) — padded with fallbacks.",
-                role, difficulty_normalised, len(combined_db),
-            )
+            selected.extend(_pick(p3_role, 4 - len(selected)))
+            if len(selected) < 4:
+                p3_any = [
+                    q for q in all_db_rows
+                    if q["question_type"] == "technical" and q["difficulty"] == adj_diff
+                ]
+                selected.extend(_pick(p3_any, 4 - len(selected)))
+            if len(selected) >= 4:
+                break
 
-    questions_out = [QuestionOut(**q) for q in selected]
-    return QuestionsResponse(role=role_normalised, questions=questions_out, source=source)
+    # ── Slot 5: Behavioral STAR question (STRICT exact difficulty first) ───────
+    if len(selected) < 5:
+        beh_p1 = [
+            q for q in all_db_rows
+            if q["question_type"] == "behavioral"
+            and q["difficulty"] == difficulty_normalised
+            and q["role_low"] in (canonical_role_low, "general", "software engineer")
+        ]
+        selected.extend(_pick(beh_p1, 1))
+
+    if len(selected) < 5:
+        beh_p2 = [
+            q for q in all_db_rows
+            if q["question_type"] == "behavioral"
+            and q["difficulty"] == difficulty_normalised
+        ]
+        selected.extend(_pick(beh_p2, 1))
+
+    if len(selected) < 5:
+        for adj_diff in adjacent_diffs:
+            beh_p3 = [
+                q for q in all_db_rows
+                if q["question_type"] == "behavioral" and q["difficulty"] == adj_diff
+            ]
+            selected.extend(_pick(beh_p3, 1))
+            if len(selected) >= 5:
+                break
+
+    # ── Final DB safety pad (exact diff -> adjacent diff) ─────────────────────
+    if len(selected) < 5:
+        selected.extend(_pick(
+            [q for q in all_db_rows if q["difficulty"] == difficulty_normalised],
+            5 - len(selected),
+        ))
+    if len(selected) < 5:
+        for adj_diff in adjacent_diffs:
+            selected.extend(_pick(
+                [q for q in all_db_rows if q["difficulty"] == adj_diff],
+                5 - len(selected),
+            ))
+
+    source = "database"
+    if len(selected) < 5:
+        fb_pool = [
+            {**q, "role": "General", "role_low": "general"}
+            for q in _FALLBACK_QUESTIONS if q["id"] not in seen_ids
+        ]
+        before = len(selected)
+        selected.extend(_pick(
+            [q for q in fb_pool if q["difficulty"] == difficulty_normalised],
+            5 - len(selected),
+        ))
+        if len(selected) < 5:
+            for adj_diff in adjacent_diffs:
+                selected.extend(_pick(
+                    [q for q in fb_pool if q["difficulty"] == adj_diff],
+                    5 - len(selected),
+                ))
+        source = "fallback" if before == 0 else "mixed"
+        logger.warning(
+            "Insufficient DB questions for role=%r (%s) difficulty=%r — padded %d from static fallbacks.",
+            role, canonical_role, difficulty_normalised, len(selected) - before,
+        )
+
+    mismatch_count = sum(1 for q in selected if q["difficulty"] != difficulty_normalised)
+    questions_out = [
+        QuestionOut(
+            id=q["id"],
+            role=q["role"],
+            question_text=q["question_text"],
+            question_type=q["question_type"],
+            difficulty=q["difficulty"],
+            rubric=q["rubric"],
+            tags=q.get("tags"),
+        )
+        for q in selected
+    ]
+    return QuestionsResponse(
+        role=canonical_role_low,
+        normalized_role=canonical_role,
+        requested_difficulty=difficulty_normalised,
+        difficulty_mismatch_count=mismatch_count,
+        questions=questions_out,
+        personalized_count=personalized_count,
+        source=source,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -464,36 +727,62 @@ async def submit_interview(
             "generated_at": generated_at,
         }
 
-        # -- Persist to DB -----------------------------------------------------
+        # -- Persist InterviewResult + AssessmentEvent in same transaction -----
         # Non-fatal: a DB write failure must NOT prevent the client from
         # receiving the evaluation report it already paid compute cost for.
         result_id: Optional[int] = None
+        norm_user = (user_id or "anonymous").strip() or "anonymous"
+        norm_role = (target_role or "general").strip().lower() or "general"
+        norm_diff = (difficulty or "medium").strip().lower() or "medium"
+        normalized_score = round(min(max(composite_score / 100.0, 0.0), 1.0), 4)
+
         try:
             db_result = InterviewResult(
-                user_id=user_id.strip() or "anonymous",
-                target_role=target_role.strip().lower() or "general",
+                user_id=norm_user,
+                target_role=norm_role,
+                difficulty=norm_diff,
                 overall_score=composite_score,
+                normalized_score=normalized_score,
                 detailed_report=report,
             )
             db.add(db_result)
+            db.flush()  # populate db_result.id before adding AssessmentEvent
+
+            assessment_event = AssessmentEvent(
+                user_id=norm_user,
+                module_type="interview",
+                raw_score=composite_score,
+                normalized_score=normalized_score,
+                difficulty_multiplier=evaluation.difficulty_multiplier,
+                metadata_json={
+                    "result_id": db_result.id,
+                    "target_role": norm_role,
+                    "difficulty": norm_diff,
+                    "raw_composite_score": raw_composite,
+                    "question_ids": q_ids,
+                },
+            )
+            db.add(assessment_event)
             db.commit()
             db.refresh(db_result)
             result_id = db_result.id
             logger.info(
-                "Persisted InterviewResult id=%d  user=%r  role=%r  score=%.2f",
+                "Persisted InterviewResult id=%d + AssessmentEvent  user=%r  role=%r  diff=%r  score=%.2f (norm=%.4f)",
                 result_id,
                 db_result.user_id,
                 db_result.target_role,
+                norm_diff,
                 composite_score,
+                normalized_score,
             )
         except Exception as db_err:
             db.rollback()
             logger.error(
-                "Failed to persist InterviewResult — DB error: %s", db_err, exc_info=True
+                "Failed to persist InterviewResult/AssessmentEvent — DB error: %s", db_err, exc_info=True
             )
 
         # -- Return report to client -------------------------------------------
-        return {**report, "result_id": result_id}
+        return {**report, "result_id": result_id, "normalized_score": normalized_score}
 
     finally:
         # -- Cleanup: delete ALL temp video files (WAVs deleted inside process_video)
@@ -504,3 +793,44 @@ async def submit_interview(
                     logger.debug("Cleaned up temp file: %s", path)
             except OSError as cleanup_err:
                 logger.warning("Could not delete temp file %s: %s", path, cleanup_err)
+
+
+# ---------------------------------------------------------------------------
+# GET /api/interview/latest
+# ---------------------------------------------------------------------------
+@router.get(
+    "/latest",
+    summary="Fetch latest mock interview score summary for a user",
+    tags=["Mock Interview"],
+)
+async def get_latest_interview_result(
+    user_id: str = "anonymous",
+    db: Session = Depends(get_db),
+) -> dict:
+    """Return latest InterviewResult summary or ``{"latest": null}`` if none exists."""
+    norm_user = (user_id or "anonymous").strip() or "anonymous"
+    latest_row = (
+        db.query(InterviewResult)
+        .filter(InterviewResult.user_id == norm_user)
+        .order_by(InterviewResult.created_at.desc(), InterviewResult.id.desc())
+        .first()
+    )
+    if latest_row is None:
+        return {"latest": None}
+
+    norm_score = (
+        latest_row.normalized_score
+        if (
+            latest_row.normalized_score is not None
+            and (latest_row.normalized_score > 0 or (latest_row.overall_score or 0.0) <= 0)
+        )
+        else round(min(max((latest_row.overall_score or 0.0) / 100.0, 0.0), 1.0), 4)
+    )
+    return {
+        "id": latest_row.id,
+        "overall_score": latest_row.overall_score,
+        "normalized_score": norm_score,
+        "difficulty": latest_row.difficulty or "medium",
+        "target_role": latest_row.target_role,
+        "created_at": latest_row.created_at.isoformat() if latest_row.created_at else None,
+    }

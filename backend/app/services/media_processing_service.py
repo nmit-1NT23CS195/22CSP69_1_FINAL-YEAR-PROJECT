@@ -36,6 +36,24 @@ os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
 
 logger = logging.getLogger(__name__)
 
+# Pre-load OpenCV / NumPy / Librosa at module scope so concurrent
+# asyncio.to_thread workers never race on lazy Python imports.
+try:
+    import cv2  # type: ignore
+    import numpy as np  # type: ignore
+    CV2_AVAILABLE: bool = hasattr(cv2, "VideoCapture") and np is not None
+except ImportError:
+    cv2 = None  # type: ignore[assignment]
+    np = None  # type: ignore[assignment]
+    CV2_AVAILABLE = False
+
+try:
+    import librosa  # type: ignore
+    LIBROSA_AVAILABLE: bool = hasattr(librosa, "get_duration")
+except ImportError:
+    librosa = None  # type: ignore[assignment]
+    LIBROSA_AVAILABLE = False
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -162,10 +180,15 @@ class MediaProcessor:
             "vision_error": None,
         }
 
-        try:
-            import cv2  # type: ignore  # lazy import — heavy dependency
-            import numpy as np  # type: ignore
+        if not CV2_AVAILABLE:
+            result["vision_error"] = (
+                "opencv-python not installed. "
+                "Run: pip install opencv-python-headless"
+            )
+            logger.warning("[MediaProcessor] OpenCV not available — skipping vision checks.")
+            return result
 
+        try:
             cap = cv2.VideoCapture(video_path)
             if not cap.isOpened():
                 result["vision_error"] = f"OpenCV could not open video: {video_path}"
@@ -212,12 +235,6 @@ class MediaProcessor:
                 avg_brightness, avg_blur, result["is_video_clear"],
             )
 
-        except ImportError:
-            result["vision_error"] = (
-                "opencv-python not installed. "
-                "Run: pip install opencv-python-headless"
-            )
-            logger.warning("[MediaProcessor] OpenCV not available — skipping vision checks.")
         except Exception as exc:
             result["vision_error"] = str(exc)
             logger.error("[MediaProcessor] Vision check failed: %s", exc, exc_info=True)
@@ -348,25 +365,24 @@ class MediaProcessor:
             result["filler_word_count"] = filler_count
 
         # ── Audio duration via librosa ────────────────────────────────────────
-        try:
-            import librosa  # type: ignore  # lazy import
-
-            duration = librosa.get_duration(path=wav_path)
-            result["audio_duration_secs"] = round(duration, 2)
-            logger.info("[MediaProcessor] librosa duration=%.2fs", duration)
-
-        except ImportError:
+        if not LIBROSA_AVAILABLE:
             result["acoustic_error"] = "librosa not installed (pip install librosa)"
             logger.warning("[MediaProcessor] librosa not available — using segment fallback.")
             if segments:
                 duration = segments[-1]["end"]
                 result["audio_duration_secs"] = round(duration, 2)
-        except Exception as exc:
-            result["acoustic_error"] = str(exc)
-            logger.error("[MediaProcessor] librosa duration failed: %s", exc)
-            if segments:
-                duration = segments[-1]["end"]
+        else:
+            try:
+                duration = librosa.get_duration(path=wav_path)
                 result["audio_duration_secs"] = round(duration, 2)
+                logger.info("[MediaProcessor] librosa duration=%.2fs", duration)
+
+            except Exception as exc:
+                result["acoustic_error"] = str(exc)
+                logger.error("[MediaProcessor] librosa duration failed: %s", exc)
+                if segments:
+                    duration = segments[-1]["end"]
+                    result["audio_duration_secs"] = round(duration, 2)
 
         duration = result["audio_duration_secs"]
 

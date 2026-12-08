@@ -1,4 +1,4 @@
-﻿import React, { createContext, useState, useContext, useCallback } from 'react';
+import React, { createContext, useState, useContext, useCallback } from 'react';
 
 /**
  * AppContext — Global State Vault
@@ -40,6 +40,7 @@ export const AppProvider = ({ children }) => {
     <AppContext.Provider
       value={{
         resumeFile,
+        setResumeFile,
         extractedResumeText,
         initialTargetRole,
         isOnboarded,

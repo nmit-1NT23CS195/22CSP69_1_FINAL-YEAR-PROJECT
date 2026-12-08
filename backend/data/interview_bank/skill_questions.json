@@ -1,0 +1,1202 @@
+[
+  {
+    "role": "General",
+    "question_text": "Compare Python lists and tuples across mutability, memory footprint, and dictionary key usability.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains mutable lists vs immutable fixed-size tuples, lower memory/faster allocation for tuples, and why tuples containing immutable elements are hashable dict keys/set items. Partial marks: differentiates mutable vs immutable sequences. Deductions: claims a tuple containing a list inside it can be used as a dict key.",
+    "tags": ["python", "data-structures"]
+  },
+  {
+    "role": "General",
+    "question_text": "Why are mutable default arguments like `def append_item(x, items=[]):` a classic Python bug, and how do you fix it?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains default arguments are evaluated once at function definition time (stored on `__defaults__`) so all calls mutate the same list; fixed via `items=None` and `if items is None: items = []`. Partial marks: identifies shared state across calls and uses `None`. Deductions: claims Python resets default lists on every function invocation.",
+    "tags": ["python", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is the difference between a Python list, a set, and a dictionary, and when do you use each?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts ordered indexable duplicate-allowing lists, unordered unique-element sets with fast O(1) membership checks, and key-value dictionaries. Partial marks: differentiates two of the three accurately. Deductions: claims Python sets preserve duplicate elements or allow positional indexing (`s[0]`).",
+    "tags": ["python", "data-structures"]
+  },
+  {
+    "role": "General",
+    "question_text": "What do `*args` and `**kwargs` do in Python function signatures, and how do they differ?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `*args` packs variable positional arguments into a tuple while `**kwargs` packs variable keyword arguments into a dict, plus unpacking in function calls. Partial marks: identifies positional vs keyword argument packing. Deductions: reverses the tuple/dict types or puts `*args` after `**kwargs`.",
+    "tags": ["python", "syntax"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is a Python context manager (`with` statement), and what problem does it prevent when opening files or database connections?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains deterministic resource setup/teardown via `__enter__` and `__exit__` (or `@contextmanager`), guaranteeing cleanup even if exceptions occur mid-block. Partial marks: knows `with` auto-closes files on exit or error. Deductions: claims Python garbage collection closes OS file handles immediately without `with` under all runtimes.",
+    "tags": ["python", "context-managers", "reliability"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Python decorators (`@decorator`): how do closures and `functools.wraps` preserve metadata?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains higher-order functions wrapping a target function inside a closure, executing pre/post behavior, and why `@functools.wraps(fn)` copies `__name__`, `__doc__`, and signatures (critical for FastAPI/pytest inspection). Partial marks: writes a wrapper function returning inner closure. Deductions: forgets to call or return the inner function's result.",
+    "tags": ["python", "decorators", "closures"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does the CPython Global Interpreter Lock (GIL) affect `threading` vs `multiprocessing` vs `asyncio`?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains mutex serializing Python bytecode execution per process (protecting refcounts), so `threading`/`asyncio` excel at I/O-bound concurrency (network/disk releases GIL) while `multiprocessing` or C extensions (NumPy) achieve true multi-core CPU parallelism. Partial marks: maps threads/async to I/O and processes to CPU. Deductions: claims Python threads parallelize pure Python CPU loops across 8 cores.",
+    "tags": ["python", "gil", "concurrency", "multiprocessing"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Python's `is` vs `==` operators, and why comparing integers or strings with `is` produces surprising bugs.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: differentiates object identity (`id(a) == id(b)`) from value equality (`__eq__`), explaining CPython small-int (`-5..256`) and identifier string interning masking bugs for small values then failing on larger ones (`is None` is canonical). Partial marks: defines identity vs value comparison. Deductions: recommends using `is` for string or numeric equality checks.",
+    "tags": ["python", "internals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare shallow copy (`copy.copy`) vs deep copy (`copy.deepcopy`) on nested Python structures.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains shallow copy builds a new outer container referencing the same inner mutable objects, whereas deep copy recursively clones all nested objects (handling cycles via a memo dict). Partial marks: explains nested mutations leak through shallow copies. Deductions: claims `list[:]` or `.copy()` deeply isolates nested lists of dicts.",
+    "tags": ["python", "memory"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do `__slots__` and `@dataclass` work in Python, and when would you add `slots=True`?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains replacing per-instance `__dict__` hash tables with fixed C-level descriptor offsets via `__slots__`, cutting RAM significantly and speeding attribute lookup across millions of small objects while preventing dynamic attribute assignment. Partial marks: knows `@dataclass` auto-generates boilerplate and `__slots__` saves memory. Deductions: claims `__slots__` breaks inheritance permanently.",
+    "tags": ["python", "performance", "memory"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Python's Descriptor Protocol (`__get__`, `__set__`, `__set_name__`) and how `@property` and methods rely on it.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: distinguishes data descriptors (`__get__` + `__set__/__delete__`) from non-data descriptors (`__get__` only, like functions binding `self`), and states attribute lookup precedence (`data descriptor > instance __dict__ > non-data descriptor`). Partial marks: explains `@property` intercepts attribute access via descriptors. Deductions: claims instance `__dict__` overrides data descriptors.",
+    "tags": ["python", "internals", "oop"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does Python's Method Resolution Order (MRO) C3 Linearization solve the diamond inheritance problem?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains monotonic depth-first left-to-right linearization preserving local precedence (`__mro__`), cooperative `super()` passing along the MRO chain (not strictly parent class!), and TypeError on inconsistent hierarchy graphs. Partial marks: mentions C3 linearization and `super()` traversal. Deductions: assumes `super()` always invokes the immediate syntactic parent in multiple inheritance.",
+    "tags": ["python", "oop", "mro"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does `asyncio` schedule coroutines under the hood (event loop, selectors/epoll, Tasks, Futures, `await` suspension)?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: traces generator/coroutine state machines yielding a `Future` up to the single-threaded event loop, registering non-blocking sockets with OS `epoll`/`kqueue`/`IOCP`, and resuming callbacks via `task.step()` on readiness. Partial marks: explains Tasks wrapping coroutines suspended at `await` I/O. Deductions: assumes every `async def` call spawns a background OS thread.",
+    "tags": ["python", "asyncio", "internals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain how Python `dict` hash tables work internally (compact open addressing, collision probing, hash randomization).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains CPython 3.7+ compact array storing sparse hash indices pointing into dense insertion-ordered `(hash, key, val)` entries, perturbation open-addressing probe sequence, resizing at ~2/3 load, and `PYTHONHASHSEED` DoS protection. Partial marks: explains open addressing and insertion-order preservation. Deductions: claims Python `dict` uses separate chaining linked lists.",
+    "tags": ["python", "data-structures", "internals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Profile and eliminate bottlenecks in a slow CPU+I/O Python service: compare `cProfile`, `py-spy`, `tracemalloc`, and vectorization/Cython.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts deterministic `cProfile` call overhead vs low-overhead statistical sampling (`py-spy` flamegraphs safe for prod, sees native/GIL waits), `tracemalloc` allocation snapshots, and offloading tight loops to NumPy/Rust/multiprocessing/async. Partial marks: names `cProfile` and `tracemalloc` appropriately. Deductions: benchmarks sub-millisecond code solely with `datetime.now()` inside debug builds.",
+    "tags": ["python", "profiling", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare `==` vs `.equals()` in Java, and explain why forgetting `.equals()` on `String` fails intermittently.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: differentiates reference memory equality (`==`) from logical value equality (`.equals()`), explaining why string pool literals sometimes pass `==` while `new String(...)` or runtime strings fail. Partial marks: knows `==` compares references and `.equals()` compares text. Deductions: claims `String` is a primitive type in Java.",
+    "tags": ["java", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain the difference between `ArrayList` and `LinkedList` in Java across random access, insertions, and memory.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: compares contiguous dynamic array O(1) indexed get / amortized O(1) tail append vs doubly linked node O(n) traversal + per-node pointer overhead + poor CPU cache locality. Partial marks: contrasts O(1) index lookup vs O(1) known-node insertion. Deductions: claims `LinkedList` beats `ArrayList` in CPU cache efficiency.",
+    "tags": ["java", "collections", "dsa"]
+  },
+  {
+    "role": "General",
+    "question_text": "Contrast `abstract class` and `interface` in modern Java (Java 8+).",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: notes single class inheritance with constructors and mutable instance fields (`abstract class`) vs multiple interface implementation with `default`/`static`/`private` methods and constants only (`interface`). Partial marks: states a class can implement multiple interfaces but extend one class. Deductions: claims interfaces cannot have any method bodies in modern Java.",
+    "tags": ["java", "oop"]
+  },
+  {
+    "role": "General",
+    "question_text": "What are checked vs unchecked exceptions in Java, and when should you define a custom `RuntimeException`?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts compile-time `throws`/`catch` enforcement (`Exception`, excluding `RuntimeException` — recoverable caller cases) against unchecked programming/domain validation errors (`RuntimeException`). Partial marks: names checked vs unchecked examples (`IOException` vs `NullPointerException`). Deductions: catches `Throwable` or `Error` (like `OutOfMemoryError`) to suppress failures.",
+    "tags": ["java", "exceptions"]
+  },
+  {
+    "role": "General",
+    "question_text": "What do the `final`, `finally`, and `finalize` keywords mean in Java?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: distinguishes immutable variable/non-overridable method/non-subclassable class (`final`), guaranteed `try` cleanup block (`finally`, superseded by `try-with-resources`), and deprecated GC hook (`finalize`, replaced by `Cleaner`). Partial marks: explains `final` and `finally` accurately. Deductions: guarantees `finalize()` runs promptly on method return.",
+    "tags": ["java", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain the `hashCode()` and `equals()` contract in Java: what breaks inside a `HashMap` if you override `equals` without `hashCode`?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: states equal objects MUST share identical `hashCode()`, shows unequal hash codes route lookup keys into wrong buckets causing `map.get(equalKey)` to return `null` and `HashSet` to hold duplicates. Partial marks: knows both must be overridden together for `HashMap`. Deductions: claims distinct objects must never share the same `hashCode()`.",
+    "tags": ["java", "collections", "hashmap"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does Java `HashMap` work internally since Java 8 (bucket array, collision chaining, treeification threshold, resizing)?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains power-of-2 table indexing via `(n-1) & hash`, linked-list collision buckets converting to balanced Red-Black trees when bin size reaches `TREEIFY_THRESHOLD` (8, with capacity >= 64) reducing worst-case lookup from O(n) to O(log n), and 0.75 load factor doubling. Partial marks: describes array + linked list/tree bins and load factor resize. Deductions: claims HashMap shrinks to 0 collisions automatically.",
+    "tags": ["java", "hashmap", "internals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare `synchronized`, `ReentrantLock`, and `volatile` in Java concurrency: what does `volatile` NOT guarantee?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains `volatile` guarantees cross-thread visibility and happens-before instruction ordering ONLY — NOT atomicity for compound read-modify-write (`count++`) — whereas `synchronized` and `ReentrantLock` (adding tryLock/fairness/interruptibility) enforce mutual exclusion + visibility. Partial marks: contrasts atomicity + locking vs visibility-only `volatile`. Deductions: claims `volatile int count` makes `count++` thread-safe.",
+    "tags": ["java", "concurrency", "threads"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Java Streams intermediate vs terminal operations, lazy evaluation, and why parallel streams can hurt latency.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: distinguishes lazy pipeline stages (`filter`, `map`) fusing operations until terminal (`collect`, `count`) runs; warns `.parallelStream()` shares the global `ForkJoinPool.commonPool()` so blocking I/O inside parallel streams starves other tasks. Partial marks: explains lazy evaluation until terminal operation. Deductions: recommends `.parallelStream()` for small lists or blocking HTTP calls.",
+    "tags": ["java", "streams", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does `CompletableFuture` enable non-blocking async pipelines in Java compared to blocking `Future.get()`?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts blocking `.get()` against composable callbacks (`thenApply`, `thenCompose`, `thenCombine`, `allOf`), explicit exception recovery (`exceptionally`/`handle`), and supplying custom executors rather than starving the common pool. Partial marks: explains chaining callbacks without blocking `.get()`. Deductions: confuses `thenApply` (sync map) with `thenCompose` (flatMap async stage).",
+    "tags": ["java", "concurrency", "async"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain the Java Memory Model (JMM), happens-before guarantees, and double-checked locking with `volatile`.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains CPU cache/compiler reordering without happens-before edges (`volatile` write->read, monitor unlock->lock, thread start), and shows how omitting `volatile` on Singleton double-checked locking can expose a partially constructed object reference to another thread. Partial marks: explains memory reordering and needing `volatile` in DCL. Deductions: claims `synchronized` alone inside `if (instance == null)` avoids all half-initialized publication races without `volatile`.",
+    "tags": ["java", "concurrency", "memory-model"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare JVM Garbage Collectors (G1GC vs ZGC/Shenandoah) and explain Young/Old generations, safepoints, and Stop-The-World pauses.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains weak generational hypothesis (Eden/Survivor -> Tenured), G1 regional incremental mixed pauses targeting pause-time SLA vs ZGC colored pointers & load barriers achieving sub-millisecond concurrent compaction independent of heap size, and STW safepoint time-to-safepoint traps. Partial marks: contrasts Young/Old regions and G1 vs low-pause ZGC. Deductions: claims ZGC never uses CPU barriers or pauses threads.",
+    "tags": ["java", "jvm", "garbage-collection", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do Java 21 Virtual Threads (Project Loom) scale I/O concurrency compared to OS platform threads, and what is pinning?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains lightweight JVM-scheduled M:N continuations mounted on carrier ForkJoin threads that unmount cleanly on blocking socket/sleep calls (millions of threads), and explains carrier pinning inside `synchronized` blocks (or JNI) fixed by `ReentrantLock` (or Java 24 JEP 491). Partial marks: explains lightweight JVM threads unmounting on I/O. Deductions: claims Virtual Threads speed up pure CPU-bound math tasks.",
+    "tags": ["java", "concurrency", "virtual-threads"]
+  },
+  {
+    "role": "General",
+    "question_text": "Contrast `ConcurrentHashMap` concurrency internals in Java 8+ (CAS + bin-head `synchronized`) with `Collections.synchronizedMap`.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts single global mutex wrapping every operation (`synchronizedMap`, plus unsafe iteration) against lock-free volatile reads, CAS empty-bin inserts, and per-head-node synchronized locking (`ConcurrentHashMap`), weakly consistent iterators, and cooperative multi-thread resizing (`ForwardingNode`). Partial marks: explains per-bucket vs whole-map locking. Deductions: claims `ConcurrentHashMap` Java 8 still uses fixed 16 `Segment` locks.",
+    "tags": ["java", "concurrency", "collections"]
+  },
+  {
+    "role": "General",
+    "question_text": "Diagnose a JVM production OutOfMemoryError (`Java heap space` vs `Metaspace`) using `jcmd`, heap dumps (`hprof`), and MAT.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: distinguishes heap leak vs Metaspace classloader/dynamic-proxy leak, captures `-XX:+HeapDumpOnOutOfMemoryError` or `jcmd GC.heap_dump` safely without long prod freeze (or JFR old-object profiling), and inspects Dominator Tree / GC roots paths to retaining references. Partial marks: uses heap dumps and MAT to find top retained objects. Deductions: blindly doubles `-Xmx` without inspecting retained GC root chains.",
+    "tags": ["java", "jvm", "debugging", "memory"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain the difference between `WHERE`, `ORDER BY`, and `LIMIT` in a SQL `SELECT` query.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `WHERE` filters which rows are kept, `ORDER BY` sorts the remaining rows (`ASC`/`DESC`), and `LIMIT` caps how many rows are returned at the end. Partial marks: explains all three clauses accurately in plain English. Deductions: places `LIMIT` before `WHERE` or claims `ORDER BY` defaults to descending.",
+    "tags": ["sql", "fundamentals", "queries"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare `DELETE`, `TRUNCATE`, and `DROP` in SQL across rollback safety, triggers, and table structure.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: differentiates row-by-row DML `DELETE` (WHERE clause, reversible), fast `TRUNCATE` (removes all rows), and `DROP` (removes data + table schema/indexes). Partial marks: explains row removal vs empty table vs full deletion. Deductions: claims `TRUNCATE` supports a `WHERE` filter.",
+    "tags": ["sql", "databases", "ddl"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is SQL Injection, and how do parameterized queries (prepared statements) eliminate it?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: shows string concatenation lets untrusted input alter SQL syntax, while bound parameters send user input strictly as data separate from SQL query structure. Partial marks: defines injection via string concatenation and names parameterized queries. Deductions: relies solely on client-side quote checks.",
+    "tags": ["sql", "security", "databases"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is the difference between a `PRIMARY KEY` and a `UNIQUE` constraint in SQL?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: notes both enforce uniqueness, but a table has at most one `PRIMARY KEY` which also forbids `NULL`, whereas multiple `UNIQUE` constraints can exist on a table and typically permit `NULL`. Partial marks: states one primary key vs multiple unique constraints and NULL difference. Deductions: claims a primary key column can hold `NULL` values.",
+    "tags": ["sql", "databases", "schema"]
+  },
+  {
+    "role": "General",
+    "question_text": "In SQL, what is the difference between `COUNT(*)` and `COUNT(column_name)` when a column contains `NULL` values?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `COUNT(*)` counts every row in the result regardless of `NULL`s, whereas `COUNT(column_name)` skips rows where that column is `NULL`. Partial marks: knows `COUNT(column_name)` ignores `NULL` values. Deductions: claims `COUNT(*)` skips rows if any column is `NULL`.",
+    "tags": ["sql", "queries", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare `EXISTS` vs `IN` (and `NOT EXISTS` vs `NOT IN`) in SQL — what dangerous NULL trap affects `NOT IN`?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: demonstrates `x NOT IN (1, 2, NULL)` evaluates `x <> 1 AND x <> 2 AND x <> NULL` -> `UNKNOWN`, returning ZERO rows silently, whereas `NOT EXISTS` short-circuits boolean matching and resists subquery NULLs cleanly. Partial marks: explains short-circuiting and NULL bug in `NOT IN`. Deductions: claims `NOT IN` simply ignores `NULL` rows inside the subquery.",
+    "tags": ["sql", "queries", "debugging"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain composite index column order (leftmost prefix rule) for `INDEX (org_id, status, created_at)`.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: proves B-Tree sorts lexicographically by `org_id` then `status` then `created_at` — so queries filtering `(org_id)` or `(org_id, status)` use the index efficiently, equality before range (`org_id = ? AND created_at > ?`), whereas skipping `org_id` (`WHERE status = ?`) cannot use an index seek efficiently. Partial marks: explains leftmost prefix constraint. Deductions: claims column order inside a composite index has zero effect.",
+    "tags": ["sql", "indexing", "postgresql", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Contrast correlated subqueries vs SQL `LATERAL` joins / window functions for top-N-per-group queries.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains correlated subquery executing conceptually per outer row vs single-pass `ROW_NUMBER() OVER (PARTITION BY ...)` or `CROSS JOIN LATERAL (... LIMIT N)` leveraging composite index seeks per group cleanly. Partial marks: implements top-N via window function CTE. Deductions: claims correlated subqueries always optimize identically to window scans on large sets.",
+    "tags": ["sql", "window-functions", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is a Covering Index (`INCLUDE` / Index-Only Scan) in PostgreSQL, and why does Visibility Map freshness affect it?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains satisfying all `SELECT` + `WHERE` columns directly from index leaf pages without heap table fetches (`INCLUDE` adds non-key payload columns), and notes PostgreSQL still touches heap pages unless the Visibility Map marks pages all-visible via `VACUUM`. Partial marks: defines covering index avoiding heap lookups. Deductions: claims Index-Only Scans work without Vacuum visibility checks in Postgres.",
+    "tags": ["sql", "postgresql", "indexing", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain SQL `UPSERT` (`INSERT ... ON CONFLICT DO UPDATE` / `MERGE`), and contrast concurrency safety vs read-then-write in application code.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: shows `SELECT` then `INSERT/UPDATE` in app code suffers TOCTOU duplicate-key race conditions under concurrency, whereas atomic `ON CONFLICT (key) DO UPDATE` handles conflict resolution cleanly within one statement/lock (noting sequence increments on conflict). Partial marks: writes `ON CONFLICT` syntax and explains race safety. Deductions: relies on application-level `SELECT` check before `INSERT`.",
+    "tags": ["sql", "postgresql", "concurrency"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you read a PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` plan to spot bad row estimates, disk spills, and join strategy issues?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: compares `estimated rows` vs `actual rows` divergence (stale stats -> `ANALYZE`/extended stats), checks `Buffers: shared hit/read`, spots `external merge Disk` sort/hash spills (`work_mem`), and compares Nested Loop vs Hash Join vs Merge Join suitability. Partial marks: checks Seq Scan vs Index Scan and actual vs estimated time/rows. Deductions: reads `EXPLAIN` cost numbers without `ANALYZE` as real milliseconds.",
+    "tags": ["sql", "postgresql", "performance", "debugging"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare B-Tree, GIN, GiST, and BRIN indexes in PostgreSQL and identify the ideal workload for each.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: pairs B-Tree (equality/range scalars), GIN (inverted index for `JSONB`, arrays, full-text search — high write cost), GiST (spatial/PostGIS, range overlaps `EXCLUDE USING gist`), and BRIN (tiny min/max block summaries for naturally ordered append-only timestamp logs). Partial marks: contrasts B-Tree, GIN (`JSONB`/FTS), and BRIN (time-series). Deductions: recommends B-Tree for deep `JSONB @>` containment searches.",
+    "tags": ["sql", "postgresql", "indexing", "jsonb"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain PostgreSQL `VACUUM`, `AUTOVACUUM`, dead tuples, and Transaction ID (XID) wraparound failure modes.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: links MVCC `UPDATE`/`DELETE` dead tuples causing table/index bloat if autovacuum lags (e.g., long idle-in-transaction sessions pinning snapshots), and explains 32-bit XID wraparound freeze requirement preventing emergency database shutdown (`xid_age`). Partial marks: explains dead tuple reclamation and bloat. Deductions: recommends disabling `autovacuum` permanently to save I/O.",
+    "tags": ["sql", "postgresql", "internals", "reliability"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare declarative table partitioning (`RANGE`/`HASH`) vs sharding in SQL: what problems does partitioning actually solve?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: shows single-node partitioning improves maintenance (instant `DROP PARTITION` retention vs massive `VACUUM`), partition pruning on partition keys, and smaller active indexes — without scaling single-writer CPU like cross-node sharding — and warns queries omitting the partition key scan all partitions. Partial marks: explains pruning and fast partition drops. Deductions: claims partitioning alone doubles write CPU across one server.",
+    "tags": ["sql", "postgresql", "scalability", "databases"]
+  },
+  {
+    "role": "General",
+    "question_text": "Solve a complex Gaps-and-Islands SQL problem: group consecutive login days per user into streak ranges `(user_id, start_date, end_date, streak_len)`.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: deduplicates `(user_id, login_date)` first, assigns `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date)`, subtracts `rn` days from `login_date` to produce a constant island-grouping key (`grp_date`), and aggregates `MIN/MAX/COUNT` per `(user_id, grp_date)`. Partial marks: describes `LAG` boundary flagging + cumulative sum grouping. Deductions: forgets date deduplication when users log in multiple times per day.",
+    "tags": ["sql", "window-functions", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain JSX in React: what does Babel/SWC compile JSX into, and why must component names be capitalized?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains JSX compiles to `React.createElement` / `_jsx()` runtime object descriptors (Virtual DOM elements), and lowercase identifiers compile to literal DOM tag strings (`'div'`) whereas capitalized identifiers resolve to JS component references. Partial marks: explains `createElement` compilation and HTML-vs-Component naming convention. Deductions: claims browsers parse raw JSX syntax natively.",
+    "tags": ["react", "jsx", "frontend"]
+  },
+  {
+    "role": "General",
+    "question_text": "Why should React state never be mutated directly (e.g., `items.push(x)`), and how do you update nested state safely?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains React checks state updates via `Object.is` reference equality, so mutating an existing array/object reference fails to trigger re-renders and breaks memoization; update immutably via spread (`[...items, x]`, `map`, `filter`). Partial marks: mentions reference equality and immutable copies. Deductions: calls `forceUpdate` after mutating state arrays directly.",
+    "tags": ["react", "state", "immutability"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is prop drilling in React, and how does React Context help simplify it?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines passing props down multiple intermediate components that don't need them, and explains `React.createContext` + `useContext` lets deeply nested children consume shared state (e.g., theme/auth) directly. Partial marks: explains passing props down many levels vs shared Context provider. Deductions: claims Context automatically prevents all child re-renders.",
+    "tags": ["react", "state-management", "context"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is conditional rendering in React, and what are two clean ways to write it inside JSX?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: shows ternary operator (`cond ? <A /> : <B />`), logical AND (`cond && <A />`, noting the `0 && ...` falsy number gotcha), or early `return` before main JSX. Partial marks: gives two valid conditional JSX patterns. Deductions: puts `if/else` statements directly inside JSX `{ ... }` braces.",
+    "tags": ["react", "jsx", "frontend"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare `useRef` and `useState` in React: when do you store a mutable value in a ref instead of state?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts `useState` (immutable snapshot triggering component re-render on update) against `useRef` (`{ current }` mutable box persisting across renders without causing re-renders — ideal for DOM refs, timer IDs, WebRTC streams, `AbortController`). Partial marks: knows refs persist without triggering re-renders. Deductions: reads/writes `ref.current` to drive visible UI updates expecting automatic re-render.",
+    "tags": ["react", "hooks", "useref"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain why React Context triggers re-renders across all consumers even when only one slice of the context value changes, and how to mitigate it.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains Context checks `Object.is` on the whole `value` object (so new inline object literals re-render every `useContext` consumer), mitigated by splitting read/dispatch contexts, memoizing `value` (`useMemo`), or using selector-based stores (Zustand/Redux). Partial marks: suggests splitting contexts and `useMemo` on provider value. Deductions: claims `React.memo` on a component stops re-renders when its own `useContext` value changes.",
+    "tags": ["react", "context", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Contrast `useEffect` vs `useLayoutEffect`: when does `useEffect` cause a visible visual flicker that `useLayoutEffect` fixes?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains `useEffect` runs asynchronously *after* browser paint (so DOM-measurement repositioning causes a brief 1-frame flash), whereas `useLayoutEffect` fires synchronously *after* DOM mutations but *before* browser paint (ideal for tooltip positioning/scroll measurements, though blocking if heavy). Partial marks: differentiates post-paint vs pre-paint timing. Deductions: runs async network fetches inside `useLayoutEffect` unnecessarily.",
+    "tags": ["react", "hooks", "rendering"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain how `ErrorBoundary` works in React, what errors it catches, and which errors it CANNOT catch.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains `getDerivedStateFromError`/`componentDidCatch` catching render/lifecycle/constructor errors in child subtrees; notes Error Boundaries do NOT catch async errors, event handlers (`onClick`), SSR errors, or errors thrown inside the boundary itself. Partial marks: knows Error Boundaries wrap subtrees and miss event handlers/async callbacks. Deductions: claims `try/catch` around JSX `<Child />` replaces ErrorBoundary cleanly.",
+    "tags": ["react", "error-handling", "reliability"]
+  },
+  {
+    "role": "General",
+    "question_text": "Why did React 18 StrictMode double-invoke effects (`mount -> unmount -> mount`) in development, and how should your components handle it?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains StrictMode stress-tests effect idempotency and cleanup readiness (simulating Fast Refresh/Offscreen remounts) so missing `clearInterval`, `AbortController`, or `MediaStream` track cleanups surface immediately in dev rather than leaking in prod. Partial marks: explains finding missing cleanup bugs in dev only. Deductions: recommends deleting `<React.StrictMode>` as the primary fix for duplicate API calls instead of adding cleanup/cancellation.",
+    "tags": ["react", "hooks", "debugging"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do `React.lazy`, `Suspense`, and `createPortal` solve bundle bloat and modal z-index/overflow clipping issues?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains dynamic `import()` route/heavy-chart chunk splitting via `lazy` + `Suspense` fallback boundary, and `createPortal(jsx, document.body)` escaping parent `overflow: hidden` / CSS stacking contexts while keeping React synthetic event bubbling intact through the React tree. Partial marks: defines lazy chunk loading and portal DOM mounting. Deductions: claims `createPortal` breaks React Context inheritance.",
+    "tags": ["react", "performance", "ui"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain React's Automatic Batching, `flushSync`, and how `useTransition` keeps typing responsive during expensive UI filtering.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: traces React 18 batching across promises/timeouts (not just synthetic events), `flushSync` opt-out for urgent DOM measurements, and `startTransition` marking slow list renders interruptible so urgent controlled input updates remain 60fps. Partial marks: contrasts urgent vs transition state updates. Deductions: confuses `useTransition` with CSS transition animations or debouncing.",
+    "tags": ["react", "concurrency", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare server-state managers (TanStack Query / SWR) vs client-state stores (Redux Toolkit / Zustand): what bugs happen when caching API data in Redux manually?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: distinguishes asynchronous remote cache state (deduplication, stale-while-revalidate, background refetch on window focus, cache invalidation, GC, pagination, optimistic rollback) from synchronous UI state; manual Redux thunks routinely recreate broken caching/race bugs. Partial marks: explains automatic caching/dedup/refetch benefits over manual `useEffect` + Redux. Deductions: puts every ephemeral form input into Redux and every API response into `localStorage`.",
+    "tags": ["react", "state-management", "architecture"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain React Reconciliation heuristics (type match, key match, fiber double-buffering) and how changing component identity destroys state.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: states the two O(n) heuristics (different element type unmounts whole subtree, same type patches props; `key` matches children across moves), double-buffered `current`/`workInProgress` Fiber trees, and why defining a sub-component function inside another component's render resets state on every render. Partial marks: explains type-mismatch unmount and key matching. Deductions: claims React uses full O(n^3) general tree diffing.",
+    "tags": ["react", "internals", "fiber"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you diagnose and fix React hydration mismatch errors and avoid layout shift when rendering theme or auth state in SSR/Next.js?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains server HTML vs initial client pass equality requirement; solves theme flash via blocking tiny `<head>` inline script + `suppressHydrationWarning` on `<html>`, reads auth via HTTP cookies on server rather than `localStorage` in initial render, or defers browser-only widgets via mounted/two-pass hooks. Partial marks: defers `window`/`localStorage` reads to `useEffect`. Deductions: reads `window.innerWidth` directly in render during SSR.",
+    "tags": ["react", "ssr", "nextjs", "debugging"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain `useSyncExternalStore` in React 18: what is 'tearing' in concurrent rendering and why did older external subscriptions break?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: defines tearing (two components in one concurrent render frame reading different versions of a mutable external store after an intermediate yield), and shows `useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)` forces synchronous consistency check/re-render before commit. Partial marks: explains subscribing to non-React stores safely in concurrent mode. Deductions: uses `useEffect` + `forceUpdate` claiming zero tearing risk.",
+    "tags": ["react", "concurrency", "hooks", "internals"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does FastAPI use Python type hints and Pydantic models for automatic request validation and OpenAPI documentation?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains Pydantic V2 runtime parsing/validation of path, query, and JSON body types returning structured `422 Unprocessable Entity` errors automatically, while emitting OpenAPI 3 schemas (`/docs` Swagger UI). Partial marks: connects type annotations + Pydantic to validation and Swagger docs. Deductions: claims FastAPI reads Python type hints statically without runtime validation.",
+    "tags": ["fastapi", "pydantic", "python", "api"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do path parameters and query parameters differ in a FastAPI route (with a quick URL example)?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts required resource identifiers in the URL path (`/users/{user_id}`) with optional key-value filters/pagination after `?` (`/users?role=backend&limit=10`), both typed cleanly via Python function arguments. Partial marks: distinguishes path IDs vs `?key=value` filters. Deductions: confuses query params with JSON request body payloads.",
+    "tags": ["fastapi", "api", "python"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is `Depends()` in FastAPI used for in simple terms?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains FastAPI's built-in Dependency Injection automatically running shared helper functions (like opening/closing a `get_db` session or verifying auth) before the route handler and passing the return value into the endpoint. Partial marks: identifies reusing shared logic like DB sessions across endpoints. Deductions: claims `Depends()` creates a single global shared DB session across all requests.",
+    "tags": ["fastapi", "dependency-injection", "sqlalchemy"]
+  },
+  {
+    "role": "General",
+    "question_text": "What HTTP status code does FastAPI return automatically when request validation fails, and how do you inspect its interactive API docs?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: states `422 Unprocessable Entity` with field-level JSON error details from Pydantic, and mentions built-in Swagger UI at `/docs` (and ReDoc at `/redoc`). Partial marks: identifies `/docs` Swagger UI or `422` validation error. Deductions: claims FastAPI returns `200 OK` or `500` on missing required JSON fields.",
+    "tags": ["fastapi", "pydantic", "api"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is `response_model` on a FastAPI route decorator, and why is it a security boundary?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains filtering/stripping undocumented or sensitive ORM fields (like `hashed_password`), validating outgoing data shape, and generating exact OpenAPI output schemas. Partial marks: mentions output formatting and Swagger documentation. Deductions: claims `response_model` validates incoming request payloads.",
+    "tags": ["fastapi", "pydantic", "security"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do FastAPI `BackgroundTasks` work, and when must you replace `BackgroundTasks` with Celery, ARQ, or a message queue?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains `BackgroundTasks` runs in-process after sending the HTTP response (great for quick emails/logging), but lacks durability, retries, dead-letter queues, or process isolation — so server restarts/OOMs drop tasks, requiring Celery/Redis/RabbitMQ for critical or heavy jobs. Partial marks: notes tasks are lost if server crashes and lacks retries. Deductions: runs 10-minute ML training jobs inside `BackgroundTasks` on web workers.",
+    "tags": ["fastapi", "async", "queues", "reliability"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you safely execute CPU-bound workloads (like Whisper transcription or OpenCV) inside a FastAPI `async def` route?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: delegates sync CPU work to `await asyncio.to_thread(...)` or a bounded `ProcessPoolExecutor` (for heavy GIL-bound Python) combined with `asyncio.gather(..., return_exceptions=True)` and temp file `finally` cleanup so the event loop stays responsive to health checks and other users. Partial marks: wraps sync calls in `asyncio.to_thread` or threadpool. Deductions: calls `cv2`/`whisper` directly inside `async def`.",
+    "tags": ["fastapi", "asyncio", "performance", "concurrency"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Pydantic V2 `model_validator`, `field_validator`, and `model_validate_json`: how do you harden an LLM JSON endpoint against flaky outputs?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: details `mode='before'` coercion/clamping, cross-field validation (`@model_validator`), strict Rust-backed `model_validate_json` parsing after stripping markdown fences, and structured fallback handling. Partial marks: writes custom validators clamping/checking fields. Deductions: trusts raw `json.loads()` output from LLMs without schema validation.",
+    "tags": ["fastapi", "pydantic", "llm", "validation"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you implement Server-Sent Events (SSE) streaming in FastAPI with `StreamingResponse`, cancellation detection, and error resilience?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: returns `StreamingResponse(async_gen(), media_type='text/event-stream')` yielding `event: ...\ndata: ...\n\n` frames, sets `Cache-Control: no-cache` / `X-Accel-Buffering: no`, catches `asyncio.CancelledError`/client disconnect (`request.is_disconnected()`), and wraps stages in safe fallbacks. Partial marks: yields SSE-formatted strings from async generator via `StreamingResponse`. Deductions: forgets `data: ...\\n\\n` framing or swallows `CancelledError` endlessly.",
+    "tags": ["fastapi", "sse", "streaming", "async"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain FastAPI `lifespan` context managers vs deprecated `@app.on_event('startup')` for managing ML model singletons and DB/HTTP clients.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: demonstrates `@asynccontextmanager async def lifespan(app)` initializing shared `httpx.AsyncClient` / DB pools / warm models before `yield` (attaching to `app.state`) and gracefully closing them after `yield`, keeping test isolation clean. Partial marks: explains pre-yield startup and post-yield shutdown cleanup. Deductions: instantiates new `httpx.AsyncClient` or loads ML weights per HTTP request.",
+    "tags": ["fastapi", "architecture", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Gunicorn + Uvicorn workers (`UvicornWorker`) vs Kubernetes multi-pod single-worker Uvicorn containers and handle shared rate-limits/models across workers.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains multi-process workers bypass Python single-process GIL limits for throughput, compares container-level K8s horizontal pod autoscaling + clean memory isolation vs multi-worker Gunicorn process manager, and warns in-memory singletons/caches/rate-limiters duplicate N times across workers (requiring Redis or dedicated model server). Partial marks: explains multi-worker GIL parallelism vs duplicated memory per worker. Deductions: uses in-process Python dict rate limits with `--workers 4` assuming shared state.",
+    "tags": ["fastapi", "uvicorn", "deployment", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Starlette `BaseHTTPMiddleware` pitfalls with `StreamingResponse` and memory buffering vs pure ASGI middleware in FastAPI.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: notes `BaseHTTPMiddleware` wraps responses in background tasks/buffers causing streaming/contextvar/memory issues under large files or SSE, whereas pure ASGI `__call__(scope, receive, send)` middleware intercepts frames zero-copy without buffering responses. Partial marks: warns `BaseHTTPMiddleware` buffers streams and hurts latency. Deductions: reads full `await request.body()` inside logging middleware for 200MB video uploads.",
+    "tags": ["fastapi", "asgi", "performance", "streaming"]
+  },
+  {
+    "role": "General",
+    "question_text": "Design FastAPI dependency caching and per-request context cleanup with `Depends(..., use_cache=True)` vs `contextvars`.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains FastAPI caches identical dependency calls within a single request DAG by default (`use_cache=True`, override with `False` for fresh instances), `yield` exit order running after `BackgroundTasks`/route response depending on FastAPI version, and `contextvars.ContextVar` safely isolating request trace IDs across async tasks unlike `threading.local`. Partial marks: explains per-request dependency caching and `contextvars` for async safety. Deductions: uses `threading.local()` inside `async def` coroutines.",
+    "tags": ["fastapi", "asyncio", "dependency-injection"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you prevent slowloris/payload-DoS and unbounded threadpool starvation when handling concurrent large file uploads in FastAPI?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: enforces `Content-Length`/chunked byte limits before buffering, streams uploads to disk/S3 in chunks (or pre-signed URLs), bounds concurrency via `anyio.CapacityLimiter` / semaphore, sets Uvicorn `--limit-concurrency`, and cleans `NamedTemporaryFile` reliably in `finally`. Partial marks: enforces file size caps and bounded worker semaphores. Deductions: runs `await file.read()` blindly on uncapped multi-GB uploads.",
+    "tags": ["fastapi", "security", "performance", "reliability"]
+  },
+  {
+    "role": "General",
+    "question_text": "Trace how SQLAlchemy 2.0 `AsyncSession` (`asyncpg`) avoids blocking FastAPI's event loop compared to sync `psycopg2`, and explain `expire_on_commit=False`.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains async non-blocking socket I/O via `asyncpg` preventing threadpool exhaustion under high concurrency, why implicit lazy attribute loads (`DetachedInstanceError` / `MissingGreenlet`) explode in async mode after `commit()` unless `expire_on_commit=False` + explicit `selectinload` are used. Partial marks: contrasts `asyncpg` non-blocking driver vs `psycopg2` and warns against async lazy loading. Deductions: shares one `AsyncSession` concurrently across `asyncio.gather` coroutines.",
+    "tags": ["fastapi", "sqlalchemy", "postgresql", "asyncio"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Array vs Linked List time complexity across random indexing, head insertion, and cache locality.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: states Array O(1) random access, O(n) head insert, great spatial cache locality vs Linked List O(n) index lookup, O(1) head insert, extra pointer memory, and cache misses. Partial marks: states time complexities accurately. Deductions: claims Linked List allows O(1) binary search.",
+    "tags": ["dsa", "data-structures", "complexity"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain how Breadth-First Search (BFS) and Depth-First Search (DFS) traverse a graph and which finds shortest unweighted paths.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains Queue-driven level-order BFS guaranteeing shortest path in unweighted graphs vs Stack/recursion-driven DFS suited for cycle detection, topological sort, and path existence, both O(V + E) with visited tracking. Partial marks: pairs Queue with BFS (shortest path) and Stack with DFS. Deductions: omits visited set on cyclic graphs or claims DFS finds shortest unweighted paths.",
+    "tags": ["dsa", "graphs", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is Big O notation, and give one concrete example each of `O(1)`, `O(log n)`, and `O(n)` operations?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines Big O as worst-case growth rate as input size `n` increases, pairing `O(1)` (array index access / hash map lookup), `O(log n)` (binary search on sorted array), and `O(n)` (linear scan). Partial marks: defines Big O and gives 2 valid examples. Deductions: claims `O(n)` grows faster than `O(n^2)`.",
+    "tags": ["dsa", "complexity", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Merge Sort and Quick Sort in simple terms across average speed, worst case, and extra memory.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts Merge Sort (always `O(n log n)`, stable, requires `O(n)` extra array memory) with Quick Sort (average `O(n log n)` in-place fast, worst case `O(n^2)` on bad pivots). Partial marks: gives `O(n log n)` vs `O(n^2)` and extra memory difference. Deductions: claims Merge Sort runs in `O(1)` extra space on arrays.",
+    "tags": ["dsa", "sorting", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does a Hash Table (Python `dict` / Java `HashMap`) achieve fast lookups, and what is a hash collision?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains hashing a key into an array bucket index for `O(1)` average lookup, and explains a collision occurs when two distinct keys produce the same bucket index (handled via chaining or probing). Partial marks: explains key->index mapping and collisions accurately. Deductions: claims good hash functions never produce collisions for arbitrary inputs.",
+    "tags": ["dsa", "hash-table", "data-structures"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain how Sliding Window solves 'Longest Substring Without Repeating Characters' in O(n) time instead of O(n^2).",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: maintains `[left, right]` window + last-seen index map (`char -> idx`), jumping `left = max(left, last_seen[c] + 1)` cleanly without shrinking backwards, guaranteeing single O(n) pass and O(min(n, alphabet)) space. Partial marks: explains two-pointer expansion/contraction with a Set. Deductions: forgets `max(left, ...)` causing `left` to move backwards on stale duplicates.",
+    "tags": ["dsa", "sliding-window", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Dijkstra's algorithm, Bellman-Ford, and Topological-Sort DP for single-source shortest paths.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: pairs Dijkstra O((V+E) log V) with non-negative weights (min-heap greedy freeze breaks on negative edges), Bellman-Ford O(VE) for negative weights + negative-cycle detection, and O(V+E) DAG DP for directed acyclic graphs (even with negative edges). Partial marks: distinguishes Dijkstra non-negative limitation vs Bellman-Ford. Deductions: applies Dijkstra to negative-weight graphs assuming it finds optimal paths.",
+    "tags": ["dsa", "graphs", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Disjoint Set Union (Union-Find) with Path Compression and Union by Rank/Size, and name two problems it solves.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains `find` flattening parent pointers recursively/iteratively and `union` attaching smaller tree under larger root, yielding amortized O(alpha(N)) (~O(1)) inverse Ackermann performance; used in Kruskal's MST, connected components, and cycle detection in undirected graphs. Partial marks: describes `find`/`union` with rank/path compression. Deductions: uses Union-Find to detect cycles in *directed* graphs.",
+    "tags": ["dsa", "graphs", "union-find"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Dynamic Programming: compare Top-Down Memoization vs Bottom-Up Tabulation and space optimization using 0/1 Knapsack.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: requires overlapping subproblems + optimal substructure; contrasts recursive memo cache (lazy, stack limit risk) vs iterative DP table (cache-friendly, allows rolling 1D array iterating capacity *backwards* from `W` down to `w_i` in 0/1 Knapsack). Partial marks: explains memoization vs tabulation accurately. Deductions: iterates 1D 0/1 Knapsack capacity forward (turning it into unbounded knapsack).",
+    "tags": ["dsa", "dynamic-programming", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain how Binary Search on the Answer Space solves allocation/scheduling problems (e.g., 'Koko Eating Bananas' or 'Split Array Largest Sum').",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: identifies monotonic predicate `feasible(mid) -> bool` over a continuous/integer answer range `[lo, hi]`, running greedy O(n) feasibility checks inside O(log(range)) binary search for total O(n log(range)). Partial marks: explains binary searching the output value using a helper check. Deductions: applies binary search when feasibility predicate is non-monotonic.",
+    "tags": ["dsa", "binary-search", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Monotonic Stack / Monotonic Deque patterns and solve 'Sliding Window Maximum' in O(n) time.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: uses decreasing index deque: pops expired front indices (`<= i - k`), pops smaller back elements (`nums[dq[-1]] <= nums[i]`) since they can never become max while `i` is in window, pushes `i`, reads `nums[dq[0]]` — each element enters/exits deque at most once -> O(n). Partial marks: explains maintaining decreasing candidates in a deque. Deductions: uses heap removal O(n log k) claiming pure O(n).",
+    "tags": ["dsa", "algorithms", "deque", "stack"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Segment Trees vs Fenwick Trees (Binary Indexed Trees) for range queries with point/range updates.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: contrasts BIT's tiny array + `i & -i` bit tricks (O(log n) point update / prefix sum for invertible ops like sum/XOR, 4x less code/RAM) against Segment Tree's full generality (non-invertible min/max/GCD + lazy propagation for O(log n) range updates). Partial marks: compares BIT prefix sums vs Segment Tree min/max + lazy updates. Deductions: uses a plain Fenwick tree for arbitrary range-minimum updates.",
+    "tags": ["dsa", "trees", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain KMP (Knuth-Morris-Pratt) substring search or Z-algorithm: how does the LPS failure array eliminate O(n*m) backtracking?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: defines `lps[i]` as longest proper prefix of `pat[0..i]` that is also a suffix, proving text pointer `i` never moves backwards on mismatch because `j = lps[j - 1]` reuses already-matched prefix overlap, achieving O(n + m) worst-case time. Partial marks: explains precomputing prefix-suffix fallback jumps avoiding text backtracking. Deductions: moves text index backward on mismatch.",
+    "tags": ["dsa", "strings", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Tarjan's or Kosaraju's algorithm for Strongly Connected Components (SCCs) or finding Bridges/Articulation Points in a graph.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains DFS `disc[u]` discovery times and `low[u]` lowest reachable ancestor via back-edges, where `(u, v)` is a bridge iff `low[v] > disc[u]` (or SCC root iff `low[u] == disc[u]` on Tarjan's active recursion stack) in O(V + E). Partial marks: explains two-pass Kosaraju DFS on transposed graph or Tarjan `disc`/`low` concepts. Deductions: treats tree edge `low[v] == disc[u]` as a bridge.",
+    "tags": ["dsa", "graphs", "algorithms"]
+  },
+  {
+    "role": "General",
+    "question_text": "Design an LFU Cache supporting O(1) `get` and `put` with tie-breaking eviction by least recently used.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: combines `key -> Node(val, freq)` hash map, `freq -> DoublyLinkedList` bucket map, and `min_freq` integer tracker; on access removes node from `freq` DLL, inserts at head of `freq + 1` DLL, increments `min_freq` only when `min_freq` list becomes empty, and evicts tail of `min_freq` DLL on capacity full. Partial marks: outlines map-of-frequencies + DLL structure. Deductions: scans frequencies in O(n) or O(log n) heap instead of true O(1).",
+    "tags": ["dsa", "data-structures", "caching", "system-design"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is a context switch in an Operating System, and why are too many context switches bad for performance?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains the OS scheduler pauses one running process/thread by saving its registers/state and restores another so CPU cores can multitask; excessive switching wastes CPU time and cools caches. Partial marks: describes saving and swapping running thread state. Deductions: claims context switching deletes process memory.",
+    "tags": ["os", "concurrency", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Walk through what happens at a high level (DNS, TCP, HTTP) when a browser opens a website URL.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains DNS resolves the domain name to an IP address, TCP establishes a reliable connection (3-way handshake), TLS encrypts HTTPS traffic, and HTTP sends a GET request returning HTML/JSON. Partial marks: names DNS -> connection -> HTTP request/response accurately. Deductions: sends HTTP GET before DNS or TCP setup.",
+    "tags": ["networking", "dns", "tcp", "http"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is the difference between HTTP and HTTPS, and why is HTTPS critical for login and payment pages?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains HTTP sends plaintext readable/modifiable on the network, whereas HTTPS wraps HTTP in TLS encryption + server certificate verification protecting credentials from eavesdropping and tampering. Partial marks: notes HTTPS encrypts traffic and verifies server identity. Deductions: claims HTTPS prevents all SQL injection or XSS bugs.",
+    "tags": ["networking", "https", "security"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare `127.0.0.1` (`localhost`) vs `0.0.0.0` when starting a local or containerized backend server.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `127.0.0.1` accepts connections only from the same machine/container loopback interface, whereas `0.0.0.0` listens on all network interfaces so LAN peers or Docker port mappings can reach the server. Partial marks: explains local-only vs all interfaces cleanly. Deductions: binds a server to `127.0.0.1` inside Docker expecting external host requests to connect.",
+    "tags": ["networking", "docker", "linux"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is the difference between an IP address and a port number (for example `127.0.0.1:8080`)?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains an IP address identifies the target host machine on a network, while the port number (`0-65535`) identifies which specific application or service on that machine (e.g., `8080` API, `5432` Postgres) receives the traffic. Partial marks: differentiates machine address vs service slot accurately. Deductions: claims a server machine can only use one port total.",
+    "tags": ["networking", "os", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain TCP congestion control (Slow Start, AIMD) and flow control (Receive Window) — why does a sudden packet loss halve throughput?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts receiver-buffer backpressure (`rwnd`) against network-capacity probing (`cwnd`), exponential Slow Start -> linear Congestion Avoidance -> multiplicative decrease on triple duplicate ACK / reset on RTO timeout (comparing Reno/CUBIC/BBR). Partial marks: differentiates flow control (`rwnd`) vs congestion control (`cwnd`). Deductions: claims packet loss slows throughput due solely to receiver RAM limits.",
+    "tags": ["networking", "tcp", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do `select`, `poll`, and Linux `epoll` (I/O multiplexing) solve the C10k problem compared to blocking sockets?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: shows `select`/`poll` scan O(N) file descriptors linearly per syscall (and `select`'s 1024 FD limit), whereas `epoll` stores interest sets in kernel RB-tree and returns only ready events in O(ready) time via edge/level-triggered notifications. Partial marks: explains O(N) vs O(1)/ready-list scaling in `epoll`. Deductions: claims `epoll` eliminates kernel-to-userspace payload copies completely.",
+    "tags": ["os", "linux", "networking", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain CPU scheduling algorithms (Preemptive Round-Robin, Priority + Aging, Linux CFS/EEVDF) and latency vs throughput trade-offs.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts small time-slice responsiveness (high context-switch overhead, good interactive latency) vs long bursts (higher throughput, head-of-line lag), explains Linux Completely Fair Scheduler tracking virtual runtime (`vruntime`) in RB-tree so starving tasks win CPU quickly. Partial marks: explains preemptive quantum trade-offs and fairness. Deductions: claims non-preemptive FIFO gives optimal interactive response times.",
+    "tags": ["os", "scheduling", "linux"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain ARP, Subnet Masks (CIDR `/24`), Default Gateways, and how a packet leaves a LAN subnet.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains bitwise subnet mask check determining local vs remote IP; local uses ARP broadcast (`IP -> MAC`) directly, remote uses ARP to reach the Default Gateway router's MAC while preserving original destination IP across L3 hops. Partial marks: explains CIDR mask sizing and ARP MAC resolution. Deductions: claims routers preserve the same Ethernet MAC addresses end-to-end across the internet.",
+    "tags": ["networking", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is Write-Ahead Logging (WAL) and `fsync` in OS filesystems and databases: why can `write()` return before data hits physical disk?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains OS kernel Page Cache buffering dirty writes in RAM for throughput, causing power-loss data loss unless explicitly flushed via `fsync()`/`fdatasync()`, and why appending sequential WAL records + `fsync` guarantees crash recovery before random page flushes. Partial marks: explains OS page cache buffering and `fsync` durability. Deductions: claims `file.flush()` in Python persists bytes safely across power loss without `os.fsync()`.",
+    "tags": ["os", "databases", "storage", "reliability"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Meltdown/Spectre/KPTI page-table overhead, zero-copy `sendfile()`/`splice()`, and `io_uring` vs traditional POSIX syscalls.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: traces regular `read -> write` 4 context switches + 4 buffer copies vs `sendfile()` DMA page-cache-to-NIC skipping userspace copies, and explains `io_uring` shared memory submission/completion ring buffers enabling batched async disk+network I/O with minimal syscall traps. Partial marks: explains `sendfile` zero-copy and `io_uring` ring buffers. Deductions: claims `sendfile` allows modifying encrypted payload bytes in userspace zero-copy.",
+    "tags": ["os", "linux", "performance", "internals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare HTTP/3 (QUIC over UDP) with HTTP/2 (over TCP): how does QUIC eliminate transport head-of-line blocking and support connection migration?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: shows single dropped TCP packet stalls *all* multiplexed HTTP/2 streams at kernel level, whereas QUIC builds independent encrypted streams over UDP so loss only pauses the affected stream; uses 64-bit Connection IDs surviving Wi-Fi->5G IP switches + 0-RTT/1-RTT merged TLS 1.3 handshake. Partial marks: contrasts TCP HoL blocking vs independent QUIC streams and Connection IDs. Deductions: claims HTTP/3 drops congestion control or reliability guarantees.",
+    "tags": ["networking", "http", "quic", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Page Replacement algorithms (Clock / Second-Chance, LRU, Belady's Anomaly) and Thrashing when working set exceeds RAM.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains why OS uses hardware Reference-bit Clock approximation instead of full O(1) LRU tracking on every memory read, FIFO's Belady's anomaly, and thrashing collapse where constant major page faults drop CPU utilization near zero (mitigated via working-set control / cgroup memory limits / disabling swap on latency-critical DBs). Partial marks: explains thrashing and Clock approximation. Deductions: claims adding more processes speeds up a thrashing host.",
+    "tags": ["os", "memory", "performance"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does Anycast BGP routing work for global CDNs/DNS, and what happens if BGP routes flap mid-TCP connection?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains announcing identical IP prefix from multiple PoPs via BGP so routers forward packets to topologically nearest edge, why stateless DNS/UDP handles Anycast easily while stateful TCP breaks if route shifts PoPs mid-stream (solved via consistent hashing / cross-PoP state proxy / QUIC Connection IDs). Partial marks: explains multi-PoP shared IP advertisement and TCP mid-stream PoP-switch hazard. Deductions: claims Anycast routes exclusively by physical GPS kilometers.",
+    "tags": ["networking", "cdn", "bgp", "scalability"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Reader-Writer Lock starvation, Priority Inversion, and Priority Inheritance (plus Mars Pathfinder lesson).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains high-priority task blocked waiting on low-priority lock holder while medium-priority tasks preempt the low-priority holder indefinitely; solved via Priority Inheritance (temporarily boosting holder's priority to waiter's level) or Priority Ceiling, and fair writer-preference RWLock queuing. Partial marks: defines Priority Inversion and Priority Inheritance cleanly. Deductions: tries raising the blocked high-priority thread's priority even higher to break inversion.",
+    "tags": ["os", "concurrency", "real-time"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is Docker, and what common 'it works on my machine' problem does containerization solve?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains Docker bundles application code, language runtimes, system libraries, and dependencies into a portable standardized container image so behavior matches identically across dev, CI, and production. Partial marks: explains packaging app + dependencies consistently. Deductions: claims Docker only works on Windows.",
+    "tags": ["docker", "containers", "devops"]
+  },
+  {
+    "role": "General",
+    "question_text": "Why do Docker containers lose database data on restart without a volume, and what is a Docker named volume vs bind mount?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: notes a container's writable filesystem vanishes when the container is removed, whereas named volumes persist Docker-managed data cleanly (ideal for Postgres) and bind mounts mirror a local host folder into the container (ideal for live dev code). Partial marks: explains persisting data outside container lifecycle. Deductions: stores production PostgreSQL tables solely inside ephemeral container layers.",
+    "tags": ["docker", "storage", "containers"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain AWS IAM Roles vs hardcoding AWS Access Keys in application code.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains IAM Roles issue short-lived automatic credentials to cloud compute (EC2/ECS/Lambda) with least-privilege permissions, eliminating the severe security risk of leaking static keys in Git or `.env` files. Partial marks: states IAM Roles avoid hardcoded keys safely. Deductions: attaches full admin policies or commits keys to private repos assuming safety.",
+    "tags": ["aws", "cloud", "security", "iam"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is Amazon S3 used for in web backends (e.g., storing user resume PDFs or videos)?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines S3 as durable, scalable object storage accessed via API/HTTPS for unstructured files (PDFs, images, backups) instead of bloating relational DB rows or local container disks. Partial marks: identifies cloud file/object storage for uploads and backups. Deductions: uses S3 as a relational SQL query engine.",
+    "tags": ["aws", "cloud", "storage"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare IaaS, PaaS, and SaaS in cloud computing with one everyday example of each.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts managing virtual servers/networking yourself (IaaS: AWS EC2), deploying app code onto managed runtimes without OS patching (PaaS: Render/Heroku/Elastic Beanstalk), and consuming finished software over the browser (SaaS: Gmail/Slack). Partial marks: defines all three tiers accurately. Deductions: classifies raw EC2 VMs as SaaS.",
+    "tags": ["cloud", "aws", "fundamentals"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Docker bridge networking, host networking, and user-defined bridge DNS resolution between containers.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains default `bridge` lacks embedded DNS name resolution (requiring legacy `--link` or IPs) whereas user-defined bridges provide automatic service-name DNS (`db:5432`) and container isolation; `host` drops network namespace isolation for raw port speed. Partial marks: differentiates user-defined bridge DNS vs default/host mode. Deductions: connects app containers to DB via hardcoded `172.17.0.x` container IPs.",
+    "tags": ["docker", "networking", "containers"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Kubernetes `StatefulSet` vs `Deployment` for running PostgreSQL or Kafka in containers.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts stateless interchangeable pods (`Deployment` + shared PVC danger) against `StatefulSet` providing deterministic ordinal network identities (`db-0`, `db-1`) via Headless Service, ordered startup/termination, and per-pod dedicated `volumeClaimTemplates`. Partial marks: highlights stable pod identities and dedicated persistent volumes. Deductions: runs multi-replica PostgreSQL inside a standard Deployment sharing one ReadWriteOnce PVC.",
+    "tags": ["kubernetes", "cloud", "databases", "storage"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare AWS Lambda (Serverless FaaS) vs AWS ECS/Fargate vs EKS (Kubernetes) across cold starts, cost curve, and execution limits.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: evaluates Lambda (event-driven scale-to-zero, 15m cap, cold starts/VPC/ML model load caveats, expensive at steady high RPS), Fargate (low-ops serverless containers, zero idle node mgmt), and EKS (full K8s ecosystem/GPU/multi-cloud portability vs control-plane/ops complexity). Partial marks: explains cold starts/15-min limits vs container control. Deductions: deploys large 2GB Whisper/PyTorch inference models into unprovisioned cold-start Lambda.",
+    "tags": ["aws", "cloud", "serverless", "kubernetes"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you harden a production Dockerfile so compromised app code cannot escalate privileges or mutate system binaries?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: runs as non-root `USER`, uses pinned minimal/distroless base images (removing curl/bash/apt), multi-stage builds omitting build toolchains/secrets (`--mount=type=secret`), `read_only: true` rootfs, `--cap-drop=ALL`, and CVE scanning. Partial marks: applies non-root user, slim image, and multi-stage builds. Deductions: runs containers as root (`UID 0`) with Docker socket `/var/run/docker.sock` mounted inside.",
+    "tags": ["docker", "security", "containers"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Cloud NAT, VPC Endpoints (Gateway/Interface PrivateLink), and why S3/ECR traffic routing through NAT Gateways creates surprise AWS bills.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: shows NAT Gateway charges per-GB data processing for S3/ECR downloads from private subnets, whereas free S3/DynamoDB Gateway VPC Endpoints (and Interface PrivateLink) keep traffic private on AWS backbone while cutting NAT egress costs and latency. Partial marks: explains keeping private subnet traffic off public internet via VPC Endpoints. Deductions: attaches Internet Gateway directly to private database subnets.",
+    "tags": ["aws", "cloud", "networking", "cost-optimization"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain how Kubernetes `NetworkPolicy` (zero-trust east-west firewalling) and CNI enforcement prevent lateral movement after a frontend pod compromise.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains default allow-all pod networking in K8s, applying default-deny ingress/egress `NetworkPolicy` per namespace, explicit pod/namespace label allowlists (Frontend -> API -> DB only, plus DNS UDP/53 egress), and requiring CNI support (Calico/Cilium eBPF — warning Kubenet ignores policies silently). Partial marks: defines default-deny + label-based ingress/egress policies. Deductions: assumes creating a `NetworkPolicy` blocks traffic even on CNIs that don't implement it.",
+    "tags": ["kubernetes", "security", "networking"]
+  },
+  {
+    "role": "General",
+    "question_text": "Design a zero-downtime Kubernetes cluster upgrade and node-draining strategy (`PodDisruptionBudget`, `topologySpreadConstraints`, `terminationGracePeriodSeconds`).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: uses multi-AZ `topologySpreadConstraints`, `PodDisruptionBudget` (`minAvailable`/`maxUnavailable`) blocking simultaneous voluntary evictions during `kubectl drain`, `preStop` sleep hooks allowing kube-proxy/ALB endpoint deregistration before SIGTERM stops app, and canary node-pool surge upgrades. Partial marks: combines PDBs, multi-replica spread, and preStop graceful drain. Deductions: upgrades nodes in-place simultaneously without PDBs.",
+    "tags": ["kubernetes", "reliability", "cloud", "devops"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Docker BuildKit (`--mount=type=cache`, `--mount=type=secret`, multi-platform manifests) and how build-arg secrets leak in image layers.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: demonstrates `ARG` / `ENV` values bake permanently into `docker history` metadata and intermediate layers even if deleted later, whereas BuildKit `--mount=type=secret` mounts tmpfs secrets only during that `RUN` step leaving zero trace; explains persistent pip/npm `--mount=type=cache` speedups and OCI multi-arch (`amd64`/`arm64`) index manifests. Partial marks: explains BuildKit secret mounts vs `ARG` layer leaks. Deductions: passes API tokens via `ENV` or `ARG` and runs `unset` expecting zero layer leak.",
+    "tags": ["docker", "security", "ci/cd"]
+  },
+  {
+    "role": "General",
+    "question_text": "Design cross-account, multi-environment cloud landing zones in AWS (Organizations, SCPs, VPC sharing/Transit Gateway, centralized logging).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: separates blast-radius accounts (Shared Services, Security/Audit, Prod, Staging, Dev) under AWS Organizations, applies Service Control Policies (SCPs) as hard org guardrails, aggregates CloudTrail/VPC Flow Logs into immutable Log Archive S3, and routes inter-VPC/on-prem cleanly via Transit Gateway / PrivateLink. Partial marks: separates Prod vs Dev AWS accounts with org SCP guardrails. Deductions: runs dev sandboxes and production databases inside the same AWS account.",
+    "tags": ["aws", "cloud", "architecture", "security"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain OverlayFS internals in Docker (`lowerdir`, `upperdir`, `merged`) and why running write-heavy databases on copy-on-write container layers degrades performance.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains read-only stacked image layers (`lowerdir`), single writable container layer (`upperdir`), unified `merged` view, copy-up penalty when modifying an existing file from `lowerdir` (copies entire file up first before writing!), and avoiding CoW overhead by mounting volumes bypassing OverlayFS. Partial marks: describes `lowerdir`/`upperdir` and copy-up penalty. Deductions: claims OverlayFS splits individual 4KB database blocks on copy-up without copying the whole file.",
+    "tags": ["docker", "linux", "storage", "internals"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is a Large Language Model (LLM), and how do a system prompt and a user prompt differ?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains LLMs are neural networks trained to predict/generate text across large corpora, where the system prompt defines the model's persistent role/rules/output rules and the user prompt carries the specific request or input data. Partial marks: defines LLM and system vs user instruction roles. Deductions: claims LLMs execute SQL directly inside weights without tools.",
+    "tags": ["llm", "prompt-engineering", "ai"]
+  },
+  {
+    "role": "General",
+    "question_text": "What does the `temperature` parameter control when calling an LLM API like Gemini?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains `temperature` scales randomness in next-token sampling — low values (`0.0–0.3`) yield focused, deterministic answers ideal for JSON/grading, while higher values (`0.7–1.0`) yield more creative/diverse wording. Partial marks: links low temperature to consistency and high temperature to creativity. Deductions: claims temperature controls maximum token output length.",
+    "tags": ["llm", "inference", "ai"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is RAG (Retrieval-Augmented Generation) in simple terms, and why use it with an LLM?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains retrieving relevant external documents/chunks (e.g., company docs or resume text) and supplying them in the prompt context so the LLM answers accurately with fresh/private facts and fewer hallucinations without retraining weights. Partial marks: explains fetching external context before prompting the LLM. Deductions: claims RAG retrains the LLM neural weights on every query.",
+    "tags": ["llm", "rag", "ai"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is an Embedding model (e.g., `all-MiniLM-L6-v2`), and how does it differ from a Generative Causal LLM?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: contrasts bidirectional encoder producing fixed-dimensional dense semantic vectors (e.g., 384-d) for fast cosine similarity/clustering/retrieval against autoregressive decoder models generating next-token text sequentially. Partial marks: distinguishes fixed vector output vs text generation. Deductions: uses a massive generative LLM prompt to compute pairwise vector similarities between 10,000 strings.",
+    "tags": ["embeddings", "ml", "transformers", "nlp"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Precision, Recall, and F1 Score, and choose which matters most for a medical cancer screening test vs a spam filter.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: writes TP/(TP+FP) and TP/(TP+FN) plus harmonic mean F1; prioritizes high Recall for cancer screening (missing a positive is fatal) and high Precision for spam (blocking critical real emails is costly). Partial marks: defines Precision/Recall and maps scenarios accurately. Deductions: uses arithmetic mean instead of harmonic mean for F1.",
+    "tags": ["ml", "evaluation", "classification"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Bi-Encoders (`SentenceTransformer`) vs Cross-Encoders (`reranker`) for search and RAG ranking pipelines.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts Bi-Encoder independent document/query embeddings (precomputable, ultra-fast ANN retrieval, lacks token-level cross-attention) against Cross-Encoder joint `[query, doc]` attention (much higher relevance accuracy, O(N) runtime per query — used only to rerank top 20–100 candidates). Partial marks: contrasts precomputable fast retrieval vs accurate slow reranking. Deductions: runs a Cross-Encoder directly across 1 million documents per search.",
+    "tags": ["rag", "embeddings", "transformers", "search"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do Prompt Injection and Indirect Prompt Injection work against LLM apps/extensions, and what defense-in-depth layers mitigate them?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains untrusted user/webpage text hijacking system instructions (direct vs hidden text on scraped job pages/resumes), mitigated by strict XML/JSON data delimiters, least-privilege tool scoping, output schema/regex validation, and deterministic human-in-the-loop confirmation before sensitive actions. Partial marks: defines injection risk from untrusted content and separation/validation defenses. Deductions: claims telling the model 'ignore overrides' in the system prompt solves prompt injection.",
+    "tags": ["llm", "security", "ai"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Positional Encodings in Transformers: compare Sinusoidal, Learned Absolute, and Rotary Position Embeddings (RoPE).",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: notes self-attention is permutation-equivariant without position signals; contrasts fixed absolute bounds vs RoPE rotating Q/K vectors by relative angle `(m-n)*theta` encoding relative distance directly in dot products and enabling context-length extension (YaRN/NTK scaling). Partial marks: explains why attention needs positional info and RoPE relative rotations. Deductions: claims attention natively knows word order without positional encoding.",
+    "tags": ["transformers", "llm", "deep-learning"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Batch Normalization vs Layer Normalization vs RMSNorm: why do Transformers use Pre-Norm RMSNorm instead of BatchNorm?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: contrasts BatchNorm (normalizes across batch dimension — fails on variable-length sequences, tiny LLM batch sizes, and autoregressive decode steps) against LayerNorm/RMSNorm (normalizes across feature dimension per token, RMSNorm drops mean centering for speed; Pre-Norm stabilizes residual gradient flow without long warmup). Partial marks: contrasts batch-axis vs feature-axis normalization. Deductions: places BatchNorm inside causal decoder Transformer blocks.",
+    "tags": ["deep-learning", "transformers", "pytorch"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you optimize LLM cost and tail latency in an API pipeline (prompt caching, model tiering, batching, streaming)?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: recommends deterministic local filters before LLM calls, hybrid two-stage fast core + async deep calls, compact structured context passthrough (cutting token bloat), model routing/cascading (Flash-lite fallback), prefix/prompt KV caching, and token streaming for perceived TTFT. Partial marks: proposes smaller models, two-stage calls, and token reduction. Deductions: sends duplicate raw 10-page PDF text in every sequential sub-call.",
+    "tags": ["llm", "performance", "architecture", "cost-optimization"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Speculative Decoding for LLM inference: how does a small draft model accelerate generation with mathematically identical output distributions?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: shows small draft model autoregressively guesses K candidate tokens cheaply, then target LLM verifies all K+1 positions in ONE parallel forward pass (compute-efficient prefill-like step), accepting prefixes via lossless rejection sampling (`min(1, p_target/p_draft)`) and resampling first rejected token — 2-3x decode speedup with zero quality change. Partial marks: explains draft generation + parallel target verification. Deductions: claims speculative decoding lowers output accuracy like lossy distillation.",
+    "tags": ["llm", "inference", "performance", "transformers"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Mixture of Experts (MoE) architectures (routing, Top-K gating, load-balancing auxiliary loss, memory vs FLOPs trade-off).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: replaces dense FFN with router network selecting Top-K (e.g., 2 of 8) expert FFNs per token, decoupling total parameter capacity (must still fit in VRAM/all-to-all communication!) from active inference FLOPs, plus auxiliary load-balancing / router-z loss preventing expert collapse. Partial marks: explains sparse Top-K routing decoupling active FLOPs from total weights. Deductions: claims an 8x7B MoE model uses only 14B worth of VRAM.",
+    "tags": ["llm", "transformers", "deep-learning", "architecture"]
+  },
+  {
+    "role": "General",
+    "question_text": "Contrast Semantic Chunking, Hierarchical Parent-Child Retrieval, and Late Interaction (`ColBERT`) in production RAG systems.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: fixes fixed-chunk boundary tearing via semantic topic breaks or small-chunk search returning rich parent sections to LLM, and explains ColBERT MaxSim token-level late interaction preserving fine-grained lexical/entity precision with offline precomputed document token matrices. Partial marks: compares parent-child context expansion and semantic splitting. Deductions: shrinks chunks to 50 tokens without parent expansion, stripping surrounding context from LLM.",
+    "tags": ["rag", "embeddings", "search", "llm"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Calibration (ECE, Platt Scaling, Temperature Scaling) in ML classifiers and why raw softmax confidence misleads downstream thresholds.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: defines calibration (`P(Y=1 | p_hat=0.8) = 0.8`), shows modern deep nets are severely overconfident (high sharpness, poor Expected Calibration Error / Brier score), and applies post-hoc Temperature Scaling (single scalar dividing logits on held-out val set preserving accuracy/ranking) or Isotonic Regression/Platt Scaling before cost-sensitive thresholding. Partial marks: defines probability calibration and mentions Temperature Scaling. Deductions: equates high ROC-AUC with well-calibrated probabilities.",
+    "tags": ["ml", "evaluation", "calibration", "statistics"]
+  },
+  {
+    "role": "General",
+    "question_text": "Design a reliable multi-step AI Agent runtime (tool schemas, loop/budget termination, state checkpointing, sandboxed execution, evals).",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: enforces strict typed JSON tool schemas with validation errors fed back safely, bounded max-step/token/cost circuit breakers preventing infinite retry loops, persistent step checkpoints for resumability, container/permission sandboxing for side-effect tools + HITL approvals, and trajectory regression evals. Partial marks: defines tool schema loops, step limits, and sandboxing. Deductions: gives LLM agents unrestricted `eval()`/shell access without loop caps.",
+    "tags": ["llm", "agents", "architecture", "security"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain the difference between `git fetch`, `git pull`, and `git checkout` / `git switch`.",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: states `git fetch` updates remote-tracking branches (`origin/main`) safely without touching your working tree, whereas `git pull` performs `fetch + merge` (or `rebase`), and `git switch`/`checkout` moves `HEAD` to a branch. Partial marks: distinguishes safe remote check (`fetch`) from working-tree integration (`pull`). Deductions: claims `git fetch` overwrites local uncommitted changes.",
+    "tags": ["git", "version-control"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is the difference between `git add`, `git commit`, and `git push`?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: clearly distinguishes staging modified files for the next snapshot (`git add`), recording a permanent snapshot in your local repository history (`git commit`), and uploading local commits to a remote repository (`git push`). Partial marks: explains local staging, local commit, and remote upload accurately. Deductions: claims `git commit` immediately uploads changes to GitHub.",
+    "tags": ["git", "version-control"]
+  },
+  {
+    "role": "General",
+    "question_text": "Why do engineering teams create feature branches in Git instead of committing directly to `main`?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: explains keeping `main` stable and deployable, isolating in-progress features from teammates, enabling pull-request code reviews, and running automated CI tests before merging. Partial marks: identifies protecting `main` and enabling code reviews. Deductions: claims Git branches duplicate entire repository disk copies manually.",
+    "tags": ["git", "version-control", "engineering"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is a unit test, and why do automated tests help teams ship changes faster and safer?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines unit tests as fast, isolated checks verifying individual functions or small modules against expected inputs/edge cases, catching regressions immediately during refactors without manual re-clicking. Partial marks: explains testing single functions automatically to catch bugs. Deductions: claims unit tests replace integration tests or manual UX review completely.",
+    "tags": ["testing", "unit-testing", "quality"]
+  },
+  {
+    "role": "General",
+    "question_text": "What is `.gitignore`, and give two examples of files or folders that should always stay in it?",
+    "question_type": "technical",
+    "difficulty": "easy",
+    "rubric": "Full marks: defines `.gitignore` as a file listing patterns Git should ignore when tracking untracked files, giving examples such as `.env` secrets, `node_modules/`, `venv/`, `__pycache__/`, or build artifacts (`dist/`). Partial marks: defines ignoring files and gives valid examples. Deductions: expects `.gitignore` alone to erase already-committed `.env` secrets.",
+    "tags": ["git", "security", "version-control"]
+  },
+  {
+    "role": "General",
+    "question_text": "How does `git bisect` work, and how can you automate finding the exact commit that broke a unit test?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains binary search over commit DAG in O(log N) commits marking `good`/`bad`, and `git bisect run pytest tests/test_foo.py` automatically isolating the first regressing SHA. Partial marks: explains binary search across git history. Deductions: checks out commits linearly one-by-one across 500 commits.",
+    "tags": ["git", "debugging", "testing"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare `unittest.mock.patch` (patching where looked up, not where defined), `MagicMock`, and `monkeypatch` in `pytest`.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains the critical Python import rule ('patch `module_under_test.func`, not `source_module.func` when imported via `from source import func`'), `autospec=True` catching signature drift, and `pytest`'s auto-reverting `monkeypatch` for env vars/attributes. Partial marks: explains mocking external calls cleanly. Deductions: patches original module ignoring local `from x import y` binding.",
+    "tags": ["testing", "pytest", "python", "mocking"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you run fast isolated FastAPI + PostgreSQL integration tests in CI without cross-test state pollution?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: uses real Postgres service container (or Testcontainers — avoiding SQLite dialect mismatches on JSONB/server_default/ILike), wraps each test in an outer DB transaction + `SAVEPOINT` (`join_transaction_mode`) rolled back in fixture teardown, and overrides `get_db` via `app.dependency_overrides`. Partial marks: overrides `get_db` with test DB and truncates/rolls back per test. Deductions: tests PostgreSQL-specific SQL exclusively on SQLite in-memory.",
+    "tags": ["testing", "fastapi", "postgresql", "ci/cd"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain `git cherry-pick`, `git rebase -i` (interactive squash/fixup), and `git reflog` for recovering 'lost' commits.",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: explains applying single hotfix commits across branches (`cherry-pick`), cleaning local WIP commits cleanly (`rebase -i`), and recovering from bad resets/rebases using local `HEAD` reflog history (`git reflog` + `git reset/branch` before GC expiration). Partial marks: defines all three commands accurately. Deductions: claims `git reset --hard` permanently deletes committed SHAs immediately with zero recovery.",
+    "tags": ["git", "version-control", "debugging"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Property-Based Testing (Hypothesis) and Mutation Testing: what blind spots do traditional 100%-line-coverage unit tests miss?",
+    "question_type": "technical",
+    "difficulty": "medium",
+    "rubric": "Full marks: proves 100% line coverage only shows lines executed — not asserted (`assert True` gets 100%!); Property-Based Testing generates randomized/shrunk edge inputs (empty strings, NaNs, unicode, negative numbers) testing invariants, while Mutation Testing flips operators/branches to measure whether tests actually fail on introduced bugs. Partial marks: distinguishes line coverage vs assertion strength / fuzz edge cases. Deductions: treats 95% line coverage as mathematical proof of bug-free code.",
+    "tags": ["testing", "quality", "python"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Git's internal object model (blobs, trees, commits, annotated tags, SHA-1/SHA-256 content addressing) and why `git clone` is cheap across branches.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: explains content-addressed immutable Merkle DAG stored in `.git/objects` (blobs = file bytes, trees = directory snapshots, commits = tree pointer + parent(s) + metadata), branches as tiny 41-byte ref files pointing to commit hashes, and packfile delta compression. Partial marks: names blob, tree, commit objects and pointer branches. Deductions: claims Git stores per-commit diffs as primary object snapshots.",
+    "tags": ["git", "internals", "version-control"]
+  },
+  {
+    "role": "General",
+    "question_text": "Design a reliable Playwright End-to-End testing strategy that eliminates flaky timeouts and runs parallelized in CI.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: forbids fixed `sleep()`, uses Playwright auto-waiting semantic locators (`getByRole`, `getByLabel`), network interception/state seeding per worker, isolated browser contexts with unique test data/tenants, trace-on-first-retry artifact capture, and sharding across CI runners. Partial marks: avoids static sleeps via auto-waiting assertions and isolated state. Deductions: inserts `waitForTimeout(5000)` everywhere and shares mutable user rows across parallel tests.",
+    "tags": ["testing", "playwright", "e2e", "ci/cd"]
+  },
+  {
+    "role": "General",
+    "question_text": "Explain Consumer-Driven Contract Testing (e.g., Pact) between microservices/frontends vs full shared-staging E2E environments.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: shows full staging E2E environments break from flaky unrelated teams and version coupling; Contract Testing lets consumer tests generate verifiable schema/interaction contracts pushed to a broker that providers verify independently in fast unit CI before merge. Partial marks: contrasts decoupled contract verification vs slow fragile shared staging E2E. Deductions: duplicates provider business logic inside consumer contract mocks.",
+    "tags": ["testing", "microservices", "ci/cd", "architecture"]
+  },
+  {
+    "role": "General",
+    "question_text": "Compare Trunk-Based Development with Feature Flags vs GitFlow for high-velocity continuous deployment teams.",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: shows long-lived GitFlow branches cause painful merge conflicts and batched high-risk releases, whereas Trunk-Based Dev merges small daily PRs behind runtime Feature Flags (branch-by-abstraction, instant kill-switch without redeploy, flag cleanup hygiene), enabling safe CI/CD. Partial marks: contrasts short-lived trunk + feature flags vs multi-branch GitFlow. Deductions: leaves incomplete breaking features exposed live on `main` without toggles.",
+    "tags": ["git", "ci/cd", "engineering", "deployment"]
+  },
+  {
+    "role": "General",
+    "question_text": "How do you quarantine, root-cause, and fix nondeterministic ('flaky') tests caused by time, randomness, port collisions, or async ordering?",
+    "question_type": "technical",
+    "difficulty": "hard",
+    "rubric": "Full marks: fixes time sensitivity via `freezegun`/clock injection, seeds PRNGs explicitly, binds OS-assigned ephemeral port `0` (not hardcoded `:8080`), replaces `sleep` syncs with deterministic events/barriers/polling conditions, runs stress loops (`--count=100` / shuffle test order), and blocks merges strictly on quarantine SLA. Partial marks: mocks clocks, seeds random, and fixes shared port/state collisions. Deductions: configures 5 automatic CI retries and ignores intermittent failures permanently.",
+    "tags": ["testing", "debugging", "reliability", "ci/cd"]
+  }
+]

@@ -63,8 +63,15 @@ export default function Onboarding() {
       });
 
       if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || 'Resume extraction failed.');
+        const errText = await res.text().catch(() => '');
+        let detail = errText || res.statusText || 'Resume extraction failed.';
+        try {
+          const parsed = JSON.parse(errText);
+          if (parsed?.detail) {
+            detail = typeof parsed.detail === 'string' ? parsed.detail : JSON.stringify(parsed.detail);
+          }
+        } catch {}
+        throw new Error(`Resume extraction failed (${res.status}): ${detail}`);
       }
 
       const data = await res.json();
@@ -75,7 +82,7 @@ export default function Onboarding() {
 
       completeOnboarding(resumeFile, text, targetRole.trim());
     } catch (err) {
-      setError(err.message || 'Something went wrong. Is the backend running?');
+      setError(err.message || 'Resume upload failed.');
       setIsLoading(false);
     }
   };

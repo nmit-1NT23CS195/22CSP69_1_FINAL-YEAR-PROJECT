@@ -56,9 +56,10 @@ app.add_middleware(
 )
 
 # ---------------------------------------------------------------------------
-# Database — create all tables on startup (idempotent: skipped if they exist)
+# Database — create all tables on startup + apply idempotent column migrations
 # ---------------------------------------------------------------------------
 models.Base.metadata.create_all(bind=engine)
+models.run_startup_migrations(engine)
 
 # ---------------------------------------------------------------------------
 # Routers

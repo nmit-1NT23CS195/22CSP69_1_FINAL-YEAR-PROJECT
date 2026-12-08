@@ -48,7 +48,7 @@ function TimerDisplay({ seconds, isWarning }) {
 const API_BASE_URL = "http://127.0.0.1:8080";
 
 // ── PRS STANDBY SCREEN ───────────────────────────────────────────────────
-function PrsStandby({ moduleType, onLaunch, loading, loadingStage, error }) {
+function PrsStandby({ moduleType, onLaunch, loading, loadingStage, error, onBackToDashboard }) {
   const { initialTargetRole, resumeFile } = useApp();
   const isAptitude = moduleType === 'aptitude';
 
@@ -85,8 +85,20 @@ function PrsStandby({ moduleType, onLaunch, loading, loadingStage, error }) {
   const IconComp = isAptitude ? Calculator : BrainCircuit;
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6 py-12">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 py-10">
       <div className="w-full max-w-xl animate-fade-up">
+        {onBackToDashboard && (
+          <div className="mb-4">
+            <button
+              type="button"
+              onClick={onBackToDashboard}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:text-slate-900 text-sm font-medium shadow-xs transition"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+        )}
 
         {/* ── Main Setup Card ─────────────────────────────────────── */}
         <div className="bg-white rounded-[2rem] p-8 sm:p-10 border border-[#242424]/8 shadow-soft-lg text-center">
@@ -218,9 +230,36 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   const [answered, setAnswered] = useState(false);
   const timerRef = useRef(null);
 
+  const handleBackToDashboard = useCallback(() => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    onBackToDashboard?.();
+  }, [onBackToDashboard]);
+
   const { setQ10Score } = useQuiz();
   const { resumeFile, initialTargetRole } = useApp();
-  const { aptitudeQuestions } = useAssessment();
+  const { technicalQuestions, aptitudeQuestions } = useAssessment();
+
+  const _mapStreamQuestions = (rawList) =>
+    rawList.map(q => ({
+      question:      q.question || q.question_text || '',
+      options:       Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]'),
+      correctAnswer: q.correct_answer || q.correctAnswer,
+      explanation:   q.explanation || '',
+    }));
+
+  const _extractApiError = async (res, fallback) => {
+    const raw = await res.text().catch(() => '');
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed?.detail) {
+        return typeof parsed.detail === 'string' ? parsed.detail : JSON.stringify(parsed.detail);
+      }
+    } catch {}
+    return raw || res.statusText || fallback;
+  };
 
   // Timer tick
   useEffect(() => {
@@ -239,11 +278,18 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   }, [phase]);
 
   const handleLaunchPRS = async () => {
+    setLaunchError('');
+
+    // Fast path: use pre-streamed technical questions resolved by AssessmentContext
+    if (technicalQuestions && technicalQuestions.length > 0) {
+      _startQuiz(_mapStreamQuestions(technicalQuestions));
+      return;
+    }
+
     if (!resumeFile) {
       setLaunchError('Resume not found in vault. Please re-onboard from the Dashboard.');
       return;
     }
-    setLaunchError('');
     setLoading(true);
 
     try {
@@ -256,7 +302,10 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
         method: 'POST',
         body: coreForm,
       });
-      if (!coreRes.ok) throw new Error('Skill analysis failed. Is backend running?');
+      if (!coreRes.ok) {
+        const detail = await _extractApiError(coreRes, 'Skill analysis failed.');
+        throw new Error(`Skill analysis failed (${coreRes.status}): ${detail}`);
+      }
       const coreData = await coreRes.json();
 
       const cog = coreData.cognitive_analysis || {};
@@ -275,15 +324,13 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
           missing_skills:    missingSkills,
         }),
       });
-      if (!mcqRes.ok) throw new Error('Quiz generation failed.');
+      if (!mcqRes.ok) {
+        const detail = await _extractApiError(mcqRes, 'Quiz generation failed.');
+        throw new Error(`Quiz generation failed (${mcqRes.status}): ${detail}`);
+      }
       const mcqData = await mcqRes.json();
 
-      const questions = (mcqData.questions || []).map(q => ({
-        question:      q.question,
-        options:       q.options,
-        correctAnswer: q.correct_answer,
-        explanation:   q.explanation,
-      }));
+      const questions = _mapStreamQuestions(mcqData.questions || []);
 
       if (!questions.length) throw new Error('No questions returned. Please try again.');
 
@@ -302,13 +349,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
       setLaunchError('Aptitude questions are not loaded yet. Please go back to Dashboard and try again.');
       return;
     }
-    const questions = aptitudeQuestions.map(q => ({
-      question:      q.question  || q.question_text || '',
-      options:       Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]'),
-      correctAnswer: q.correct_answer,
-      explanation:   q.explanation || '',
-    }));
-    _startQuiz(questions);
+    _startQuiz(_mapStreamQuestions(aptitudeQuestions));
   };
 
   const _startQuiz = (questions) => {
@@ -401,6 +442,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
         loading={loading}
         loadingStage={loadingStage}
         error={launchError}
+        onBackToDashboard={handleBackToDashboard}
       />
     );
   }
@@ -409,7 +451,17 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   if (phase === 'result') {
     return (
       <div className="min-h-screen p-6 py-10">
-        <QuizResult result={resultData} onStartNew={handleRestart} onBackToDashboard={onBackToDashboard} />
+        <div className="max-w-2xl mx-auto mb-4">
+          <button
+            type="button"
+            onClick={handleBackToDashboard}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:text-slate-900 text-sm font-medium shadow-xs transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Dashboard</span>
+          </button>
+        </div>
+        <QuizResult result={resultData} onStartNew={handleRestart} onBackToDashboard={handleBackToDashboard} />
       </div>
     );
   }
@@ -427,11 +479,12 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
         {/* Top Header Bar */}
         <div className="flex items-center justify-between mb-5">
           <button
-            onClick={onBackToDashboard}
-            className="flex items-center gap-1.5 text-xs font-bold text-charcoal bg-white border border-[#242424]/10 hover:bg-[#FAF8FD] px-3.5 py-1.5 rounded-full transition-all shadow-soft-sm"
+            type="button"
+            onClick={handleBackToDashboard}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:text-slate-900 text-sm font-medium shadow-xs transition"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Exit Assessment
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Dashboard</span>
           </button>
 
           <div className="flex items-center gap-3">

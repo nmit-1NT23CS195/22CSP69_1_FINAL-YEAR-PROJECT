@@ -67,7 +67,7 @@ export const AssessmentProvider = ({ children }) => {
    * @returns {string} remaining partial frame (carry for next call)
    */
   function parseSSEChunk(rawChunk, carry, onEvent) {
-    const combined = carry + rawChunk;
+    const combined = (carry + rawChunk).replace(/\r\n/g, '\n');
     // SSE frames are separated by a blank line (\n\n)
     const frames = combined.split('\n\n');
     // The last element may be an incomplete frame — carry it forward
@@ -150,9 +150,11 @@ export const AssessmentProvider = ({ children }) => {
         let carry = '';
 
         // ── Event handler ──────────────────────────────────────────────────
+        let gotActive = false;
         const handleEvent = (eventName, payload) => {
           switch (eventName) {
             case 'active_module_ready': {
+              gotActive = true;
               const qs = payload?.questions ?? [];
               if (activeModuleType === 'technical') {
                 setTechnicalQuestions(qs);
@@ -195,6 +197,14 @@ export const AssessmentProvider = ({ children }) => {
             const chunk = decoder.decode(value, { stream: !done });
             carry = parseSSEChunk(chunk, carry, handleEvent);
           }
+        }
+        if (carry.trim()) {
+          parseSSEChunk('\n\n', carry, handleEvent);
+        }
+        if (!gotActive) {
+          setStreamError('Assessment stream ended before questions arrived.');
+          setIsLoadingActive(false);
+          setIsPrefetchingSecondary(false);
         }
       } catch (err) {
         if (err.name === 'AbortError') {
