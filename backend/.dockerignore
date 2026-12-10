@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+data/prs_raw/
+data/prs_harmonized.csv
+data/*_export*.csv
+test_video.mp4
+*.mp4
+*.webm
+*.wav
+.env
+.env.*
+app/.env
+!.env.example

@@ -53,6 +53,7 @@ from typing import Any, AsyncGenerator
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -1082,6 +1083,7 @@ def complete_assessment(
         raw_score=raw_score,
         normalized_score=normalized_score,
         difficulty_multiplier=multiplier,
+        session_id=payload.session_id,
         metadata_json={
             "correct_count": payload.correct_count,
             "total_questions": payload.total_questions,
@@ -1090,8 +1092,29 @@ def complete_assessment(
         },
     )
     db.add(event)
-    db.commit()
-    db.refresh(event)
+    try:
+        db.commit()
+        db.refresh(event)
+    except IntegrityError:
+        db.rollback()
+        existing = (
+            db.query(AssessmentEvent)
+            .filter(
+                AssessmentEvent.user_id == payload.user_id,
+                AssessmentEvent.module_type == payload.module_type,
+                AssessmentEvent.session_id == payload.session_id,
+            )
+            .first()
+        )
+        if existing is not None:
+            return {
+                "status": "deduplicated",
+                "event_id": existing.id,
+                "module_type": existing.module_type,
+                "raw_score": existing.raw_score,
+                "normalized_score": existing.normalized_score,
+            }
+        raise HTTPException(status_code=409, detail="Duplicate assessment submission.")
 
     return {
         "status": "recorded",

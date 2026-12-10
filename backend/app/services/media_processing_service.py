@@ -29,6 +29,7 @@ import os
 import re
 import subprocess
 import tempfile
+import threading
 from typing import Any
 
 # Suppress HuggingFace symlink cache warnings on Windows before any HF import
@@ -73,28 +74,31 @@ _FILLER_WORDS: frozenset[str] = frozenset({
 # Using "tiny.en" (English-only) with int8 quantisation for fast CPU inference.
 # ---------------------------------------------------------------------------
 _whisper_model = None  # type: ignore[var-annotated]
+_whisper_lock = threading.Lock()
 
 def _get_whisper_model():
-    """Lazy singleton: initialises the model on first call, then caches it."""
+    """Thread-safe lazy singleton: initialises the model once using double-checked locking."""
     global _whisper_model
     if _whisper_model is None:
-        try:
-            from faster_whisper import WhisperModel  # type: ignore
-            logger.info(
-                "[MediaProcessor] Loading WhisperModel('%s') into memory (one-time)…",
-                _WHISPER_MODEL_SIZE,
-            )
-            _whisper_model = WhisperModel(
-                _WHISPER_MODEL_SIZE,
-                device="cpu",
-                compute_type="int8",    # int8 quantisation for fast CPU inference
-            )
-            logger.info("[MediaProcessor] WhisperModel ready.")
-        except ImportError:
-            logger.warning(
-                "[MediaProcessor] faster-whisper not installed — transcription disabled."
-            )
-            _whisper_model = None
+        with _whisper_lock:
+            if _whisper_model is None:
+                try:
+                    from faster_whisper import WhisperModel  # type: ignore
+                    logger.info(
+                        "[MediaProcessor] Loading WhisperModel('%s') into memory (one-time)…",
+                        _WHISPER_MODEL_SIZE,
+                    )
+                    _whisper_model = WhisperModel(
+                        _WHISPER_MODEL_SIZE,
+                        device="cpu",
+                        compute_type="int8",    # int8 quantisation for fast CPU inference
+                    )
+                    logger.info("[MediaProcessor] WhisperModel ready.")
+                except ImportError:
+                    logger.warning(
+                        "[MediaProcessor] faster-whisper not installed — transcription disabled."
+                    )
+                    _whisper_model = None
     return _whisper_model
 
 

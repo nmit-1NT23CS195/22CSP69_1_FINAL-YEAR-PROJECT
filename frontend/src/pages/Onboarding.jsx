@@ -88,7 +88,7 @@ export default function Onboarding({ onCompleteRedirect, onBack }) {
       const text = data.resume_text || '';
 
       setLoadingStage('Securing to vault...');
-      await fetch(`${API_BASE_URL}/api/prs/profile`, {
+      const profRes = await fetch(`${API_BASE_URL}/api/prs/profile`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -96,7 +96,20 @@ export default function Onboarding({ onCompleteRedirect, onBack }) {
           cgpa: parsedCgpa,
           target_role: targetRole.trim(),
         }),
-      }).catch(() => {});
+      });
+      if (!profRes.ok) {
+        const profText = await profRes.text().catch(() => '');
+        let profDetail = profText || profRes.statusText || 'Failed to save student profile.';
+        try {
+          const parsedProf = JSON.parse(profText);
+          if (parsedProf?.detail) {
+            profDetail = typeof parsedProf.detail === 'string'
+              ? parsedProf.detail
+              : JSON.stringify(parsedProf.detail);
+          }
+        } catch {}
+        throw new Error(`Could not save profile (${profRes.status}): ${profDetail}`);
+      }
 
       await new Promise(r => setTimeout(r, 400)); // brief UX moment
 

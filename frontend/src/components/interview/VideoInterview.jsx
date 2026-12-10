@@ -452,12 +452,16 @@ export default function VideoInterview({
       }
 
       const res = await fetch(url.toString());
-      console.log('[VideoInterview] GET questions response:', res.status, res.statusText);
+      if (import.meta.env.DEV) {
+        console.log('[VideoInterview] GET questions response:', res.status, res.statusText);
+      }
 
       if (!res.ok) throw new Error(`HTTP ${res.status} — ${res.statusText}`);
 
       const data = await res.json();
-      console.log('[VideoInterview] Raw questions payload:', data);
+      if (import.meta.env.DEV) {
+        console.log('[VideoInterview] Raw questions payload:', data);
+      }
 
       const qs = data?.questions ?? [];
 
@@ -470,8 +474,17 @@ export default function VideoInterview({
         return;
       }
 
-      // ✅ Accept any number of questions — no strict == 5 requirement.
-      console.log(`[VideoInterview] Loaded ${qs.length} questions for role="${targetRole}" difficulty="${selectedDifficulty}"`);
+      if (qs.length !== 5) {
+        setSetupError(`Expected 5 interview questions, but received ${qs.length}. Please retry.`);
+        setPhase(PHASE.SETUP);
+        stopStream();
+        setIsFetching(false);
+        return;
+      }
+
+      if (import.meta.env.DEV) {
+        console.log(`[VideoInterview] Loaded ${qs.length} questions for role="${targetRole}" difficulty="${selectedDifficulty}"`);
+      }
       setQuestions(qs);
       setIsFetching(false);
       startPrep(0);
@@ -489,12 +502,12 @@ export default function VideoInterview({
   // Only auto-init after the SETUP phase is committed — NOT on first mount.
   // initSession is called explicitly by the "Start Interview" button.
 
-  // ── Attach stream to video element whenever it's available ─────────────────
+  // ── Attach stream to video element whenever phase changes ─────────────────
   useEffect(() => {
-    if (videoRef.current && streamRef.current) {
+    if (videoRef.current && streamRef.current && videoRef.current.srcObject !== streamRef.current) {
       videoRef.current.srcObject = streamRef.current;
     }
-  });
+  }, [phase]);
 
   // ── Phase transitions ──────────────────────────────────────────────────────
   const startPrep = useCallback((qIndex) => {

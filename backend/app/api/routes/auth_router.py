@@ -18,6 +18,7 @@ from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import SECRET_KEY
@@ -35,7 +36,7 @@ _DEMO_NAME = "Demo Student"
 class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=1, max_length=255)
     email: str = Field(..., min_length=3, max_length=255)
-    password: str = Field(..., min_length=4, max_length=255)
+    password: str = Field(..., min_length=8, max_length=255)
 
 
 class LoginRequest(BaseModel):
@@ -160,8 +161,12 @@ def register_user(payload: RegisterRequest, db: Session = Depends(get_db)) -> Di
         password_hash=hash_password(payload.password),
     )
     db.add(user)
-    db.commit()
-    db.refresh(user)
+    try:
+        db.commit()
+        db.refresh(user)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Email already registered")
 
     _ensure_student_profile(db, user.user_id)
     token = create_signed_token(user)
@@ -184,19 +189,18 @@ def login_user(payload: LoginRequest, db: Session = Depends(get_db)) -> Dict[str
     return {"token": token, "user": _user_dict(user)}
 
 
-@router.post("/demo", summary="One-click Demo Student login")
+@router.post("/demo", summary="One-click Demo Student login (isolated ephemeral demo user)")
 def demo_login(db: Session = Depends(get_db)) -> Dict[str, Any]:
-    user = db.query(User).filter(User.user_id == _DEMO_EMAIL).first()
-    if user is None:
-        user = User(
-            user_id=_DEMO_EMAIL,
-            full_name=_DEMO_NAME,
-            email=_DEMO_EMAIL,
-            password_hash=hash_password("demo-placebuddy-2026"),
-        )
-        db.add(user)
-        db.commit()
-        db.refresh(user)
+    demo_uid = f"demo_{secrets.token_hex(4)}@demo.placebuddy.local"
+    user = User(
+        user_id=demo_uid,
+        full_name=_DEMO_NAME,
+        email=demo_uid,
+        password_hash=hash_password(secrets.token_hex(16)),
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
 
     _ensure_student_profile(db, user.user_id)
     token = create_signed_token(user)

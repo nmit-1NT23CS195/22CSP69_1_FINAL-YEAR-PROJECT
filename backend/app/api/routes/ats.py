@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from typing import Any, Dict, List, Optional
 
 from app.db.database import get_db
+from app.core.uploads import MAX_RESUME_BYTES, read_upload_with_limit
 from app.services.ats_service import run_pipeline, run_core_pipeline, run_deep_pipeline
 from app.services.prs_service import record_ats_telemetry_and_cgpa
 from app.api.schemas import ATSAnalysisResponse
@@ -66,18 +67,18 @@ async def score_resume(
     if role and role.strip().lower() in _SENTINEL_VALUES:
         role = None
 
-    # ── Read resume bytes ───────────────────────────────────────────────
-    resume_bytes: bytes = await resume.read()
+    # ── Read resume bytes (streaming capped) ────────────────────────────
+    resume_bytes: bytes = await read_upload_with_limit(resume, MAX_RESUME_BYTES, check_pdf_magic=True)
     if not resume_bytes:
         raise HTTPException(status_code=400, detail="Uploaded resume file is empty.")
 
     resume_filename: str = resume.filename or ""
 
-    # ── Read JD bytes (if uploaded) ─────────────────────────────────────
+    # ── Read JD bytes (if uploaded, streaming capped) ───────────────────
     jd_bytes: Optional[bytes] = None
     jd_filename: str = ""
     if jd_file:
-        jd_bytes = await jd_file.read()
+        jd_bytes = await read_upload_with_limit(jd_file, MAX_RESUME_BYTES, check_pdf_magic=True)
         jd_filename = jd_file.filename or ""
 
     # ── Validate: at least one JD source must be supplied ──────────────
@@ -143,7 +144,7 @@ async def score_resume_core(
     if role and role.strip().lower() in _SENTINEL_VALUES:
         role = None
 
-    resume_bytes: bytes = await resume.read()
+    resume_bytes: bytes = await read_upload_with_limit(resume, MAX_RESUME_BYTES, check_pdf_magic=True)
     if not resume_bytes:
         raise HTTPException(status_code=400, detail="Uploaded resume file is empty.")
     resume_filename: str = resume.filename or ""
@@ -151,7 +152,7 @@ async def score_resume_core(
     jd_bytes: Optional[bytes] = None
     jd_filename: str = ""
     if jd_file:
-        jd_bytes = await jd_file.read()
+        jd_bytes = await read_upload_with_limit(jd_file, MAX_RESUME_BYTES, check_pdf_magic=True)
         jd_filename = jd_file.filename or ""
 
     if not jd_bytes and not jd_text and not role:

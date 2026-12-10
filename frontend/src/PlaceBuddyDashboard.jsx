@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UserCircle, UploadCloud, FileText, ChevronDown, ChevronRight, CheckCircle2, AlertCircle, XCircle, Target, Compass, BrainCircuit, Rocket, Activity, Briefcase, Lightbulb, ArrowLeft, ArrowRight, Eye, EyeOff, Download, History, Trash2, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
-import jsPDF from 'jspdf';
 import { useApp } from './context/AppContext';
 import { API_BASE_URL } from './config/api';
 
@@ -297,9 +296,10 @@ export default function PlaceBuddyDashboard({ onBack }) {
     }
   };
 
-  // ── PDF Report Generator (Strictly Preserved) ─────────────────────────────
-  const generatePdfReport = () => {
+  // ── PDF Report Generator (Dynamic Bundle Split) ─────────────────────────────
+  const generatePdfReport = async () => {
     if (!coreResult) return;
+    const { default: jsPDF } = await import('jspdf');
     const doc = new jsPDF({ unit: 'pt', format: 'a4' });
     const pageW = doc.internal.pageSize.getWidth();
     const pageH = doc.internal.pageSize.getHeight();

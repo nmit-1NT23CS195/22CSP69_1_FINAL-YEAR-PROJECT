@@ -40,7 +40,20 @@ export const AppProvider = ({ children }) => {
     }
   });
   const [authLoading, setAuthLoading] = useState(() => Boolean(readStorage('placebuddy_token', '')));
-  const [hasProfile, setHasProfile] = useState(false);
+  const [authWarning, setAuthWarning] = useState('');
+  const [hasProfile, setHasProfile] = useState(() => {
+    try {
+      const rawUser = readStorage('placebuddy_user', '');
+      const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+      const uid = parsedUser?.user_id || 'default_user';
+      return (
+        readStorage(`placebuddy_has_profile_${uid}`, '') === 'true' ||
+        Boolean(readStorage('placebuddy_target_role', ''))
+      );
+    } catch {
+      return Boolean(readStorage('placebuddy_target_role', ''));
+    }
+  });
 
   const [resumeFile, setResumeFile] = useState(null);
   const [extractedResumeText, setExtractedResumeText] = useState(() => readStorage('placebuddy_resume_text', ''));
@@ -66,23 +79,27 @@ export const AppProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(() => {
+    const uid = user?.user_id || 'default_user';
     writeStorage('placebuddy_token', '');
     writeStorage('placebuddy_user', '');
     writeStorage('placebuddy_user_id', '');
     writeStorage('placebuddy_target_role', '');
     writeStorage('placebuddy_resume_text', '');
     writeStorage('placebuddy_cgpa', '');
+    writeStorage(`placebuddy_has_profile_${uid}`, '');
+    writeStorage(`placebuddy_q10_score_${uid}`, '');
     writeStorage('placebuddy_q10_score', '');
     setToken('');
     setUser(null);
     setHasProfile(false);
+    setAuthWarning('');
     setResumeFile(null);
     setExtractedResumeText('');
     setInitialTargetRole('');
     setCgpaState(null);
     setIsOnboarded(false);
     setAuthLoading(false);
-  }, []);
+  }, [user]);
 
   const refreshAuthProfile = useCallback(async (activeToken = token) => {
     if (!activeToken) {
@@ -93,15 +110,17 @@ export const AppProvider = ({ children }) => {
       const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
         headers: { Authorization: `Bearer ${activeToken}` },
       });
-      if (res.status === 401) {
+      if (res.status === 401 || res.status === 403) {
         logout();
         return null;
       }
       if (!res.ok) {
+        setAuthWarning(`Session refresh delayed (${res.status}). Using cached profile.`);
         setAuthLoading(false);
         return null;
       }
       const data = await res.json();
+      setAuthWarning('');
       if (data?.user) {
         setUser(data.user);
         writeStorage('placebuddy_user', JSON.stringify(data.user));
@@ -115,15 +134,18 @@ export const AppProvider = ({ children }) => {
         setCgpa(data.cgpa);
       }
       const profReady = Boolean(data?.has_profile || data?.target_role);
+      const uid = data?.user?.user_id || userId;
+      writeStorage(`placebuddy_has_profile_${uid}`, profReady ? 'true' : '');
       setHasProfile(profReady);
       if (profReady) setIsOnboarded(true);
       return data;
     } catch {
+      setAuthWarning('Unable to verify session with server right now. Using cached session.');
       return null;
     } finally {
       setAuthLoading(false);
     }
-  }, [token, logout, setCgpa]);
+  }, [token, logout, setCgpa, userId]);
 
   useEffect(() => {
     if (token) {
@@ -167,6 +189,7 @@ export const AppProvider = ({ children }) => {
         token,
         user,
         authLoading,
+        authWarning,
         isAuthenticated,
         hasProfile,
         userId,

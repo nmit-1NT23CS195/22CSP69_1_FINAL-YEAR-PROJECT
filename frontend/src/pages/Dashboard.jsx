@@ -62,7 +62,7 @@ const STEP_LABELS = [
 //  DASHBOARD — Top Hero PRS + Guided 4-Module Assessment Suite
 // ─────────────────────────────────────────────────────────────────────────────
 export default function Dashboard({ onViewChange, onEditProfile, onSignOut }) {
-  const { user, userId, initialTargetRole, resetOnboarding } = useApp();
+  const { user, userId, initialTargetRole, resetOnboarding, authWarning } = useApp();
   const effectiveUser = userId || 'default_user';
 
   const {
@@ -219,6 +219,16 @@ export default function Dashboard({ onViewChange, onEditProfile, onSignOut }) {
           </div>
         </div>
       </header>
+
+      {/* ── Auth warning banner ───────────────────────────────────────────── */}
+      {authWarning && (
+        <div className="relative z-10 max-w-6xl mx-auto w-full px-6 mt-4">
+          <div className="flex items-center gap-2.5 rounded-2xl bg-[#F8E9C8]/80 border border-[#EED9AC] px-4 py-2.5 text-xs font-semibold text-[#7A510B]">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{authWarning}</span>
+          </div>
+        </div>
+      )}
 
       {/* ── Stream error banner ───────────────────────────────────────────── */}
       {streamError && (

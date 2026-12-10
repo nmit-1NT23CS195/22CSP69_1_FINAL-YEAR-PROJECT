@@ -153,7 +153,10 @@ def _normalize_extracted_cgpa(raw_val: float, scale_str: Optional[str]) -> Optio
             return None
         return None
 
-    # Unscaled CGPA/CPI/GPA (4.0–10.0 range avoids misreading bare small numbers or >10 percentages)
+    # Infer 4.0 scale when an unscaled GPA value is below 4.0 (e.g. GPA: 3.8 -> 9.5 / 10.0)
+    if 0.0 < raw_val < 4.0:
+        return round((raw_val / 4.0) * 10.0, 2)
+    # Unscaled CGPA/CPI/GPA (4.0–10.0 range stays on the 10-point scale)
     if 4.0 <= raw_val <= 10.0:
         return round(raw_val, 2)
     return None
@@ -607,9 +610,11 @@ class PRSService:
         events: List[AssessmentEvent] = (
             db.query(AssessmentEvent)
             .filter(AssessmentEvent.user_id == norm_user)
-            .order_by(AssessmentEvent.created_at.asc(), AssessmentEvent.id.asc())
+            .order_by(AssessmentEvent.created_at.desc(), AssessmentEvent.id.desc())
+            .limit(50)
             .all()
         )
+        events.reverse()
 
         latest_scores: Dict[str, Optional[float]] = {m: None for m in EVENT_MODULES}
         latest_raw: Dict[str, Optional[float]] = {m: None for m in EVENT_MODULES}
@@ -618,6 +623,22 @@ class PRSService:
             if mod in latest_scores:
                 latest_scores[mod] = round(min(max(float(ev.normalized_score), 0.0), 1.0), 4)
                 latest_raw[mod] = round(float(ev.raw_score), 2)
+
+        if len(events) == 50:
+            for mod in EVENT_MODULES:
+                if latest_scores[mod] is None:
+                    older_ev = (
+                        db.query(AssessmentEvent)
+                        .filter(
+                            AssessmentEvent.user_id == norm_user,
+                            AssessmentEvent.module_type == mod,
+                        )
+                        .order_by(AssessmentEvent.created_at.desc(), AssessmentEvent.id.desc())
+                        .first()
+                    )
+                    if older_ev is not None:
+                        latest_scores[mod] = round(min(max(float(older_ev.normalized_score), 0.0), 1.0), 4)
+                        latest_raw[mod] = round(float(older_ev.raw_score), 2)
 
         signals: Dict[str, Optional[float]] = {
             "cgpa":      cgpa_norm,

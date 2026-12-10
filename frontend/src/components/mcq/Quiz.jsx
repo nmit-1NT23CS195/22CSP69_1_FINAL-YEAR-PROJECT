@@ -231,6 +231,8 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   const [answered, setAnswered] = useState(false);
   const timerRef = useRef(null);
   const sessionIdRef = useRef(null);
+  const answersRef = useRef([]);
+  const finishQuizRef = useRef(null);
 
   const handleBackToDashboard = useCallback(() => {
     if (timerRef.current) {
@@ -263,14 +265,15 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
     return raw || res.statusText || fallback;
   };
 
-  // Timer tick
+  // Timer tick — uses finishQuizRef so interval never resets while always reading latest answersRef
   useEffect(() => {
     if (phase !== 'quiz') return;
     timerRef.current = setInterval(() => {
       setTimeLeft(t => {
         if (t <= 1) {
           clearInterval(timerRef.current);
-          finishQuiz();
+          timerRef.current = null;
+          finishQuizRef.current?.();
           return 0;
         }
         return t - 1;
@@ -356,8 +359,10 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
 
   const _startQuiz = (questions) => {
     sessionIdRef.current = `${moduleType}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const initialAnswers = new Array(questions.length).fill(null);
+    answersRef.current = initialAnswers;
     setQuizData(questions);
-    setAnswers(new Array(questions.length).fill(null));
+    setAnswers(initialAnswers);
     setCurrentQuestion(0);
     setTimeLeft(TOTAL_TIME);
     setSelectedAnswer(null);
@@ -369,8 +374,9 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   const handleSelectAnswer = (option) => {
     if (answered) return;
     setSelectedAnswer(option);
-    const newAnswers = [...answers];
+    const newAnswers = [...answersRef.current];
     newAnswers[currentQuestion] = option;
+    answersRef.current = newAnswers;
     setAnswers(newAnswers);
   };
 
@@ -389,9 +395,10 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
     clearInterval(timerRef.current);
     if (!quizData) return;
 
+    const latestAnswers = answersRef.current;
     let correct = 0;
     const questionResults = quizData.map((q, index) => {
-      const userAns = answers[index];
+      const userAns = latestAnswers[index];
       const isCorrect = q.correctAnswer === userAns;
       if (isCorrect) correct++;
       return {
@@ -406,7 +413,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
     const score = (correct / quizData.length) * 100;
     setQ10Score(score);
 
-    await saveQuizResult(quizData, answers, score);
+    await saveQuizResult(quizData, latestAnswers, score);
 
     // Non-blocking PRS telemetry event for Module B ('technical') / Module C ('aptitude')
     fetch(`${API_BASE_URL}/api/assessment/complete`, {
@@ -438,7 +445,11 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
       improvementTip: tip,
     });
     setPhase('result');
-  }, [quizData, answers, setQ10Score, isAptitude, userId]);
+  }, [quizData, setQ10Score, isAptitude, userId]);
+
+  useEffect(() => {
+    finishQuizRef.current = finishQuiz;
+  }, [finishQuiz]);
 
   const handleRestart = () => {
     setQuizData(null);

@@ -34,6 +34,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.core.uploads import ALLOWED_VIDEO_EXTENSIONS, MAX_VIDEO_BYTES, read_upload_with_limit
 from app.db.database import get_db
 from app.db.models import AssessmentEvent, InterviewQuestion, InterviewResult
 from app.services.interview_evaluation_service import get_interview_evaluator
@@ -239,7 +240,6 @@ class QuestionOut(BaseModel):
     question_text: str
     question_type: str
     difficulty: str
-    rubric: str
     tags: Optional[list] = None
 
 
@@ -537,7 +537,6 @@ async def get_interview_questions(
             question_text=q["question_text"],
             question_type=q["question_type"],
             difficulty=q["difficulty"],
-            rubric=q["rubric"],
             tags=q.get("tags"),
         )
         for q in selected
@@ -641,20 +640,17 @@ async def submit_interview(
     uploads: list[UploadFile] = [video_1, video_2, video_3, video_4, video_5]
     temp_paths: list[str] = []
 
-    # -- Save uploads to temp files -------------------------------------------
-    # Must happen BEFORE the try/finally so we can register paths for cleanup.
-    for upload in uploads:
-        suffix = (
-            os.path.splitext(upload.filename or "")[1] or ".webm"
-        )
-        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
-            contents = await upload.read()
-            tmp.write(contents)
-            temp_paths.append(tmp.name)
-        logger.debug("Saved upload %r → %s", upload.filename, temp_paths[-1])
-
-    # -- Process & evaluate (cleanup guaranteed by finally) --------------------
+    # -- Save uploads, process & evaluate (cleanup guaranteed by finally) -----
     try:
+        for upload in uploads:
+            raw_ext = os.path.splitext(upload.filename or "")[1].strip().lower()
+            suffix = raw_ext if raw_ext in ALLOWED_VIDEO_EXTENSIONS else ".webm"
+            contents = await read_upload_with_limit(upload, MAX_VIDEO_BYTES, check_pdf_magic=False)
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                tmp.write(contents)
+                temp_paths.append(tmp.name)
+            logger.debug("Saved upload %r → %s", upload.filename, temp_paths[-1])
+
         processor = MediaProcessor()
 
         # Run all 5 videos concurrently; return_exceptions keeps failures local.
@@ -697,6 +693,11 @@ async def submit_interview(
             rubrics=rubrics,
             difficulties=difficulties,
         )
+        if getattr(evaluation, "evaluation_failed", False):
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="AI interview grader temporarily rate-limited; please retry submission",
+            )
 
         # -- Composite score (difficulty-adjusted, computed inside evaluator) --
         scores = [ev.weighted_score for ev in evaluation.evaluations]

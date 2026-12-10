@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 from app.api.routes import roles
 from app.api.routes import resume, skills, ats
@@ -10,8 +12,8 @@ from app.api.routes import assessment_router
 from app.api.routes import interview_router
 from app.api.routes import prs
 from app.api.routes import auth_router
-from app.core.config import get_allowed_origins
-from app.db.database import engine
+from app.core.config import get_allowed_origins, read_env_var
+from app.db.database import engine, get_db
 from app.db import models  # noqa: F401 — ensures ORM models are registered before create_all
 from app.services.prs_service import get_prs_service
 
@@ -30,11 +32,25 @@ except Exception as _e:
     logging.getLogger(__name__).error("Failed to load ROLES_DB: %s", _e)
     ROLES_DB: dict = {}
 
+_APP_ENV = (read_env_var("APP_ENV", "development") or "development").strip().lower()
+_IS_PROD = _APP_ENV == "production"
+
 app = FastAPI(
     title="PlaceBuddy ATS System",
     description="Intelligent Applicant Tracking System backend for the PlaceBuddy placement readiness platform.",
     version="1.0.0",
+    docs_url=None if _IS_PROD else "/docs",
+    redoc_url=None if _IS_PROD else "/redoc",
 )
+
+
+@app.get("/health", tags=["Health"])
+def health_check(db: Session = Depends(get_db)) -> dict:
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "ok", "database": "connected"}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Database unavailable: {exc}")
 
 # ---------------------------------------------------------------------------
 # CORS — allow the React/Vite dev server & deployed origins to call the API

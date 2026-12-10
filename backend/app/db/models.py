@@ -236,7 +236,7 @@ class InterviewResult(Base):
     __tablename__ = "interview_results"
 
     id               = Column(Integer,     primary_key=True, index=True, autoincrement=True)
-    user_id          = Column(String(255), nullable=False, default="anonymous", server_default="anonymous")
+    user_id          = Column(String(255), nullable=False, default="default_user", server_default="default_user")
     target_role      = Column(String(120), nullable=False)
     difficulty       = Column(String(20),  nullable=False, default="medium", server_default="medium")
     overall_score    = Column(Float,       nullable=False)
@@ -272,11 +272,12 @@ class AssessmentEvent(Base):
     __tablename__ = "assessment_events"
 
     id                    = Column(Integer,     primary_key=True, index=True, autoincrement=True)
-    user_id               = Column(String(255), nullable=False, default="anonymous", server_default="anonymous", index=True)
+    user_id               = Column(String(255), nullable=False, default="default_user", server_default="default_user", index=True)
     module_type           = Column(String(30),  nullable=False)   # "ats" | "technical" | "aptitude" | "interview"
     raw_score             = Column(Float,       nullable=False)   # 0–100
     normalized_score      = Column(Float,       nullable=False)   # 0.0–1.0
     difficulty_multiplier = Column(Float,       nullable=False, default=1.0, server_default="1.0")
+    session_id            = Column(String(120), nullable=True, index=True)
     metadata_json         = Column(JSON,        nullable=True)
     created_at            = Column(
         DateTime(timezone=True),
@@ -381,12 +382,17 @@ def run_startup_migrations(db_engine) -> None:
     """Safely add newly introduced columns to existing PostgreSQL/SQLite tables."""
     dialect = db_engine.dialect.name
     with db_engine.begin() as conn:
+        if dialect == "postgresql":
+            acquired = conn.execute(text("SELECT pg_try_advisory_xact_lock(8842101)")).scalar()
+            if not acquired:
+                return
+
         _add_missing_columns(
             conn,
             dialect,
             "interview_results",
             [
-                ("user_id", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'"),
+                ("user_id", "VARCHAR(255) NOT NULL DEFAULT 'default_user'", "VARCHAR(255) NOT NULL DEFAULT 'default_user'"),
                 ("difficulty", "VARCHAR(20) NOT NULL DEFAULT 'medium'", "VARCHAR(20) NOT NULL DEFAULT 'medium'"),
                 ("normalized_score", "DOUBLE PRECISION NOT NULL DEFAULT 0.0", "FLOAT NOT NULL DEFAULT 0.0"),
             ],
@@ -396,15 +402,24 @@ def run_startup_migrations(db_engine) -> None:
             dialect,
             "assessment_events",
             [
-                ("user_id", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'"),
+                ("user_id", "VARCHAR(255) NOT NULL DEFAULT 'default_user'", "VARCHAR(255) NOT NULL DEFAULT 'default_user'"),
                 ("module_type", "VARCHAR(30) NOT NULL DEFAULT 'ats'", "VARCHAR(30) NOT NULL DEFAULT 'ats'"),
                 ("raw_score", "DOUBLE PRECISION NOT NULL DEFAULT 0.0", "FLOAT NOT NULL DEFAULT 0.0"),
                 ("normalized_score", "DOUBLE PRECISION NOT NULL DEFAULT 0.0", "FLOAT NOT NULL DEFAULT 0.0"),
                 ("difficulty_multiplier", "DOUBLE PRECISION NOT NULL DEFAULT 1.0", "FLOAT NOT NULL DEFAULT 1.0"),
+                ("session_id", "VARCHAR(120)", "VARCHAR(120)"),
                 ("metadata_json", "JSON", "JSON"),
                 ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT NOW()", "DATETIME"),
             ],
         )
+        if inspect(conn).has_table("assessment_events"):
+            conn.execute(
+                text(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS uq_assessment_user_mod_session "
+                    "ON assessment_events (user_id, module_type, session_id) "
+                    "WHERE session_id IS NOT NULL"
+                )
+            )
         _add_missing_columns(
             conn,
             dialect,

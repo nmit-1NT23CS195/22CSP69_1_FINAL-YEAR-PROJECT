@@ -212,11 +212,18 @@ def _ocr_extract_text(file_bytes: bytes, filename: str) -> str:
         )
         return ""
 
+    _MAX_OCR_PAGES = 15
     extracted_pages: list = []
 
     try:
         with fitz.open(stream=file_bytes, filetype="pdf") as doc:
             for page_num, page in enumerate(doc):
+                if page_num >= _MAX_OCR_PAGES:
+                    logger.warning(
+                        "OCR page limit (%d) reached for '%s'; skipping remaining pages",
+                        _MAX_OCR_PAGES, filename,
+                    )
+                    break
                 # Render page to a high-resolution pixmap (300 DPI)
                 mat = fitz.Matrix(300 / 72, 300 / 72)  # 300 DPI scaling
                 pix = page.get_pixmap(matrix=mat)
