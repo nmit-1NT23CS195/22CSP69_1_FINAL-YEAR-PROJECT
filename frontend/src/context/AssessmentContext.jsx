@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { API_BASE_URL } from '../config/api';
 
 /**
  * AssessmentContext
@@ -36,7 +37,7 @@ import React, {
  *   streamError            string | null — last error message
  */
 
-const API_BASE = 'http://127.0.0.1:8080';
+const API_BASE = API_BASE_URL;
 
 const AssessmentContext = createContext(null);
 

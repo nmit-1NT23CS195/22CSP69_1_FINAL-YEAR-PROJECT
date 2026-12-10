@@ -37,9 +37,10 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
+import { API_BASE_URL } from '../../config/api';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
-const API_BASE        = 'http://127.0.0.1:8080';
+const API_BASE        = API_BASE_URL;
 const PREP_SECONDS    = 30;   // Phase 2: thinking time per question
 const RECORD_SECONDS  = 120;  // Phase 3: max recording time per question
 // TOTAL_QUESTIONS is now dynamic — set from the API response length.
@@ -332,7 +333,7 @@ function ResultCard({ evaluation, questionText, questionType, difficulty, index,
 export default function VideoInterview({
   targetRole = 'Software Engineer',
   resumeSkills = [],
-  userId = 'anonymous',
+  userId = 'default_user',
   onBack,
 }) {
   // ── State ──────────────────────────────────────────────────────────────────
@@ -603,7 +604,7 @@ export default function VideoInterview({
     form.append('question_ids', JSON.stringify(qs.map(q => q.id)));
     form.append('target_role', targetRole);
     form.append('difficulty', selectedDifficulty);
-    form.append('user_id', userId || 'anonymous');
+    form.append('user_id', userId || 'default_user');
 
     // video_1 … video_5  (matches backend param names exactly)
     recordedBlobs.forEach((blob, i) => {

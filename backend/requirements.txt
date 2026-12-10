@@ -1,21 +1,22 @@
 # ─────────────────────────────────────────────
-# Web API
+# Web API & Server
 # ─────────────────────────────────────────────
 fastapi==0.115.0
-uvicorn==0.30.6
+uvicorn[standard]==0.30.6
 
 # ─────────────────────────────────────────────
-# Data validation / typing
+# Data Validation / Typing
 # ─────────────────────────────────────────────
 pydantic==2.9.2
-typing_extensions==4.12.2
 pydantic-settings>=2.0,<3.0
+typing_extensions>=4.12.2,<5.0
 
 # ─────────────────────────────────────────────
-# HTTP / Form Data
+# HTTP / Form Data / Retry
 # ─────────────────────────────────────────────
 python-multipart==0.0.9
 httpx>=0.27,<1.0
+tenacity>=8.2,<10.0
 
 # ─────────────────────────────────────────────
 # Database
@@ -24,51 +25,36 @@ SQLAlchemy>=2.0,<3.0
 psycopg2-binary>=2.9,<3.0
 
 # ─────────────────────────────────────────────
-# Environment variables
+# Environment Variables
 # ─────────────────────────────────────────────
 python-dotenv>=1.0,<2.0
 
 # ─────────────────────────────────────────────
-# PDF parsing
+# PDF Parsing & OCR Fallback
 # ─────────────────────────────────────────────
 PyMuPDF==1.24.9
+pytesseract>=0.3.10,<1.0
+Pillow>=10.0,<14.0
 
 # ─────────────────────────────────────────────
-# NLP / Machine Learning
-# ─────────────────────────────────────────────
-scikit-learn==1.5.1
-numpy==2.1.1
-pandas==2.2.2
-
-# ─────────────────────────────────────────────
-# Fuzzy matching
-# ─────────────────────────────────────────────
-rapidfuzz==3.9.7
-
-
-
-# ─────────────────────────────────────────────
-# Keyword extraction
-# O(N) Aho-Corasick trie
+# NLP / Keyword / Fuzzy / Semantic Scoring
 # ─────────────────────────────────────────────
 flashtext>=2.7,<3.0
-
-# ─────────────────────────────────────────────
-# NLP
-# NER, tokenization, stop-word filtering
-# ─────────────────────────────────────────────
 spacy>=3.7,<4.0
-
-# ─────────────────────────────────────────────
-# Semantic vector similarity
-# ─────────────────────────────────────────────
 sentence-transformers>=2.2,<6.0
+rapidfuzz==3.9.7
 
 # ─────────────────────────────────────────────
-# OCR fallback for scanned PDFs
+# PRS Engine & Offline Training
 # ─────────────────────────────────────────────
-pytesseract>=0.3.10,<1.0
-Pillow>=10.0,<12.0
+numpy==2.1.1
+pandas==2.2.2
+scipy>=1.11,<2.0
+scikit-learn==1.5.1
+xgboost>=2.0,<4.0
+torch>=2.2,<3.0
+shap>=0.45,<1.0
+tqdm>=4.66,<5.0
 
 # ─────────────────────────────────────────────
 # Google Gemini / GenAI
@@ -78,11 +64,14 @@ google-genai>=1.0,<2.0
 # ─────────────────────────────────────────────
 # Video-Based Mock Interview Module (Module D)
 # ─────────────────────────────────────────────
-opencv-python-headless>=4.8,<5.0
+opencv-python-headless>=4.8,<6.0
 faster-whisper>=1.0,<2.0
 librosa>=0.10,<1.0
 soundfile>=0.12,<1.0
-# NOTE: ffmpeg is a system binary — NOT a pip package.
-# Windows: https://www.gyan.dev/ffmpeg/builds/ — download "full-build", extract, add bin/ to PATH.
-# Ubuntu/Debian: sudo apt-get install ffmpeg
-# macOS: brew install ffmpeg
+# NOTE: ffmpeg and tesseract-ocr are system binaries (not pip packages).
+# Ubuntu/Debian: apt-get install -y ffmpeg tesseract-ocr
+
+# ─────────────────────────────────────────────
+# Testing
+# ─────────────────────────────────────────────
+pytest>=8.0,<10.0

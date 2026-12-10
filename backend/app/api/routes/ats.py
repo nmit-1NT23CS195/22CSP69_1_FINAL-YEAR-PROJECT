@@ -12,11 +12,14 @@ Priority for JD source (handled inside run_pipeline):
     jd_bytes (file) > jd_text (raw text) > role (lookup)
 """
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 from typing import Any, Dict, List, Optional
 
+from app.db.database import get_db
 from app.services.ats_service import run_pipeline, run_core_pipeline, run_deep_pipeline
+from app.services.prs_service import record_ats_telemetry_and_cgpa
 from app.api.schemas import ATSAnalysisResponse
 
 router = APIRouter()
@@ -124,6 +127,8 @@ async def score_resume_core(
     jd_file: Optional[UploadFile] = File(None, description="Job description file"),
     jd_text: str = Form("", description="Raw job description text"),
     role: str = Form("", description="Job role name for role-based skill lookup"),
+    user_id: str = Form("default_user", description="Caller user identifier for PRS telemetry"),
+    db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """
     Stage 1 of the two-stage pipeline.
@@ -166,6 +171,16 @@ async def score_resume_core(
 
     if "error" in result:
         raise HTTPException(status_code=422, detail=result["error"])
+
+    # Non-blocking PRS telemetry + 3-tier resume Education CGPA fallback
+    record_ats_telemetry_and_cgpa(
+        db=db,
+        user_id=user_id,
+        target_role=role or "",
+        overall_score=float(result.get("ats_score", 0.0)),
+        resume_sections=result.get("resume_sections"),
+        resume_text=result.get("extracted_resume_text", ""),
+    )
 
     return result
 

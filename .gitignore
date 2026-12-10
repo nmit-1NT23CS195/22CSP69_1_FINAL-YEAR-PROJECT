@@ -1,62 +1,70 @@
 # -------------------------------
-# Python
+# Python & ML Environments / Caches
 # -------------------------------
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# -------------------------------
-# Virtual Environment
-# -------------------------------
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
 venv/
-.env/
 .venv/
-
-# -------------------------------
-# IDE / Editor
-# -------------------------------
-.vscode/
-.idea/
-
-# -------------------------------
-# OS Files
-# -------------------------------
-.DS_Store
-Thumbs.db
-
-# -------------------------------
-# Logs
-# -------------------------------
-*.log
-
-# -------------------------------
-# Build / Distribution
-# -------------------------------
+env/
+backend/venv/
+backend/.venv/
+ml/venv/
+ml/.venv/
+*.egg-info/
 build/
 dist/
-*.egg-info/
 
 # -------------------------------
-# Secrets / Env
+# Offline Datasets & Temporary Exports
+# -------------------------------
+backend/data/prs_raw/
+backend/data/prs_harmonized.csv
+backend/data/*_export*.csv
+*.csv
+!backend/app/data/*.csv
+
+# Keep trained Phase 2 PRS artifacts tracked
+!backend/models/
+!backend/models/prs/
+!backend/models/prs/*
+
+# -------------------------------
+# Internal Audit & Local Notes
+# -------------------------------
+RED_TEAM_AUDIT_REPORT.md
+
+# -------------------------------
+# Secrets & Environment Files
 # -------------------------------
 .env
+.env.*
 *.env
+backend/.env
+backend/app/.env
+frontend/.env
+frontend/.env.local
+!.env.example
+!frontend/.env.example
+!backend/.env.example
 
 # -------------------------------
-# Temporary files
+# Test Media & OS / IDE Clutter
 # -------------------------------
+backend/test_video.mp4
+*.mp4
+*.webm
+*.wav
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
 *.tmp
 *.bak
-
-# -------------------------------
-# Jupyter
-# -------------------------------
 .ipynb_checkpoints/
-
-# -------------------------------
-# Cache
-# -------------------------------
 .cache/
 
 # -------------------------------
@@ -64,30 +72,13 @@ dist/
 # -------------------------------
 node_modules/
 frontend/node_modules/
-dist/
 frontend/dist/
-.vite/
 frontend/.vite/
-
-# Vite / React build artifacts
+.vite/
 *.local
 frontend/*.local
-
-# Test coverage
 coverage/
 frontend/coverage/
-
-# TypeScript build info
 *.tsbuildinfo
-
-# Package manager locks (keep package-lock.json but ignore yarn/pnpm)
 yarn.lock
 pnpm-lock.yaml
-
-# -------------------------------
-# Backend — Python venv (all locations)
-# -------------------------------
-backend/venv/
-backend/.venv/
-ml/venv/
-ml/.venv/

@@ -576,8 +576,8 @@ async def submit_interview(
         description="Target role string used to tag the saved result (e.g. 'backend developer').",
     ),
     user_id: str = Form(
-        "anonymous",
-        description="Caller identifier (email or UUID). Defaults to 'anonymous' until auth is wired in.",
+        "default_user",
+        description="Caller identifier (email or UUID). Defaults to 'default_user' if omitted.",
     ),
     difficulty: str = Form(
         "medium",
@@ -731,7 +731,7 @@ async def submit_interview(
         # Non-fatal: a DB write failure must NOT prevent the client from
         # receiving the evaluation report it already paid compute cost for.
         result_id: Optional[int] = None
-        norm_user = (user_id or "anonymous").strip() or "anonymous"
+        norm_user = (user_id or "default_user").strip() or "default_user"
         norm_role = (target_role or "general").strip().lower() or "general"
         norm_diff = (difficulty or "medium").strip().lower() or "medium"
         normalized_score = round(min(max(composite_score / 100.0, 0.0), 1.0), 4)
@@ -804,11 +804,11 @@ async def submit_interview(
     tags=["Mock Interview"],
 )
 async def get_latest_interview_result(
-    user_id: str = "anonymous",
+    user_id: str = "default_user",
     db: Session = Depends(get_db),
 ) -> dict:
     """Return latest InterviewResult summary or ``{"latest": null}`` if none exists."""
-    norm_user = (user_id or "anonymous").strip() or "anonymous"
+    norm_user = (user_id or "default_user").strip() or "default_user"
     latest_row = (
         db.query(InterviewResult)
         .filter(InterviewResult.user_id == norm_user)

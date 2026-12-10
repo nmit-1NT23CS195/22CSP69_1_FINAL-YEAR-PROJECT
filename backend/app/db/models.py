@@ -297,38 +297,150 @@ class AssessmentEvent(Base):
 
 
 # ---------------------------------------------------------------------------
+# User, StudentProfile & PRSHistory — Auth Isolation & PRS Engine
+# ---------------------------------------------------------------------------
+class User(Base):
+    """Registered student or demo account for per-student data isolation."""
+
+    __tablename__ = "users"
+
+    id            = Column(Integer,     primary_key=True, index=True, autoincrement=True)
+    user_id       = Column(String(255), nullable=False, unique=True, index=True)
+    full_name     = Column(String(255), nullable=False)
+    email         = Column(String(255), nullable=False, unique=True, index=True)
+    password_hash = Column(String(255), nullable=False)
+    created_at    = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+
+
+class StudentProfile(Base):
+    """Stores student-level metadata including 3-tier CGPA for PRS computation."""
+
+    __tablename__ = "student_profiles"
+
+    id              = Column(Integer,     primary_key=True, index=True, autoincrement=True)
+    user_id         = Column(String(255), nullable=False, unique=True, index=True, default="default_user", server_default="default_user")
+    cgpa            = Column(Float,       nullable=True)
+    normalized_cgpa = Column(Float,       nullable=True)
+    cgpa_source     = Column(String(40),  nullable=True)   # "user" | "resume_extracted"
+    target_role     = Column(String(120), nullable=True)
+    updated_at      = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+
+class PRSHistory(Base):
+    """Stores chronological Placement Readiness Score (PRS) snapshots."""
+
+    __tablename__ = "prs_history"
+
+    id                  = Column(Integer,     primary_key=True, index=True, autoincrement=True)
+    user_id             = Column(String(255), nullable=False, index=True, default="default_user", server_default="default_user")
+    prs_score           = Column(Float,       nullable=False)
+    mode                = Column(String(40),  nullable=False)   # "cold_start_heuristic" | "hybrid_ensemble"
+    alpha_used          = Column(Float,       nullable=True)
+    xgb_prob            = Column(Float,       nullable=True)
+    lstm_prob           = Column(Float,       nullable=True)
+    feature_vector_json = Column(JSON,        nullable=False)   # [C, A, Q_tech, S_ATS, I_v]
+    attributions_json   = Column(JSON,        nullable=True)
+    weakest_module      = Column(String(60),  nullable=True)
+    stage               = Column(String(20),  nullable=True, default="final", server_default="final")
+    created_at          = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        index=True,
+    )
+
+
+# ---------------------------------------------------------------------------
 # Idempotent startup migration for additive columns on existing tables
 # ---------------------------------------------------------------------------
+def _add_missing_columns(conn, dialect: str, table_name: str, columns: list[tuple[str, str, str]]) -> None:
+    """Safely add additive columns on PostgreSQL or SQLite without breaking existing rows."""
+    inspector = inspect(conn)
+    if not inspector.has_table(table_name):
+        return
+    if dialect == "postgresql":
+        for col_name, pg_type, _ in columns:
+            conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN IF NOT EXISTS {col_name} {pg_type}"))
+    else:
+        existing_cols = {col["name"] for col in inspector.get_columns(table_name)}
+        for col_name, _, sqlite_type in columns:
+            if col_name not in existing_cols:
+                conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {sqlite_type}"))
+
+
 def run_startup_migrations(db_engine) -> None:
     """Safely add newly introduced columns to existing PostgreSQL/SQLite tables."""
     dialect = db_engine.dialect.name
     with db_engine.begin() as conn:
-        if dialect == "postgresql":
-            conn.execute(text(
-                "ALTER TABLE interview_results "
-                "ADD COLUMN IF NOT EXISTS user_id VARCHAR(255) NOT NULL DEFAULT 'anonymous'"
-            ))
-            conn.execute(text(
-                "ALTER TABLE interview_results "
-                "ADD COLUMN IF NOT EXISTS difficulty VARCHAR(20) NOT NULL DEFAULT 'medium'"
-            ))
-            conn.execute(text(
-                "ALTER TABLE interview_results "
-                "ADD COLUMN IF NOT EXISTS normalized_score DOUBLE PRECISION NOT NULL DEFAULT 0.0"
-            ))
-        else:
-            existing_cols = {
-                col["name"] for col in inspect(conn).get_columns("interview_results")
-            }
-            if "user_id" not in existing_cols:
-                conn.execute(text(
-                    "ALTER TABLE interview_results ADD COLUMN user_id VARCHAR(255) NOT NULL DEFAULT 'anonymous'"
-                ))
-            if "difficulty" not in existing_cols:
-                conn.execute(text(
-                    "ALTER TABLE interview_results ADD COLUMN difficulty VARCHAR(20) NOT NULL DEFAULT 'medium'"
-                ))
-            if "normalized_score" not in existing_cols:
-                conn.execute(text(
-                    "ALTER TABLE interview_results ADD COLUMN normalized_score FLOAT NOT NULL DEFAULT 0.0"
-                ))
+        _add_missing_columns(
+            conn,
+            dialect,
+            "interview_results",
+            [
+                ("user_id", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'"),
+                ("difficulty", "VARCHAR(20) NOT NULL DEFAULT 'medium'", "VARCHAR(20) NOT NULL DEFAULT 'medium'"),
+                ("normalized_score", "DOUBLE PRECISION NOT NULL DEFAULT 0.0", "FLOAT NOT NULL DEFAULT 0.0"),
+            ],
+        )
+        _add_missing_columns(
+            conn,
+            dialect,
+            "assessment_events",
+            [
+                ("user_id", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'", "VARCHAR(255) NOT NULL DEFAULT 'anonymous'"),
+                ("module_type", "VARCHAR(30) NOT NULL DEFAULT 'ats'", "VARCHAR(30) NOT NULL DEFAULT 'ats'"),
+                ("raw_score", "DOUBLE PRECISION NOT NULL DEFAULT 0.0", "FLOAT NOT NULL DEFAULT 0.0"),
+                ("normalized_score", "DOUBLE PRECISION NOT NULL DEFAULT 0.0", "FLOAT NOT NULL DEFAULT 0.0"),
+                ("difficulty_multiplier", "DOUBLE PRECISION NOT NULL DEFAULT 1.0", "FLOAT NOT NULL DEFAULT 1.0"),
+                ("metadata_json", "JSON", "JSON"),
+                ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT NOW()", "DATETIME"),
+            ],
+        )
+        _add_missing_columns(
+            conn,
+            dialect,
+            "student_profiles",
+            [
+                ("cgpa", "DOUBLE PRECISION", "FLOAT"),
+                ("normalized_cgpa", "DOUBLE PRECISION", "FLOAT"),
+                ("cgpa_source", "VARCHAR(40)", "VARCHAR(40)"),
+                ("target_role", "VARCHAR(120)", "VARCHAR(120)"),
+                ("updated_at", "TIMESTAMPTZ NOT NULL DEFAULT NOW()", "DATETIME"),
+            ],
+        )
+        _add_missing_columns(
+            conn,
+            dialect,
+            "prs_history",
+            [
+                ("alpha_used", "DOUBLE PRECISION", "FLOAT"),
+                ("xgb_prob", "DOUBLE PRECISION", "FLOAT"),
+                ("lstm_prob", "DOUBLE PRECISION", "FLOAT"),
+                ("feature_vector_json", "JSON", "JSON"),
+                ("attributions_json", "JSON", "JSON"),
+                ("weakest_module", "VARCHAR(60)", "VARCHAR(60)"),
+                ("stage", "VARCHAR", "VARCHAR"),
+                ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT NOW()", "DATETIME"),
+            ],
+        )
+        _add_missing_columns(
+            conn,
+            dialect,
+            "users",
+            [
+                ("user_id", "VARCHAR(255) NOT NULL DEFAULT 'default_user'", "VARCHAR(255) NOT NULL DEFAULT 'default_user'"),
+                ("full_name", "VARCHAR(255) NOT NULL DEFAULT ''", "VARCHAR(255) NOT NULL DEFAULT ''"),
+                ("email", "VARCHAR(255) NOT NULL DEFAULT ''", "VARCHAR(255) NOT NULL DEFAULT ''"),
+                ("password_hash", "VARCHAR(255) NOT NULL DEFAULT ''", "VARCHAR(255) NOT NULL DEFAULT ''"),
+                ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT NOW()", "DATETIME"),
+            ],
+        )

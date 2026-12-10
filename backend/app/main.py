@@ -8,8 +8,12 @@ from app.api.routes import resume, skills, ats
 from app.api.routes import mcq_router
 from app.api.routes import assessment_router
 from app.api.routes import interview_router
+from app.api.routes import prs
+from app.api.routes import auth_router
+from app.core.config import get_allowed_origins
 from app.db.database import engine
 from app.db import models  # noqa: F401 — ensures ORM models are registered before create_all
+from app.services.prs_service import get_prs_service
 
 # ---------------------------------------------------------------------------
 # Global ROLES_DB — loaded ONCE at startup from the enriched dictionary.
@@ -33,33 +37,27 @@ app = FastAPI(
 )
 
 # ---------------------------------------------------------------------------
-# CORS — allow the React/Vite dev server to call the API from the browser
+# CORS — allow the React/Vite dev server & deployed origins to call the API
 # ---------------------------------------------------------------------------
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",      # Vite default
-        "http://localhost:5174",      # Vite fallback (port in use)
-        "http://localhost:5175",
-        "http://localhost:5176",
-        "http://localhost:5177",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:5174",
-        "http://127.0.0.1:5175",
-        "http://127.0.0.1:5176",
-        "http://127.0.0.1:5177",
-        "http://localhost:3000",      # CRA / Next.js default
-    ],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+_allowed_origins, _allow_origin_regex = get_allowed_origins()
+_cors_kwargs: dict = {
+    "allow_credentials": True,
+    "allow_methods": ["*"],
+    "allow_headers": ["*"],
+}
+if _allow_origin_regex:
+    _cors_kwargs["allow_origin_regex"] = _allow_origin_regex
+else:
+    _cors_kwargs["allow_origins"] = _allowed_origins
+
+app.add_middleware(CORSMiddleware, **_cors_kwargs)
 
 # ---------------------------------------------------------------------------
 # Database — create all tables on startup + apply idempotent column migrations
 # ---------------------------------------------------------------------------
 models.Base.metadata.create_all(bind=engine)
 models.run_startup_migrations(engine)
+get_prs_service()
 
 # ---------------------------------------------------------------------------
 # Routers
@@ -71,3 +69,5 @@ app.include_router(roles.router)
 app.include_router(mcq_router.router, prefix="/api/mcq", tags=["MCQ Engine"])
 app.include_router(assessment_router.router, prefix="/api/assessment", tags=["Assessment Stream"])
 app.include_router(interview_router.router, prefix="/api/interview", tags=["Mock Interview"])
+app.include_router(prs.router, prefix="/api/prs", tags=["PRS Engine"])
+app.include_router(auth_router.router, prefix="/api/auth", tags=["Authentication"])

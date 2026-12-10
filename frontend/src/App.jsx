@@ -1,13 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import PlaceBuddyDashboard from './PlaceBuddyDashboard';
 import Dashboard from './pages/Dashboard';
 import Onboarding from './pages/Onboarding';
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
 import Quiz from './components/mcq/Quiz';
 import VideoInterview from './components/interview/VideoInterview';
 import AmbientBackground from './components/common/AmbientBackground';
-import { QuizProvider } from './context/QuizContext';
+import { QuizProvider, useQuiz } from './context/QuizContext';
 import { AppProvider, useApp } from './context/AppContext';
-import { AssessmentProvider } from './context/AssessmentContext';
+import { AssessmentProvider, useAssessment } from './context/AssessmentContext';
 
 const KNOWN_INTERVIEW_SKILLS = [
   'python', 'java', 'sql', 'react', 'fastapi', 'dsa',
@@ -31,7 +33,6 @@ function extractResumeSkills(appContext, extractedResumeText) {
     }
   };
 
-  // 1. Check Module A structured state if exposed on AppContext or persisted in localStorage
   const readStoredJson = (key) => {
     try {
       const raw = localStorage.getItem(key);
@@ -50,7 +51,6 @@ function extractResumeSkills(appContext, extractedResumeText) {
     readStoredJson('placebuddy_ats_result'),
   ].filter(Boolean);
 
-  // Prioritize unverified_skills first
   for (const src of candidates) {
     const unverified =
       src?.skill_matrix?.unverified_skills ||
@@ -61,7 +61,6 @@ function extractResumeSkills(appContext, extractedResumeText) {
     }
   }
 
-  // Next add top skill_matrix entries (array of objects/strings or verified_competencies)
   for (const src of candidates) {
     const sm = src?.cognitive_analysis?.skill_matrix || src?.skill_matrix;
     if (Array.isArray(sm)) {
@@ -84,7 +83,6 @@ function extractResumeSkills(appContext, extractedResumeText) {
     appContext.resumeSkills.forEach(pushSkill);
   }
 
-  // 2. Fallback: scan extractedResumeText captured during onboarding
   if (ordered.length === 0 && extractedResumeText) {
     const textLow = extractedResumeText.toLowerCase();
     for (const skill of KNOWN_INTERVIEW_SKILLS) {
@@ -99,84 +97,212 @@ function extractResumeSkills(appContext, extractedResumeText) {
   return ordered.slice(0, 12);
 }
 
-// ── Inner app — only rendered once onboarding is complete ────────────────────
+function readBrowserLocation() {
+  return {
+    pathname: (window.location.pathname || '/').replace(/\/+$/, '') || '/',
+    search: window.location.search || '',
+  };
+}
+
+function viewToPath(viewName) {
+  switch (viewName) {
+    case 'landing':    return '/';
+    case 'login':      return '/login';
+    case 'onboarding': return '/onboarding';
+    case 'dashboard':  return '/dashboard';
+    case 'ats':        return '/ats';
+    case 'mcq':        return '/quiz';
+    case 'aptitude':   return '/aptitude';
+    case 'interview':  return '/interview';
+    default:           return '/dashboard';
+  }
+}
+
 function AppInner() {
   const appContext = useApp();
-  const { isOnboarded, initialTargetRole, extractedResumeText } = appContext;
-  const [view, setView] = useState('dashboard');
+  const {
+    isAuthenticated,
+    authLoading,
+    hasProfile,
+    isOnboarded,
+    initialTargetRole,
+    extractedResumeText,
+    userId,
+    logout,
+  } = appContext;
+  const { resetQ10 } = useQuiz();
+  const { resetAssessment } = useAssessment();
+
+  const [loc, setLoc] = useState(readBrowserLocation);
+
+  const navigate = useCallback((target) => {
+    const [rawPath, rawSearch] = target.split('?');
+    const cleanPath = (rawPath || '/').replace(/\/+$/, '') || '/';
+    const cleanSearch = rawSearch ? `?${rawSearch}` : '';
+    const full = `${cleanPath}${cleanSearch}`;
+    if (window.location.pathname + window.location.search !== full) {
+      window.history.pushState({}, '', full);
+    }
+    setLoc({ pathname: cleanPath, search: cleanSearch });
+  }, []);
+
+  const handleViewChange = useCallback((viewName) => {
+    navigate(viewToPath(viewName));
+  }, [navigate]);
+
+  useEffect(() => {
+    const onPopState = () => setLoc(readBrowserLocation());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const resumeSkills = useMemo(
     () => extractResumeSkills(appContext, extractedResumeText),
     [appContext, extractedResumeText]
   );
 
-  // Gate: show onboarding until resume + role are captured
-  if (!isOnboarded) {
+  const handleSignOut = useCallback(() => {
+    resetQ10();
+    resetAssessment();
+    logout();
+    navigate('/');
+  }, [resetQ10, resetAssessment, logout, navigate]);
+
+  const queryParams = new URLSearchParams(loc.search);
+  const nextParam = queryParams.get('next') || '/onboarding';
+  const normalizedNext = nextParam === '/ats' ? '/ats' : '/onboarding';
+
+  const pathname = loc.pathname;
+  const isProtected = ['/onboarding', '/dashboard', '/ats', '/quiz', '/mcq', '/aptitude', '/interview'].includes(pathname);
+
+  // Guard protected routes while preserving intended destination for /ats vs /onboarding
+  useEffect(() => {
+    if (authLoading) return;
+    if (!isAuthenticated && isProtected) {
+      const targetNext = pathname === '/ats' ? '/ats' : '/onboarding';
+      const loginUrl = `/login?next=${encodeURIComponent(targetNext)}`;
+      window.history.replaceState({}, '', loginUrl);
+      setLoc({ pathname: '/login', search: `?next=${encodeURIComponent(targetNext)}` });
+    }
+  }, [authLoading, isAuthenticated, isProtected, pathname]);
+
+  if (authLoading && isProtected) {
     return (
-      <div className="relative min-h-screen bg-[#E9E1F2] text-[#242424]">
+      <div className="min-h-screen bg-[#F5F4F8] flex items-center justify-center text-sm font-bold text-slate-600">
+        Restoring your PlaceBuddy session…
+      </div>
+    );
+  }
+
+  if (pathname === '/') {
+    return <LandingPage onNavigate={navigate} />;
+  }
+
+  if (pathname === '/login') {
+    if (isAuthenticated) {
+      if (normalizedNext === '/ats') {
+        return <PlaceBuddyDashboard onBack={() => navigate('/dashboard')} />;
+      }
+      return hasProfile || isOnboarded ? (
+        <Dashboard
+          onViewChange={handleViewChange}
+          onEditProfile={() => navigate('/onboarding')}
+          onSignOut={handleSignOut}
+        />
+      ) : (
+        <Onboarding
+          onCompleteRedirect={() => navigate('/dashboard')}
+          onBack={hasProfile ? () => navigate('/dashboard') : undefined}
+        />
+      );
+    }
+    return <LoginPage nextTarget={normalizedNext} onNavigate={navigate} />;
+  }
+
+  if (!isAuthenticated) {
+    return <LoginPage nextTarget={pathname === '/ats' ? '/ats' : '/onboarding'} onNavigate={navigate} />;
+  }
+
+  if (pathname === '/onboarding') {
+    return (
+      <div className="relative min-h-screen bg-[#F5F4F8] text-[#141418]">
         <AmbientBackground />
         <div className="relative z-10">
-          <Onboarding />
+          <Onboarding
+            onCompleteRedirect={() => navigate('/dashboard')}
+            onBack={(hasProfile || initialTargetRole) ? () => navigate('/dashboard') : undefined}
+          />
         </div>
       </div>
     );
   }
 
-  const renderView = () => {
-    switch (view) {
-      case 'dashboard':
-        return <Dashboard onViewChange={setView} />;
+  if (pathname === '/ats') {
+    return (
+      <div className="relative min-h-screen bg-[#F5F4F8] text-[#141418]">
+        <AmbientBackground />
+        <div className="relative z-10">
+          <PlaceBuddyDashboard onBack={() => navigate('/dashboard')} />
+        </div>
+      </div>
+    );
+  }
 
-      case 'ats':
-        return <PlaceBuddyDashboard onBack={() => setView('dashboard')} />;
-
-      case 'mcq':
-        // Technical diagnostic — Quiz manages its own layout
-        return (
+  if (pathname === '/quiz' || pathname === '/mcq') {
+    return (
+      <div className="relative min-h-screen bg-[#F5F4F8] text-[#141418]">
+        <AmbientBackground />
+        <div className="relative z-10">
           <Quiz
             key="mcq"
             moduleType="technical"
-            onBackToDashboard={() => setView('dashboard')}
+            onBackToDashboard={() => navigate('/dashboard')}
           />
-        );
+        </div>
+      </div>
+    );
+  }
 
-      case 'aptitude':
-        // Aptitude assessment — reuses Quiz component with aptitude moduleType
-        return (
+  if (pathname === '/aptitude') {
+    return (
+      <div className="relative min-h-screen bg-[#F5F4F8] text-[#141418]">
+        <AmbientBackground />
+        <div className="relative z-10">
           <Quiz
             key="aptitude"
             moduleType="aptitude"
-            onBackToDashboard={() => setView('dashboard')}
+            onBackToDashboard={() => navigate('/dashboard')}
           />
-        );
+        </div>
+      </div>
+    );
+  }
 
-      case 'interview':
-        // Module D: Video Mock Interview
-        return (
-          <VideoInterview
-            targetRole={initialTargetRole || 'Software Engineer'}
-            resumeSkills={resumeSkills}
-            userId={appContext?.userId || 'anonymous'}
-            onBack={() => setView('dashboard')}
-          />
-        );
-
-      default:
-        return <Dashboard onViewChange={setView} />;
-    }
-  };
+  if (pathname === '/interview') {
+    return (
+      <VideoInterview
+        targetRole={initialTargetRole || 'Software Engineer'}
+        resumeSkills={resumeSkills}
+        userId={userId || 'default_user'}
+        onBack={() => navigate('/dashboard')}
+      />
+    );
+  }
 
   return (
-    <div className="relative min-h-screen bg-[#E9E1F2] text-[#242424]">
+    <div className="relative min-h-screen bg-[#F5F4F8] text-[#141418]">
       <AmbientBackground />
       <div className="relative z-10">
-        {renderView()}
+        <Dashboard
+          onViewChange={handleViewChange}
+          onEditProfile={() => navigate('/onboarding')}
+          onSignOut={handleSignOut}
+        />
       </div>
     </div>
   );
 }
 
-// ── Root — providers wrapping order: AppProvider > AssessmentProvider > QuizProvider ──
 export default function App() {
   return (
     <AppProvider>

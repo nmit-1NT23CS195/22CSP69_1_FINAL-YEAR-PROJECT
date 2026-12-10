@@ -3,8 +3,7 @@ import { UserCircle, UploadCloud, FileText, ChevronDown, ChevronRight, CheckCirc
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import jsPDF from 'jspdf';
 import { useApp } from './context/AppContext';
-
-const API_BASE_URL = "http://127.0.0.1:8080";
+import { API_BASE_URL } from './config/api';
 
 const formatSkillName = (skill) => {
   if (!skill) return "";
@@ -20,7 +19,7 @@ const formatSkillName = (skill) => {
 
 export default function PlaceBuddyDashboard({ onBack }) {
   // ── Global State Vault ────────────────────────────────────────────────────
-  const { resumeFile, setResumeFile, initialTargetRole } = useApp();
+  const { resumeFile, setResumeFile, initialTargetRole, userId } = useApp();
 
   const [appState, setAppState] = useState('idle'); // idle, analyzing, results_heatmap, results_detailed
   const [atsError, setAtsError] = useState('');
@@ -222,6 +221,7 @@ export default function PlaceBuddyDashboard({ onBack }) {
     try {
       const formData = new FormData();
       formData.append("resume", resumeFile);
+      formData.append("user_id", userId || "default_user");
       if (jdText) formData.append("jd_text", jdText);
       if (jdFile) formData.append("jd_file", jdFile);
       if (selectedRole) formData.append("role", selectedRole);

@@ -50,13 +50,13 @@ import logging
 import random
 from typing import Any, AsyncGenerator
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
-from app.db.models import AptitudeQuestion, Question
+from app.db.models import AptitudeQuestion, AssessmentEvent, Question
 
 logger = logging.getLogger(__name__)
 
@@ -1002,3 +1002,101 @@ async def stream_assessment(
             "Connection":        "keep-alive",
         },
     )
+
+
+# ---------------------------------------------------------------------------
+# Telemetry completion endpoint (Modules B & C -> assessment_events)
+# ---------------------------------------------------------------------------
+
+_DIFFICULTY_MULTIPLIERS: dict[str, float] = {
+    "easy":   0.85,
+    "medium": 1.00,
+    "hard":   1.15,
+}
+
+
+class AssessmentCompleteRequest(BaseModel):
+    user_id: str = Field(default="default_user")
+    module_type: str = Field(..., description="'technical' | 'aptitude'")
+    correct_count: int = Field(..., ge=0)
+    total_questions: int = Field(..., gt=0)
+    difficulty: str = Field(default="medium")
+    session_id: str | None = Field(default=None)
+
+    @field_validator("module_type")
+    @classmethod
+    def _validate_mod(cls, v: str) -> str:
+        mod = (v or "").strip().lower()
+        if mod not in {"technical", "aptitude"}:
+            raise ValueError("module_type must be 'technical' or 'aptitude'")
+        return mod
+
+    @field_validator("user_id")
+    @classmethod
+    def _clean_user(cls, v: str) -> str:
+        return (v or "default_user").strip() or "default_user"
+
+
+@router.post(
+    "/complete",
+    summary="Log completed Technical (Module B) or Aptitude (Module C) quiz to assessment_events",
+)
+def complete_assessment(
+    payload: AssessmentCompleteRequest,
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    if payload.correct_count > payload.total_questions:
+        raise HTTPException(status_code=422, detail="correct_count cannot exceed total_questions.")
+
+    diff_clean = (payload.difficulty or "medium").strip().lower()
+    multiplier = _DIFFICULTY_MULTIPLIERS.get(diff_clean, 1.00)
+    raw_score = round(min(max((payload.correct_count / payload.total_questions) * 100.0, 0.0), 100.0), 2)
+    normalized_score = round(min(max(payload.correct_count / payload.total_questions, 0.0), 1.0), 4)
+
+    # Deduplicate by session_id if supplied
+    if payload.session_id:
+        recent_rows = (
+            db.query(AssessmentEvent)
+            .filter(
+                AssessmentEvent.user_id == payload.user_id,
+                AssessmentEvent.module_type == payload.module_type,
+            )
+            .order_by(AssessmentEvent.id.desc())
+            .limit(25)
+            .all()
+        )
+        for existing in recent_rows:
+            meta = existing.metadata_json or {}
+            if isinstance(meta, dict) and meta.get("session_id") == payload.session_id:
+                return {
+                    "status": "deduplicated",
+                    "event_id": existing.id,
+                    "module_type": existing.module_type,
+                    "raw_score": existing.raw_score,
+                    "normalized_score": existing.normalized_score,
+                }
+
+    event = AssessmentEvent(
+        user_id=payload.user_id,
+        module_type=payload.module_type,
+        raw_score=raw_score,
+        normalized_score=normalized_score,
+        difficulty_multiplier=multiplier,
+        metadata_json={
+            "correct_count": payload.correct_count,
+            "total_questions": payload.total_questions,
+            "difficulty": diff_clean,
+            "session_id": payload.session_id,
+        },
+    )
+    db.add(event)
+    db.commit()
+    db.refresh(event)
+
+    return {
+        "status": "recorded",
+        "event_id": event.id,
+        "module_type": event.module_type,
+        "raw_score": event.raw_score,
+        "normalized_score": event.normalized_score,
+    }

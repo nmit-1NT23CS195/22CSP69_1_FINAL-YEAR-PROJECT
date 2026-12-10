@@ -4,6 +4,7 @@ import QuizResult from "./QuizResult";
 import { useQuiz } from "../../context/QuizContext";
 import { useApp } from "../../context/AppContext";
 import { useAssessment } from "../../context/AssessmentContext";
+import { API_BASE_URL } from "../../config/api";
 import {
   BrainCircuit, ChevronRight, Zap, Terminal, Clock,
   CheckCircle2, XCircle, ArrowLeft, RotateCcw, BookOpen,
@@ -45,7 +46,7 @@ function TimerDisplay({ seconds, isWarning }) {
   );
 }
 
-const API_BASE_URL = "http://127.0.0.1:8080";
+// API_BASE_URL imported from ../../config/api
 
 // ── PRS STANDBY SCREEN ───────────────────────────────────────────────────
 function PrsStandby({ moduleType, onLaunch, loading, loadingStage, error, onBackToDashboard }) {
@@ -229,6 +230,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [answered, setAnswered] = useState(false);
   const timerRef = useRef(null);
+  const sessionIdRef = useRef(null);
 
   const handleBackToDashboard = useCallback(() => {
     if (timerRef.current) {
@@ -239,7 +241,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   }, [onBackToDashboard]);
 
   const { setQ10Score } = useQuiz();
-  const { resumeFile, initialTargetRole } = useApp();
+  const { resumeFile, initialTargetRole, userId } = useApp();
   const { technicalQuestions, aptitudeQuestions } = useAssessment();
 
   const _mapStreamQuestions = (rawList) =>
@@ -353,6 +355,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   };
 
   const _startQuiz = (questions) => {
+    sessionIdRef.current = `${moduleType}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     setQuizData(questions);
     setAnswers(new Array(questions.length).fill(null));
     setCurrentQuestion(0);
@@ -405,6 +408,20 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
 
     await saveQuizResult(quizData, answers, score);
 
+    // Non-blocking PRS telemetry event for Module B ('technical') / Module C ('aptitude')
+    fetch(`${API_BASE_URL}/api/assessment/complete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId || 'default_user',
+        module_type: isAptitude ? 'aptitude' : 'technical',
+        correct_count: correct,
+        total_questions: quizData.length,
+        difficulty: 'medium',
+        session_id: sessionIdRef.current,
+      }),
+    }).catch(() => {});
+
     const tip = score === 100
       ? "Outstanding technical mastery! Your placement readiness profile is in the top tier."
       : score >= 70
@@ -421,7 +438,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
       improvementTip: tip,
     });
     setPhase('result');
-  }, [quizData, answers, setQ10Score]);
+  }, [quizData, answers, setQ10Score, isAptitude, userId]);
 
   const handleRestart = () => {
     setQuizData(null);

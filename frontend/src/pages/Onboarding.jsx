@@ -1,14 +1,14 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
-import { UploadCloud, FileText, Target, Zap, Shield, Sparkles, X, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { UploadCloud, FileText, Target, Zap, Shield, Sparkles, X, ChevronRight, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { API_BASE_URL } from '../config/api';
 
-const API_BASE_URL = "http://127.0.0.1:8080";
-
-export default function Onboarding() {
-  const { completeOnboarding } = useApp();
+export default function Onboarding({ onCompleteRedirect, onBack }) {
+  const { completeOnboarding, userId, initialTargetRole, cgpa } = useApp();
 
   const [resumeFile, setResumeFile] = useState(null);
-  const [targetRole, setTargetRole] = useState('');
+  const [targetRole, setTargetRole] = useState(() => initialTargetRole || '');
+  const [cgpaInput, setCgpaInput] = useState(() => (cgpa != null ? String(cgpa) : ''));
   const [isDragging, setIsDragging] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -49,6 +49,16 @@ export default function Onboarding() {
     if (!resumeFile) { setError('Please upload your resume PDF.'); return; }
     if (!targetRole.trim()) { setError('Please enter your target role.'); return; }
 
+    let parsedCgpa = null;
+    if (cgpaInput.trim() !== '') {
+      parsedCgpa = parseFloat(cgpaInput);
+      if (!Number.isFinite(parsedCgpa) || parsedCgpa < 0 || parsedCgpa > 10) {
+        setError('CGPA must be a valid number between 0.00 and 10.00.');
+        return;
+      }
+      parsedCgpa = Math.round(parsedCgpa * 100) / 100;
+    }
+
     setIsLoading(true);
     setError('');
     setLoadingStage('Extracting resume text...');
@@ -78,9 +88,20 @@ export default function Onboarding() {
       const text = data.resume_text || '';
 
       setLoadingStage('Securing to vault...');
+      await fetch(`${API_BASE_URL}/api/prs/profile`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_id: userId || 'default_user',
+          cgpa: parsedCgpa,
+          target_role: targetRole.trim(),
+        }),
+      }).catch(() => {});
+
       await new Promise(r => setTimeout(r, 400)); // brief UX moment
 
-      completeOnboarding(resumeFile, text, targetRole.trim());
+      completeOnboarding(resumeFile, text, targetRole.trim(), parsedCgpa);
+      onCompleteRedirect?.();
     } catch (err) {
       setError(err.message || 'Resume upload failed.');
       setIsLoading(false);
@@ -92,6 +113,18 @@ export default function Onboarding() {
   return (
     <div className="min-h-screen flex items-center justify-center p-6 py-12">
       <div className="w-full max-w-xl animate-fade-up">
+        {onBack && (
+          <div className="mb-4">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200/80 text-slate-700 hover:bg-slate-50 hover:text-slate-900 text-sm font-medium shadow-xs transition"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+        )}
 
         {/* ── Brand Header ────────────────────────────────────────── */}
         <div className="text-center mb-8">
@@ -230,6 +263,30 @@ export default function Onboarding() {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Step 3: Optional CGPA */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-full bg-[#DEECEC] text-teal-deep font-bold text-xs flex items-center justify-center">
+                  3
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-charcoal">CGPA (out of 10)</span>
+              </div>
+              <span className="text-[11px] font-medium text-charcoal-muted">Optional · or auto-extracted</span>
+            </div>
+
+            <input
+              type="number"
+              min="0"
+              max="10"
+              step="0.01"
+              value={cgpaInput}
+              onChange={(e) => { setCgpaInput(e.target.value); setError(''); }}
+              placeholder="e.g. 8.45 (leave blank to auto-detect from resume)"
+              className="w-full px-4 py-3 bg-[#FAF8FD] border border-[#242424]/15 rounded-2xl text-sm font-medium text-charcoal placeholder:text-charcoal-faint focus:outline-none focus:ring-2 focus:ring-[#242424]/20 focus:border-[#242424] focus:bg-white transition-all"
+            />
           </div>
 
           {/* Error Message */}
