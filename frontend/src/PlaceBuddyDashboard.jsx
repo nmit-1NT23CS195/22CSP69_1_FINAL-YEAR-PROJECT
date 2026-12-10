@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { UserCircle, UploadCloud, FileText, ChevronDown, ChevronRight, CheckCircle2, AlertCircle, XCircle, Target, Compass, BrainCircuit, Rocket, Activity, Briefcase, Lightbulb, ArrowLeft, ArrowRight, Eye, EyeOff, Download, History, Trash2, Clock, ShieldCheck, Sparkles } from 'lucide-react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
 import { useApp } from './context/AppContext';
-import { API_BASE_URL } from './config/api';
+import { apiFetch } from './config/api';
 
 const formatSkillName = (skill) => {
   if (!skill) return "";
@@ -145,7 +145,7 @@ export default function PlaceBuddyDashboard({ onBack }) {
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/roles/`)
+    apiFetch('/roles/')
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data)) {
@@ -225,7 +225,7 @@ export default function PlaceBuddyDashboard({ onBack }) {
       if (jdFile) formData.append("jd_file", jdFile);
       if (selectedRole) formData.append("role", selectedRole);
 
-      const coreRes = await fetch(`${API_BASE_URL}/ats/score/core`, {
+      const coreRes = await apiFetch('/ats/score/core', {
         method: "POST",
         body: formData,
       });
@@ -275,7 +275,7 @@ export default function PlaceBuddyDashboard({ onBack }) {
             resume_sections: data.resume_sections || null,
           };
 
-          fetch(`${API_BASE_URL}/ats/score/deep`, {
+          apiFetch('/ats/score/deep', {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(deepPayload),

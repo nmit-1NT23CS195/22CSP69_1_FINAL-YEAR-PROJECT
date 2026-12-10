@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { API_BASE_URL } from '../config/api';
+import { apiFetch } from '../config/api';
 
 /**
  * AssessmentContext
@@ -36,8 +36,6 @@ import { API_BASE_URL } from '../config/api';
  *   isPrefetchingSecondary true while the secondary module is still arriving
  *   streamError            string | null — last error message
  */
-
-const API_BASE = API_BASE_URL;
 
 const AssessmentContext = createContext(null);
 
@@ -134,7 +132,7 @@ export const AssessmentProvider = ({ children }) => {
       });
 
       try {
-        const response = await fetch(`${API_BASE}/api/assessment/stream`, {
+        const response = await apiFetch('/api/assessment/stream', {
           method:  'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
           body,

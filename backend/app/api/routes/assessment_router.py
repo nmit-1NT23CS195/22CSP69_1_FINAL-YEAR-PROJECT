@@ -56,6 +56,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.security import get_current_user_id
 from app.db.database import get_db
 from app.db.models import AptitudeQuestion, AssessmentEvent, Question
 
@@ -992,6 +993,7 @@ async def _sse_generator(
 )
 async def stream_assessment(
     payload: AssessmentRequest,
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> StreamingResponse:
     return StreamingResponse(
@@ -1044,6 +1046,7 @@ class AssessmentCompleteRequest(BaseModel):
 )
 def complete_assessment(
     payload: AssessmentCompleteRequest,
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     if payload.correct_count > payload.total_questions:
@@ -1059,7 +1062,7 @@ def complete_assessment(
         recent_rows = (
             db.query(AssessmentEvent)
             .filter(
-                AssessmentEvent.user_id == payload.user_id,
+                AssessmentEvent.user_id == current_user_id,
                 AssessmentEvent.module_type == payload.module_type,
             )
             .order_by(AssessmentEvent.id.desc())
@@ -1078,7 +1081,7 @@ def complete_assessment(
                 }
 
     event = AssessmentEvent(
-        user_id=payload.user_id,
+        user_id=current_user_id,
         module_type=payload.module_type,
         raw_score=raw_score,
         normalized_score=normalized_score,
@@ -1100,7 +1103,7 @@ def complete_assessment(
         existing = (
             db.query(AssessmentEvent)
             .filter(
-                AssessmentEvent.user_id == payload.user_id,
+                AssessmentEvent.user_id == current_user_id,
                 AssessmentEvent.module_type == payload.module_type,
                 AssessmentEvent.session_id == payload.session_id,
             )

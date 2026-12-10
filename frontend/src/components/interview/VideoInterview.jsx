@@ -37,7 +37,7 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
-import { API_BASE_URL } from '../../config/api';
+import { API_BASE_URL, apiFetch } from '../../config/api';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const API_BASE        = API_BASE_URL;
@@ -451,7 +451,7 @@ export default function VideoInterview({
         url.searchParams.set('skills', normalizedSkills.join(','));
       }
 
-      const res = await fetch(url.toString());
+      const res = await apiFetch(url.toString());
       if (import.meta.env.DEV) {
         console.log('[VideoInterview] GET questions response:', res.status, res.statusText);
       }
@@ -625,7 +625,7 @@ export default function VideoInterview({
     });
 
     try {
-      const res = await fetch(`${API_BASE}/api/interview/submit`, {
+      const res = await apiFetch('/api/interview/submit', {
         method: 'POST',
         body: form,
       });

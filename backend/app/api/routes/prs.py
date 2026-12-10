@@ -15,9 +15,10 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.core.security import get_current_user_id
 from app.db.database import get_db
 from app.db.models import PRSHistory, StudentProfile
 from app.services.prs_service import get_prs_service
@@ -26,15 +27,9 @@ router = APIRouter()
 
 
 class StudentProfileUpdateRequest(BaseModel):
-    user_id: str = Field(default="default_user")
+    user_id: Optional[str] = Field(default=None)
     cgpa: Optional[float] = Field(default=None, ge=0.0, le=10.0)
     target_role: Optional[str] = Field(default=None)
-
-    @field_validator("user_id")
-    @classmethod
-    def _clean_user_id(cls, v: str) -> str:
-        cleaned = (v or "default_user").strip()
-        return cleaned or "default_user"
 
 
 def _profile_to_dict(user_id: str, profile: Optional[StudentProfile]) -> dict:
@@ -59,20 +54,20 @@ def _profile_to_dict(user_id: str, profile: Optional[StudentProfile]) -> dict:
 
 @router.get("/profile", summary="Get StudentProfile CGPA and target role")
 def get_prs_profile(
-    user_id: str = Query(default="default_user"),
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    norm_user = (user_id or "default_user").strip() or "default_user"
-    profile = db.query(StudentProfile).filter(StudentProfile.user_id == norm_user).first()
-    return _profile_to_dict(norm_user, profile)
+    profile = db.query(StudentProfile).filter(StudentProfile.user_id == current_user_id).first()
+    return _profile_to_dict(current_user_id, profile)
 
 
 @router.post("/profile", summary="Update StudentProfile CGPA (0–10) and target role")
 def update_prs_profile(
     payload: StudentProfileUpdateRequest,
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    norm_user = payload.user_id
+    norm_user = current_user_id
     role_clean = payload.target_role.strip() if payload.target_role and payload.target_role.strip() else None
 
     if payload.cgpa is not None and not (0.0 <= payload.cgpa <= 10.0):
@@ -103,24 +98,23 @@ def update_prs_profile(
 
 @router.get("/compute", summary="Compute current Placement Readiness Score")
 def compute_prs(
-    user_id: str = Query(default="default_user"),
     persist: bool = Query(default=True),
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> dict:
     prs_service = get_prs_service()
-    return prs_service.compute_prs(db=db, user_id=user_id, persist=persist)
+    return prs_service.compute_prs(db=db, user_id=current_user_id, persist=persist)
 
 
 @router.get("/history", summary="Fetch chronological PRSHistory snapshots")
 def get_prs_history(
-    user_id: str = Query(default="default_user"),
     limit: int = Query(default=30, ge=1, le=200),
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> list[dict]:
-    norm_user = (user_id or "default_user").strip() or "default_user"
     rows = (
         db.query(PRSHistory)
-        .filter(PRSHistory.user_id == norm_user)
+        .filter(PRSHistory.user_id == current_user_id)
         .order_by(PRSHistory.created_at.desc(), PRSHistory.id.desc())
         .limit(limit)
         .all()

@@ -18,7 +18,7 @@ import {
   TrendingUp,
   Video,
 } from 'lucide-react';
-import { API_BASE_URL } from '../../config/api';
+import { apiFetch } from '../../config/api';
 import { useApp } from '../../context/AppContext';
 
 const SIGNAL_META = {
@@ -388,10 +388,9 @@ export default function PRSPanel({ onNavigateModule, onPrsLoaded }) {
   const fetchPRS = useCallback(async (signal) => {
     setError('');
     try {
-      const qs = `user_id=${encodeURIComponent(effectiveUser)}`;
       const [compRes, histRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/prs/compute?${qs}`, { signal }),
-        fetch(`${API_BASE_URL}/api/prs/history?${qs}`, { signal }),
+        apiFetch('/api/prs/compute', { signal }),
+        apiFetch('/api/prs/history', { signal }),
       ]);
       if (!compRes.ok) {
         const txt = await compRes.text().catch(() => '');
@@ -433,11 +432,10 @@ export default function PRSPanel({ onNavigateModule, onPrsLoaded }) {
     }
     setSavingCgpa(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/prs/profile`, {
+      const res = await apiFetch('/api/prs/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: effectiveUser,
           cgpa: Math.round(num * 100) / 100,
           target_role: initialTargetRole || null,
         }),

@@ -9,7 +9,7 @@ import {
   Sparkles,
   User,
 } from 'lucide-react';
-import { API_BASE_URL } from '../config/api';
+import { apiFetch } from '../config/api';
 import { useApp } from '../context/AppContext';
 
 export default function LoginPage({ nextTarget = '/onboarding', onNavigate }) {
@@ -55,7 +55,7 @@ export default function LoginPage({ nextTarget = '/onboarding', onNavigate }) {
           ? { full_name: fullName.trim(), email: email.trim(), password }
           : { email: email.trim(), password };
 
-      const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+      const res = await apiFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -84,7 +84,7 @@ export default function LoginPage({ nextTarget = '/onboarding', onNavigate }) {
     setError('');
     setDemoLoading(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/auth/demo`, { method: 'POST' });
+      const res = await apiFetch('/api/auth/demo', { method: 'POST' });
       const raw = await res.text();
       let data = null;
       try {

@@ -4,7 +4,7 @@ import QuizResult from "./QuizResult";
 import { useQuiz } from "../../context/QuizContext";
 import { useApp } from "../../context/AppContext";
 import { useAssessment } from "../../context/AssessmentContext";
-import { API_BASE_URL } from "../../config/api";
+import { apiFetch } from "../../config/api";
 import {
   BrainCircuit, ChevronRight, Zap, Terminal, Clock,
   CheckCircle2, XCircle, ArrowLeft, RotateCcw, BookOpen,
@@ -303,7 +303,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
       coreForm.append('resume', resumeFile);
       if (initialTargetRole) coreForm.append('role', initialTargetRole);
 
-      const coreRes = await fetch(`${API_BASE_URL}/ats/score/core`, {
+      const coreRes = await apiFetch('/ats/score/core', {
         method: 'POST',
         body: coreForm,
       });
@@ -320,7 +320,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
       const missingSkills    = (coreData.missing_skills || []);
 
       setLoadingStage('Generating personalized questions...');
-      const mcqRes = await fetch(`${API_BASE_URL}/api/mcq/generate`, {
+      const mcqRes = await apiFetch('/api/mcq/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -416,7 +416,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
     await saveQuizResult(quizData, latestAnswers, score);
 
     // Non-blocking PRS telemetry event for Module B ('technical') / Module C ('aptitude')
-    fetch(`${API_BASE_URL}/api/assessment/complete`, {
+    apiFetch('/api/assessment/complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

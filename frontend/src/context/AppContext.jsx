@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useCallback, useEffect } from 'react';
-import { API_BASE_URL } from '../config/api';
+import { apiFetch } from '../config/api';
 
 /**
  * AppContext — Global Auth & Student Profile State Vault
@@ -107,7 +107,7 @@ export const AppProvider = ({ children }) => {
       return null;
     }
     try {
-      const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      const res = await apiFetch('/api/auth/me', {
         headers: { Authorization: `Bearer ${activeToken}` },
       });
       if (res.status === 401 || res.status === 403) {
@@ -146,6 +146,12 @@ export const AppProvider = ({ children }) => {
       setAuthLoading(false);
     }
   }, [token, logout, setCgpa, userId]);
+
+  useEffect(() => {
+    const onUnauthorized = () => logout();
+    window.addEventListener('placebuddy:unauthorized', onUnauthorized);
+    return () => window.removeEventListener('placebuddy:unauthorized', onUnauthorized);
+  }, [logout]);
 
   useEffect(() => {
     if (token) {

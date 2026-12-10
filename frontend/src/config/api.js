@@ -21,8 +21,19 @@ export async function apiFetch(path, options = {}) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  return fetch(url, {
+  const res = await fetch(url, {
     ...options,
     headers,
   });
+
+  const isAuthEndpoint =
+    url.includes("/api/auth/login") ||
+    url.includes("/api/auth/register") ||
+    url.includes("/api/auth/demo");
+
+  if (res.status === 401 && !isAuthEndpoint && typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("placebuddy:unauthorized"));
+  }
+
+  return res;
 }

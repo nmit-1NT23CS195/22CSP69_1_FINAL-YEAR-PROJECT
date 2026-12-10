@@ -34,6 +34,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.core.security import get_current_user_id
 from app.core.uploads import ALLOWED_VIDEO_EXTENSIONS, MAX_VIDEO_BYTES, read_upload_with_limit
 from app.db.database import get_db
 from app.db.models import AssessmentEvent, InterviewQuestion, InterviewResult
@@ -582,6 +583,7 @@ async def submit_interview(
         "medium",
         description="Difficulty level selected by the user: 'easy', 'medium', or 'hard'.",
     ),
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> dict:
     """Accept 5 video uploads + 5 question IDs, process and evaluate them.
@@ -732,7 +734,7 @@ async def submit_interview(
         # Non-fatal: a DB write failure must NOT prevent the client from
         # receiving the evaluation report it already paid compute cost for.
         result_id: Optional[int] = None
-        norm_user = (user_id or "default_user").strip() or "default_user"
+        norm_user = current_user_id
         norm_role = (target_role or "general").strip().lower() or "general"
         norm_diff = (difficulty or "medium").strip().lower() or "medium"
         normalized_score = round(min(max(composite_score / 100.0, 0.0), 1.0), 4)
@@ -805,14 +807,13 @@ async def submit_interview(
     tags=["Mock Interview"],
 )
 async def get_latest_interview_result(
-    user_id: str = "default_user",
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> dict:
     """Return latest InterviewResult summary or ``{"latest": null}`` if none exists."""
-    norm_user = (user_id or "default_user").strip() or "default_user"
     latest_row = (
         db.query(InterviewResult)
-        .filter(InterviewResult.user_id == norm_user)
+        .filter(InterviewResult.user_id == current_user_id)
         .order_by(InterviewResult.created_at.desc(), InterviewResult.id.desc())
         .first()
     )

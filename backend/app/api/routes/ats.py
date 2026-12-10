@@ -17,8 +17,9 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from typing import Any, Dict, List, Optional
 
-from app.db.database import get_db
+from app.core.security import get_current_user_id
 from app.core.uploads import MAX_RESUME_BYTES, read_upload_with_limit
+from app.db.database import get_db
 from app.services.ats_service import run_pipeline, run_core_pipeline, run_deep_pipeline
 from app.services.prs_service import record_ats_telemetry_and_cgpa
 from app.api.schemas import ATSAnalysisResponse
@@ -129,6 +130,7 @@ async def score_resume_core(
     jd_text: str = Form("", description="Raw job description text"),
     role: str = Form("", description="Job role name for role-based skill lookup"),
     user_id: str = Form("default_user", description="Caller user identifier for PRS telemetry"),
+    current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """
@@ -176,7 +178,7 @@ async def score_resume_core(
     # Non-blocking PRS telemetry + 3-tier resume Education CGPA fallback
     record_ats_telemetry_and_cgpa(
         db=db,
-        user_id=user_id,
+        user_id=current_user_id,
         target_role=role or "",
         overall_score=float(result.get("ats_score", 0.0)),
         resume_sections=result.get("resume_sections"),
@@ -187,7 +189,10 @@ async def score_resume_core(
 
 
 @router.post("/score/deep")
-async def score_resume_deep(payload: DeepAnalysisRequest) -> Dict[str, Any]:
+async def score_resume_deep(
+    payload: DeepAnalysisRequest,
+    current_user_id: str = Depends(get_current_user_id),
+) -> Dict[str, Any]:
     """
     Stage 2 of the two-stage pipeline.
 

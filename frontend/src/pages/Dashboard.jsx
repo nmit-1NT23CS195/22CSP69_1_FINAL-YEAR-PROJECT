@@ -4,7 +4,7 @@ import {
   CheckCircle2, ChevronRight, Loader2, LogOut, Shield,
   Target, Terminal, Video,
 } from 'lucide-react';
-import { API_BASE_URL } from '../config/api';
+import { apiFetch } from '../config/api';
 import { useApp } from '../context/AppContext';
 import { useAssessment } from '../context/AssessmentContext';
 import PRSPanel from '../components/prs/PRSPanel';
@@ -81,10 +81,10 @@ export default function Dashboard({ onViewChange, onEditProfile, onSignOut }) {
   const [latestInterview, setLatestInterview] = useState(null);
   const [prsSummary, setPrsSummary] = useState(null);
 
-  // ── Fetch latest Module D interview score scoped by authenticated userId ──
+  // ── Fetch latest Module D interview score scoped by authenticated Bearer token ──
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API_BASE_URL}/api/interview/latest?user_id=${encodeURIComponent(effectiveUser)}`, {
+    apiFetch('/api/interview/latest', {
       signal: controller.signal,
     })
       .then(res => (res.ok ? res.json() : null))

@@ -13,6 +13,8 @@ from typing import List, Optional, Tuple
 
 _ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
+_DEFAULT_DEV_SECRET = "placebuddy-dev-secret-key-2026-nmit"
+
 _DEFAULT_ORIGINS = (
     "http://localhost:5173,"
     "http://127.0.0.1:5173,"
@@ -45,7 +47,17 @@ def read_env_var(key: str, default: Optional[str] = None) -> Optional[str]:
     return default
 
 
-SECRET_KEY: str = read_env_var("SECRET_KEY", "placebuddy-dev-secret-key-2026-nmit") or "placebuddy-dev-secret-key-2026-nmit"
+APP_ENV: str = (read_env_var("APP_ENV", os.getenv("APP_ENV", "development")) or "development").strip().lower()
+_raw_secret = read_env_var("SECRET_KEY")
+
+if APP_ENV == "production":
+    if not _raw_secret or len(_raw_secret) < 32 or _raw_secret == _DEFAULT_DEV_SECRET:
+        raise RuntimeError(
+            "Invalid SECRET_KEY for production (APP_ENV=production): SECRET_KEY must be set, "
+            "at least 32 characters long, and must not equal the development default."
+        )
+
+SECRET_KEY: str = _raw_secret or _DEFAULT_DEV_SECRET
 
 
 def get_allowed_origins() -> Tuple[List[str], Optional[str]]:

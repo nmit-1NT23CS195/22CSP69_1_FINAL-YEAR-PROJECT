@@ -1,10 +1,10 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { useApp } from '../context/AppContext';
 import { UploadCloud, FileText, Target, Zap, Shield, Sparkles, X, ChevronRight, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { API_BASE_URL } from '../config/api';
+import { apiFetch } from '../config/api';
 
 export default function Onboarding({ onCompleteRedirect, onBack }) {
-  const { completeOnboarding, userId, initialTargetRole, cgpa } = useApp();
+  const { completeOnboarding, initialTargetRole, cgpa } = useApp();
 
   const [resumeFile, setResumeFile] = useState(null);
   const [targetRole, setTargetRole] = useState(() => initialTargetRole || '');
@@ -67,7 +67,7 @@ export default function Onboarding({ onCompleteRedirect, onBack }) {
       const formData = new FormData();
       formData.append('file', resumeFile);
 
-      const res = await fetch(`${API_BASE_URL}/resume/upload`, {
+      const res = await apiFetch('/resume/upload', {
         method: 'POST',
         body: formData,
       });
@@ -88,11 +88,10 @@ export default function Onboarding({ onCompleteRedirect, onBack }) {
       const text = data.resume_text || '';
 
       setLoadingStage('Securing to vault...');
-      const profRes = await fetch(`${API_BASE_URL}/api/prs/profile`, {
+      const profRes = await apiFetch('/api/prs/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          user_id: userId || 'default_user',
           cgpa: parsedCgpa,
           target_role: targetRole.trim(),
         }),
