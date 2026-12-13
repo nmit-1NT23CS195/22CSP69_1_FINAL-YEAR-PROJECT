@@ -116,6 +116,8 @@ def _build_action_verbs_processor() -> KeywordProcessor:
         "executed", "directed", "formulated", "conceptualized", "mentored",
         "delivered", "resolved", "automated", "maximized", "accelerated",
         "reduced", "increased", "improved", "negotiated", "secured",
+        "built", "deployed", "architected", "created", "scaled", "migrated",
+        "refactored", "tested", "debugged", "integrated",
     ]
 
     for verb in action_verbs_db:

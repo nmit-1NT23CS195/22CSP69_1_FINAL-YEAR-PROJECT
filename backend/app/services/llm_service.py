@@ -32,7 +32,7 @@ import json
 import logging
 import os
 import secrets
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import httpx
 
@@ -41,10 +41,13 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-_LLM_API_URL: str = os.environ.get(
-    "LLM_API_URL",
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent",
+_PRIMARY_LLM_URL: str = (
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 )
+_FALLBACK_LLM_URL: str = (
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent"
+)
+_LLM_API_URL: str = os.environ.get("LLM_API_URL", _PRIMARY_LLM_URL)
 
 
 def get_api_key() -> Optional[str]:
@@ -193,6 +196,9 @@ one of three tiers. Do NOT group into broad categories.
 - verified_competencies: Skills with explicit proof (specific project/experience + outcome in resume).
 - unverified_skills: Skills listed in skills section but with ZERO project-level validation.
 - missing_skills: Skills demanded by the JD but completely absent from the resume.
+SENIORITY & CERTIFICATIONS RULE: Calibrate missing_skills strictly to practical engineering
+concepts appropriate for the target role's seniority level; NEVER list missing vendor certifications
+under missing_skills.
 
 TASK 2 — BRUTAL ARCHITECTURAL QUESTIONS (EXACTLY 3):
 Generate 3 hostile, production-grade questions. Each must:
@@ -294,12 +300,21 @@ def _wrap_untrusted_deep(structured_profile: str, jd_text: str) -> str:
 # Internal helpers
 # ---------------------------------------------------------------------------
 
-def _build_url() -> str:
+def _build_url(base_url: Optional[str] = None) -> str:
     """Construct the Gemini API URL with the API key appended."""
-    if "key=" in _LLM_API_URL:
-        return _LLM_API_URL
-    sep = "&" if "?" in _LLM_API_URL else "?"
-    return f"{_LLM_API_URL}{sep}key={_LLM_API_KEY}"
+    target = base_url or _LLM_API_URL
+    if "key=" in target:
+        return target
+    sep = "&" if "?" in target else "?"
+    return f"{target}{sep}key={_LLM_API_KEY}"
+
+
+def _get_candidate_urls() -> List[str]:
+    """Return ordered Gemini model URLs: primary gemini-2.5-flash then gemini-3.1-flash-lite."""
+    candidates: List[str] = [_PRIMARY_LLM_URL, _FALLBACK_LLM_URL]
+    if _LLM_API_URL and _LLM_API_URL not in candidates:
+        candidates.insert(0, _LLM_API_URL)
+    return candidates
 
 
 def _build_payload(system_prompt: str, schema: Dict[str, Any], user_text: str) -> Dict[str, Any]:
@@ -329,6 +344,7 @@ _CORE_FALLBACK: Dict[str, Any] = {
     "llm_diagnosis_score": 0.0,
     "star_bullet_rewrite": None,
     "matched_certifications": [],
+    "_llm_available": False,
 }
 
 _DEEP_FALLBACK: Dict[str, Any] = {
@@ -362,58 +378,124 @@ async def _call_gemini_async(
         3. General Exception                          → log raw error
     No retries are attempted (fail-fast + graceful degradation).
     """
-    url = _build_url()
     payload = _build_payload(system_prompt, schema, user_text)
-    try:
-        response = await client.post(
-            url,
-            json=payload,
-            headers={"Content-Type": "application/json"},
-        )
-        response.raise_for_status()
-        data = response.json()
-        content = (
-            data.get("candidates", [{}])[0]
-            .get("content", {})
-            .get("parts", [{}])[0]
-            .get("text", "")
-        )
-        if not content:
-            # OpenAI-compat fallback
-            content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+    retry_delays = (1.0, 2.0)
+    transient_codes = {429, 500, 502, 503, 504}
+    candidate_urls = _get_candidate_urls()
 
-        result = json.loads(content)
-        logger.info("LLM [%s] completed successfully.", call_name)
-        return result
+    for model_idx, base_url in enumerate(candidate_urls):
+        url = _build_url(base_url)
+        model_label = base_url.split("/models/")[-1].split(":")[0]
+        max_attempts = len(retry_delays) + 1
 
-    except httpx.HTTPStatusError as http_err:
-        # Fix 3 — explicit 429 detection before the generic HTTP error handler
-        if http_err.response.status_code == 429:
-            logger.error(
-                "LLM [%s] Rate Limit Exceeded (429). Returning typed fallback.",
-                call_name,
-            )
-        else:
-            logger.error(
-                "LLM [%s] HTTP error %s: %s. Returning typed fallback.",
-                call_name,
-                http_err.response.status_code,
-                http_err,
-            )
-        return fallback
+        for attempt in range(max_attempts):
+            try:
+                response = await client.post(
+                    url,
+                    json=payload,
+                    headers={"Content-Type": "application/json"},
+                )
+                response.raise_for_status()
+                data = response.json()
+                content = (
+                    data.get("candidates", [{}])[0]
+                    .get("content", {})
+                    .get("parts", [{}])[0]
+                    .get("text", "")
+                )
+                if not content:
+                    content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
 
-    except Exception as exc:
-        logger.error("LLM [%s] failed: %s. Returning typed fallback.", call_name, exc)
-        return fallback
+                result = json.loads(content)
+                if isinstance(result, dict):
+                    result["_llm_available"] = True
+                logger.info("LLM [%s] completed successfully via %s.", call_name, model_label)
+                return result
+
+            except httpx.HTTPStatusError as http_err:
+                code = http_err.response.status_code
+                if code in transient_codes:
+                    if attempt < len(retry_delays):
+                        delay = retry_delays[attempt]
+                        logger.warning(
+                            "LLM [%s] transient HTTP %s on %s (attempt %d/%d). Retrying in %.1fs...",
+                            call_name, code, model_label, attempt + 1, max_attempts, delay,
+                        )
+                        await asyncio.sleep(delay)
+                        continue
+                    logger.warning(
+                        "LLM [%s] persistent HTTP %s on %s after %d attempts. %s",
+                        call_name, code, model_label, max_attempts,
+                        "Failing over to fallback model." if model_idx + 1 < len(candidate_urls) else "Returning typed fallback.",
+                    )
+                    break
+
+                if code == 404 and model_idx + 1 < len(candidate_urls):
+                    logger.warning("LLM [%s] model %s returned 404. Failing over.", call_name, model_label)
+                    break
+
+                logger.error(
+                    "LLM [%s] HTTP error %s on %s: %s. Returning typed fallback.",
+                    call_name, code, model_label, http_err,
+                )
+                return dict(fallback)
+
+            except (httpx.TimeoutException, httpx.TransportError) as net_err:
+                if attempt < len(retry_delays):
+                    delay = retry_delays[attempt]
+                    logger.warning(
+                        "LLM [%s] network error on %s (%s). Retrying in %.1fs...",
+                        call_name, model_label, net_err, delay,
+                    )
+                    await asyncio.sleep(delay)
+                    continue
+                logger.warning(
+                    "LLM [%s] network failure on %s after %d attempts: %s.",
+                    call_name, model_label, max_attempts, net_err,
+                )
+                break
+
+            except Exception as exc:
+                logger.error("LLM [%s] failed on %s: %s. Returning typed fallback.", call_name, model_label, exc)
+                return dict(fallback)
+
+    return dict(fallback)
 
 
 # ---------------------------------------------------------------------------
 # Public API
 # ---------------------------------------------------------------------------
 
+def _build_seniority_guidance(seniority: str, role_name: str) -> str:
+    s_low = (seniority or "mid").strip().lower()
+    r_disp = (role_name or "target software engineering role").strip()
+    if s_low == "junior":
+        return (
+            f"\n\nSENIORITY CALIBRATION — JUNIOR / ENTRY-LEVEL ({r_disp}):\n"
+            "- Evaluate strictly against core language, framework, database, API mastery, project execution, and clarity.\n"
+            "- NEVER deduct points for missing optional certifications or senior infrastructure orchestration tools "
+            "(Kubernetes, Terraform, Infrastructure as Code, Configuration Management, Build Systems).\n"
+            "- Do NOT inflate off-domain or non-engineering resumes: if core primitives for the target role are absent or "
+            "projects lack relevant technical depth, score llm_diagnosis_score strictly low (0.00–0.25)."
+        )
+    if s_low == "senior":
+        return (
+            f"\n\nSENIORITY CALIBRATION — SENIOR LEVEL ({r_disp}):\n"
+            "- Evaluate production architecture, scalability, distributed reliability, and ecosystem orchestration depth.\n"
+            "- Certifications remain bonus-only; never deduct for absent certifications."
+        )
+    return (
+        f"\n\nSENIORITY CALIBRATION — MID LEVEL ({r_disp}):\n"
+        "- Evaluate practical implementation depth, production ecosystem familiarity, and project impact.\n"
+        "- Certifications are bonus-only; never penalize for missing certifications."
+    )
+
+
 async def run_cognitive_analysis_concurrent(
     resume_text: str,
     jd_text: str,
+    seniority: str = "mid",
+    role_name: str = "",
 ) -> Dict[str, Any]:
     """
     Fire CoreScoringSchema and DeepAnalysisSchema calls concurrently via
@@ -437,17 +519,18 @@ async def run_cognitive_analysis_concurrent(
     truncated_resume = resume_text[:8000]
     truncated_jd = jd_text[:2000]
     user_text = _wrap_untrusted_text(truncated_resume, truncated_jd)
+    seniority_note = _build_seniority_guidance(seniority, role_name)
 
     # Fix 1 — async with guarantees the connection pool is closed even on error.
     # Fix 2 — typed fallback dicts passed per-call so failures never return {}.
     async with httpx.AsyncClient(timeout=120.0) as client:
         core_result, deep_result = await asyncio.gather(
             _call_gemini_async(
-                client, _CORE_SYSTEM_PROMPT, _CORE_SCHEMA, user_text,
+                client, _CORE_SYSTEM_PROMPT + seniority_note, _CORE_SCHEMA, user_text,
                 "CoreScoring", fallback=_CORE_FALLBACK,
             ),
             _call_gemini_async(
-                client, _DEEP_SYSTEM_PROMPT, _DEEP_SCHEMA, user_text,
+                client, _DEEP_SYSTEM_PROMPT + seniority_note, _DEEP_SCHEMA, user_text,
                 "DeepAnalysis", fallback=_DEEP_FALLBACK,
             ),
         )
@@ -462,6 +545,7 @@ async def run_cognitive_analysis_concurrent(
         "pivot_opportunities":   core_result.get("pivot_opportunities", []),
         "llm_diagnosis_score":   core_result.get("llm_diagnosis_score", 0.0),
         "star_bullet_rewrite":   core_result.get("star_bullet_rewrite", None),
+        "_llm_available":        bool(core_result.get("_llm_available", False)),
 
         # --- From DeepAnalysisSchema ---
         "deep_skill_matrix":     deep_result.get("skill_matrix", _DEEP_FALLBACK["skill_matrix"]),
@@ -503,38 +587,24 @@ async def run_core_analysis(
     resume_text: str,
     jd_text: str,
     role_mode_context: str = "",
+    seniority: str = "mid",
+    role_name: str = "",
 ) -> Dict[str, Any]:
     """
     Stage 1 — Core Scoring Call.
-
-    Fires only the CoreScoringSchema against Gemini and returns the result.
-    Called by run_core_pipeline() which also runs all deterministic stages.
-
-    Args:
-        resume_text:        Raw resume text.
-        jd_text:            Job description or synthetic JD text.
-        role_mode_context:  If non-empty, injected as a CRITICAL RULE to shift
-                            the LLM's scoring weight toward role-specific certs.
-
-    Returns a fully populated dict (or _CORE_FALLBACK on any failure):
-        skill_matrix, bullshit_detector, implicit_ghost_skills,
-        best_fit_roles, pivot_opportunities, llm_diagnosis_score,
-        star_bullet_rewrite, matched_certifications
     """
     if not _LLM_API_KEY:
         logger.info("LLM_API_KEY not configured. Returning core fallback.")
-        return _CORE_FALLBACK
+        return dict(_CORE_FALLBACK)
 
-    # Build the system prompt — inject role-mode rule if supplied
-    system_prompt = _CORE_SYSTEM_PROMPT
+    # Build the system prompt — inject seniority calibration + role-mode rule
+    system_prompt = _CORE_SYSTEM_PROMPT.rstrip() + _build_seniority_guidance(seniority, role_name)
     if role_mode_context:
         system_prompt = (
-            _CORE_SYSTEM_PROMPT.rstrip()
-            + "\n\nCRITICAL RULE (ROLE MODE ACTIVE): You have been provided structured "
-            "Role Data instead of a raw JD. You MUST heavily weight the "
-            "llm_diagnosis_score based on the explicit mathematical overlap of skills "
-            "and the presence of matched_certifications listed below. Give massive "
-            "bonus points to candidates possessing these semantically matched certs.\n"
+            system_prompt
+            + "\n\nROLE MODE CONTEXT: Evaluate against the structured role concepts below. "
+            "Treat any matched certifications strictly as a small optional bonus (+0 to +5%); "
+            "never penalize for missing certifications.\n"
             + role_mode_context
         )
 
@@ -566,7 +636,7 @@ async def run_deep_analysis(
     """
     if not _LLM_API_KEY:
         logger.info("LLM_API_KEY not configured. Returning deep fallback.")
-        return _DEEP_FALLBACK
+        return dict(_DEEP_FALLBACK)
 
     # Build a compact structured profile if pre-parsed data is available
     if skill_matrix is not None and resume_sections is not None:

@@ -18,7 +18,19 @@ const formatSkillName = (skill) => {
 
 export default function PlaceBuddyDashboard({ onBack }) {
   // ── Global State Vault ────────────────────────────────────────────────────
-  const { resumeFile, setResumeFile, initialTargetRole, userId } = useApp();
+  const {
+    user,
+    resumeFile,
+    setResumeFile,
+    resumeFileName,
+    setResumeFileName,
+    resumeText,
+    setResumeText,
+    initialTargetRole,
+    userId,
+  } = useApp();
+  const activeUserId = user?.user_id || '';
+  const recentStorageKey = activeUserId ? `placebuddy_recent_analyses_${activeUserId}` : '';
 
   const [appState, setAppState] = useState('idle'); // idle, analyzing, results_heatmap, results_detailed
   const [atsError, setAtsError] = useState('');
@@ -33,17 +45,65 @@ export default function PlaceBuddyDashboard({ onBack }) {
     setRevealedAnswers(prev => ({ ...prev, [index]: !prev[index] }));
   };
 
-  const [recentAnalyses, setRecentAnalyses] = useState(() => {
-    try {
-      const stored = localStorage.getItem('placebuddy_recent');
-      return stored ? JSON.parse(stored) : [];
-    } catch (e) {
-      console.error("Failed to load recent analyses", e);
-      return [];
-    }
-  });
+  const [recentAnalyses, setRecentAnalyses] = useState([]);
   const [currentAnalysisId, setCurrentAnalysisId] = useState(null);
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+
+  // Sweep legacy unscoped history keys and sync per-user ATS history from PostgreSQL
+  useEffect(() => {
+    try {
+      localStorage.removeItem('placebuddy_recent');
+      localStorage.removeItem('placebuddy_recent_analyses');
+    } catch {}
+
+    if (!activeUserId) {
+      setRecentAnalyses([]);
+      return;
+    }
+
+    const scopedKey = `placebuddy_recent_analyses_${activeUserId}`;
+    let cachedList = [];
+    try {
+      const stored = localStorage.getItem(scopedKey);
+      cachedList = stored ? JSON.parse(stored) : [];
+      setRecentAnalyses(Array.isArray(cachedList) ? cachedList : []);
+    } catch (e) {
+      console.error("Failed to load scoped recent analyses", e);
+      setRecentAnalyses([]);
+    }
+
+    let cancelled = false;
+    apiFetch('/ats/history')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((serverRows) => {
+        if (cancelled || !Array.isArray(serverRows)) return;
+        const pdfMap = new Map(
+          (Array.isArray(cachedList) ? cachedList : [])
+            .filter((item) => item?.id && item?.pdfDataUri)
+            .map((item) => [String(item.id), item.pdfDataUri])
+        );
+        const mapped = serverRows.map((row) => ({
+          id: row.id,
+          resumeFilename: row.file_name || 'Resume',
+          targetRole: row.target_role || '',
+          atsScore: Math.round(row.ats_score || 0),
+          bestFitRole: row.best_fit_role || 'N/A',
+          timestamp: row.created_at || new Date().toISOString(),
+          pdfDataUri: pdfMap.get(String(row.id)) || null,
+        }));
+        setRecentAnalyses(mapped);
+        try {
+          localStorage.setItem(scopedKey, JSON.stringify(mapped));
+        } catch {}
+      })
+      .catch((err) => {
+        console.error("Failed to fetch ATS history", err);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeUserId]);
 
   // Staged loading screen states
   const stages = [
@@ -102,18 +162,40 @@ export default function PlaceBuddyDashboard({ onBack }) {
     setAnalysisMode('jd');
   };
 
-  const deleteRecentEntry = (id) => {
+  const deleteRecentEntry = async (id) => {
     setRecentAnalyses(prev => {
       const updated = prev.filter(item => item.id !== id);
-      localStorage.setItem('placebuddy_recent', JSON.stringify(updated));
+      if (recentStorageKey) {
+        try {
+          localStorage.setItem(recentStorageKey, JSON.stringify(updated));
+        } catch {}
+      }
       return updated;
     });
+    if (activeUserId && id !== null && id !== undefined) {
+      try {
+        await apiFetch(`/ats/history/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch (err) {
+        console.error("Failed to delete ATS history item", err);
+      }
+    }
   };
 
-  const clearRecentEntries = () => {
+  const clearRecentEntries = async () => {
     if (window.confirm("Clear all recent analyses?")) {
       setRecentAnalyses([]);
-      localStorage.removeItem('placebuddy_recent');
+      if (recentStorageKey) {
+        try {
+          localStorage.removeItem(recentStorageKey);
+        } catch {}
+      }
+      if (activeUserId) {
+        try {
+          await apiFetch('/ats/history', { method: 'DELETE' });
+        } catch (err) {
+          console.error("Failed to clear ATS history", err);
+        }
+      }
     }
   };
 
@@ -134,6 +216,8 @@ export default function PlaceBuddyDashboard({ onBack }) {
   const [jdText, setJdText] = useState('');
   const [jdFile, setJdFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isUploadingResume, setIsUploadingResume] = useState(false);
+  const [resumeUploadError, setResumeUploadError] = useState('');
   const fileInputRef = useRef(null);
   const jdFileInputRef = useRef(null);
 
@@ -172,6 +256,53 @@ export default function PlaceBuddyDashboard({ onBack }) {
 
   const filteredRoles = roles.filter(r => r.toLowerCase().includes(searchRole.toLowerCase()));
 
+  const MAX_RESUME_SIZE_BYTES = 15 * 1024 * 1024;
+
+  const uploadAndStoreResume = async (file) => {
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      setResumeUploadError('Please upload a valid PDF file (.pdf).');
+      return;
+    }
+    if (file.size > MAX_RESUME_SIZE_BYTES) {
+      setResumeUploadError('PDF exceeds the 15 MB limit.');
+      return;
+    }
+
+    setResumeUploadError('');
+    setAtsError('');
+    setIsUploadingResume(true);
+    resetResults();
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await apiFetch('/resume/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      if (!res.ok) {
+        const rawErr = await res.text().catch(() => '');
+        let detail = rawErr || res.statusText || 'Resume extraction failed.';
+        try {
+          const parsed = JSON.parse(rawErr);
+          if (parsed?.detail) detail = typeof parsed.detail === 'string' ? parsed.detail : JSON.stringify(parsed.detail);
+        } catch {}
+        throw new Error(detail);
+      }
+      const data = await res.json();
+      setResumeFile(file);
+      setResumeFileName(file.name);
+      setResumeText(data.resume_text || '');
+    } catch (err) {
+      setResumeUploadError(err?.message || 'Could not extract text from PDF. Please try another file.');
+    } finally {
+      setIsUploadingResume(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
   // Drag & Drop Handlers
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -187,22 +318,20 @@ export default function PlaceBuddyDashboard({ onBack }) {
     e.preventDefault();
     setIsDragging(false);
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      setResumeFile(e.dataTransfer.files[0]);
-      resetResults();
+      uploadAndStoreResume(e.dataTransfer.files[0]);
     }
   };
 
   const handleFileSelect = (e) => {
     if (e.target.files && e.target.files.length > 0) {
-      setResumeFile(e.target.files[0]);
-      resetResults();
+      uploadAndStoreResume(e.target.files[0]);
     }
   };
 
   const handleAnalyze = async (type) => {
     setAtsError('');
-    if (!resumeFile) {
-      setAtsError("Resume not found in session. Please click Re-onboard on the Dashboard to re-upload your PDF.");
+    if (!resumeFile && !resumeText) {
+      setAtsError("Resume not found in session. Please upload a PDF in the Verified Resume card above.");
       return;
     }
 
@@ -219,8 +348,15 @@ export default function PlaceBuddyDashboard({ onBack }) {
 
     try {
       const formData = new FormData();
-      formData.append("resume", resumeFile);
-      formData.append("user_id", userId || "default_user");
+      if (resumeFile) {
+        formData.append("resume_file", resumeFile);
+      } else if (resumeText) {
+        formData.append("resume_text", resumeText);
+      }
+      if (resumeFile?.name || resumeFileName) {
+        formData.append("resume_file_name", resumeFile?.name || resumeFileName);
+      }
+      formData.append("user_id", activeUserId || userId || "default_user");
       if (jdText) formData.append("jd_text", jdText);
       if (jdFile) formData.append("jd_file", jdFile);
       if (selectedRole) formData.append("role", selectedRole);
@@ -244,20 +380,31 @@ export default function PlaceBuddyDashboard({ onBack }) {
         const data = await coreRes.json();
         setAnalysisMode(data.analysis_mode || (selectedRole ? 'role' : 'jd'));
 
-        const newId = Date.now().toString();
+        if (data.extracted_resume_text) {
+          setResumeText(data.extracted_resume_text);
+        }
+
+        const hist = data.history_entry;
+        const newId = hist?.id ?? Date.now().toString();
         setCurrentAnalysisId(newId);
+        const resolvedResumeName = hist?.file_name || resumeFile?.name || resumeFileName || 'Cached Resume';
 
         const newRecent = {
           id: newId,
-          resumeFilename: resumeFile.name,
-          atsScore: Math.round(data.ats_score || 0),
-          bestFitRole: (data.cognitive_analysis?.best_fit_roles || [])[0]?.role || 'N/A',
-          timestamp: new Date().toISOString(),
+          resumeFilename: resolvedResumeName,
+          targetRole: hist?.target_role || selectedRole || '',
+          atsScore: Math.round(hist?.ats_score ?? data.ats_score ?? 0),
+          bestFitRole: hist?.best_fit_role || (data.cognitive_analysis?.best_fit_roles || [])[0]?.role || data.best_fit_role || 'N/A',
+          timestamp: hist?.created_at || new Date().toISOString(),
           pdfDataUri: null
         };
         setRecentAnalyses(prev => {
-          const updated = [newRecent, ...prev].slice(0, 5);
-          localStorage.setItem('placebuddy_recent', JSON.stringify(updated));
+          const updated = [newRecent, ...prev].slice(0, 20);
+          if (recentStorageKey) {
+            try {
+              localStorage.setItem(recentStorageKey, JSON.stringify(updated));
+            } catch {}
+          }
           return updated;
         });
 
@@ -413,7 +560,8 @@ export default function PlaceBuddyDashboard({ onBack }) {
       'Generated: ' + new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
       margin, 110
     );
-    if (resumeFile) doc.text('Resume: ' + resumeFile.name, margin, 126);
+    const reportResumeName = resumeFile?.name || resumeFileName;
+    if (reportResumeName) doc.text('Resume: ' + reportResumeName, margin, 126);
 
     const score = Math.round(coreResult.ats_score || 0);
     const cx = pageW - 86, cy = 76, r2 = 44;
@@ -627,7 +775,11 @@ export default function PlaceBuddyDashboard({ onBack }) {
             }
             return item;
           });
-          localStorage.setItem('placebuddy_recent', JSON.stringify(updated));
+          if (recentStorageKey) {
+            try {
+              localStorage.setItem(recentStorageKey, JSON.stringify(updated));
+            } catch {}
+          }
           return updated;
         });
       }
@@ -683,27 +835,92 @@ export default function PlaceBuddyDashboard({ onBack }) {
   );
 
   // ── Input Zone ───────────────────────────────────────────────────────────
-  const renderInputZone = () => (
+  const renderInputZone = () => {
+    const hasResume = Boolean(resumeFile || resumeText);
+    const displayResumeName = resumeFile?.name || resumeFileName || 'Resume in vault';
+
+    return (
     <div id="dashboard-section" className="scroll-mt-24 max-w-6xl mx-auto mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8 px-6 sm:px-8 relative z-20 animate-fade-up">
       {/* Resume Vault Card */}
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-extrabold text-charcoal flex items-center gap-2">
           <FileText className="w-5 h-5 text-charcoal" /> Verified Resume
         </h2>
-        <div className="relative flex flex-col items-center justify-center gap-3 h-[210px] rounded-3xl bg-white border border-[#242424]/8 p-6 shadow-soft">
-          <div className="w-13 h-13 rounded-2xl bg-[#DEECEC] border border-[#C3DFDF] flex items-center justify-center text-teal-deep shadow-soft-sm">
-            <ShieldCheck className="w-7 h-7" />
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,application/pdf"
+          onChange={handleFileSelect}
+          className="hidden"
+        />
+
+        {hasResume ? (
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`relative flex flex-col items-center justify-center gap-3 min-h-[210px] rounded-3xl bg-white border p-6 shadow-soft transition-all ${
+              isDragging ? 'border-charcoal bg-[#FAF8FD]' : 'border-[#242424]/8'
+            }`}
+          >
+            <div className="w-13 h-13 rounded-2xl bg-[#DEECEC] border border-[#C3DFDF] flex items-center justify-center text-teal-deep shadow-soft-sm">
+              <ShieldCheck className="w-7 h-7" />
+            </div>
+            <div className="text-center px-4">
+              <p className="text-charcoal font-bold text-base truncate max-w-xs">{displayResumeName}</p>
+              <p className="text-xs text-charcoal-muted font-mono mt-1">
+                {isUploadingResume
+                  ? 'Extracting PDF text...'
+                  : resumeFile
+                  ? `${(resumeFile.size / 1024).toFixed(1)} KB · Secured in vault`
+                  : 'Cached in session · Ready for analysis'}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={isUploadingResume}
+              onClick={() => fileInputRef.current?.click()}
+              className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF8FD] hover:bg-[#F3EEF8] border border-[#242424]/12 text-xs font-bold text-charcoal transition-colors disabled:opacity-60"
+            >
+              <UploadCloud className="w-3.5 h-3.5" />
+              <span>{isUploadingResume ? 'Uploading...' : 'Replace PDF'}</span>
+            </button>
+            {resumeUploadError && (
+              <p className="text-[11px] font-bold text-red-600 text-center">{resumeUploadError}</p>
+            )}
+            <span className="absolute top-4 right-4 text-[10px] font-bold text-teal-deep uppercase tracking-widest bg-[#DEECEC] border border-[#C3DFDF] px-2.5 py-0.5 rounded-full">
+              ✓ Active
+            </span>
           </div>
-          <div className="text-center px-4">
-            <p className="text-charcoal font-bold text-base truncate max-w-xs">{resumeFile?.name || 'Resume in vault'}</p>
-            <p className="text-xs text-charcoal-muted font-mono mt-1">
-              {resumeFile ? `${(resumeFile.size / 1024).toFixed(1)} KB · ` : ''}Secured in vault · Ready for analysis
-            </p>
+        ) : (
+          <div
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            onClick={() => !isUploadingResume && fileInputRef.current?.click()}
+            className={`relative flex flex-col items-center justify-center gap-3 min-h-[210px] rounded-3xl border-2 border-dashed p-6 cursor-pointer transition-all text-center ${
+              isDragging
+                ? 'border-charcoal bg-[#F8E9C8]/40'
+                : 'border-[#242424]/18 bg-white hover:border-[#242424]/35 hover:bg-[#FAF8FD]'
+            }`}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-[#FAF8FD] border border-[#242424]/10 shadow-soft-sm flex items-center justify-center text-charcoal">
+              <UploadCloud className="w-6 h-6" />
+            </div>
+            <div className="px-4">
+              <p className="text-sm font-bold text-charcoal">
+                {isUploadingResume ? 'Extracting resume PDF...' : 'Upload your Resume PDF'}
+              </p>
+              <p className="text-xs text-charcoal-muted mt-1">
+                Drag & drop here or click to browse (PDF only, max 15 MB)
+              </p>
+            </div>
+            {resumeUploadError && (
+              <p className="text-xs font-bold text-red-600 mt-1">{resumeUploadError}</p>
+            )}
           </div>
-          <span className="absolute top-4 right-4 text-[10px] font-bold text-teal-deep uppercase tracking-widest bg-[#DEECEC] border border-[#C3DFDF] px-2.5 py-0.5 rounded-full">
-            ✓ Active
-          </span>
-        </div>
+        )}
       </div>
 
       {/* Target Requirements Card */}
@@ -811,7 +1028,8 @@ export default function PlaceBuddyDashboard({ onBack }) {
         </div>
       </div>
     </div>
-  );
+    );
+  };
 
   // ── Action Buttons ───────────────────────────────────────────────────────
   const renderActionButtons = () => (
@@ -988,12 +1206,17 @@ export default function PlaceBuddyDashboard({ onBack }) {
     );
     const score = Math.round(coreResult?.ats_score || 0);
     const cog = coreResult?.cognitive_analysis || {};
-    const bestRole = (cog.best_fit_roles || [])[0];
+    const bestRole = (cog.best_fit_roles || [])[0] || (
+      coreResult?.best_fit_role && coreResult.best_fit_role !== 'N/A'
+        ? { role: coreResult.best_fit_role, match_percentage: coreResult.best_fit_match_pct ?? 0 }
+        : null
+    );
 
     const matched = coreResult?.technical_skills?.matched || coreResult?.matched_skills || [];
     const missing = coreResult?.technical_skills?.missing || coreResult?.missing_skills || [];
     const km = coreResult?.keyword_metrics || {};
     const verbs = coreResult?.action_verbs_found || [];
+    const isJdMode = coreResult?.analysis_mode === 'jd';
 
     const strengths = [];
     matched.slice(0, 2).forEach(skill => {
@@ -1005,14 +1228,19 @@ export default function PlaceBuddyDashboard({ onBack }) {
     if (verbs.length >= 8 && strengths.length < 3) strengths.push("Strong action verb usage");
     const displayStrengths = strengths.slice(0, 3);
 
-    const improvements = [];
-    missing.slice(0, 2).forEach(skill => {
-      improvements.push(`Missing ${formatSkillName(skill)}`);
-    });
-    if (km.keyword_match < 50) improvements.push("Low keyword alignment");
-    if (km.semantic_similarity < 0.5) improvements.push("Missing target JD keywords");
-    if (verbs.length < 5 && improvements.length < 3) improvements.push("Weak action verb usage");
-    const displayImprovements = improvements.slice(0, 3);
+    let displayImprovements = [];
+    if (Array.isArray(coreResult?.areas_to_fortify) && coreResult.areas_to_fortify.length > 0) {
+      displayImprovements = coreResult.areas_to_fortify.slice(0, 3);
+    } else {
+      const improvements = [];
+      missing.slice(0, 2).forEach(skill => {
+        improvements.push(`Missing ${formatSkillName(skill)}`);
+      });
+      if (km.keyword_match < 50) improvements.push("Low keyword alignment");
+      if (isJdMode && km.semantic_similarity < 0.5) improvements.push("Missing target JD keywords");
+      if (verbs.length < 5 && improvements.length < 3) improvements.push("Weak action verb usage");
+      displayImprovements = improvements.slice(0, 3);
+    }
 
     return (
       <div className="bg-white border border-[#242424]/8 rounded-[2.5rem] p-8 mb-10 shadow-soft-lg relative">
@@ -1097,12 +1325,29 @@ export default function PlaceBuddyDashboard({ onBack }) {
   // ── Skills Assessment ────────────────────────────────────────────────────
   const renderSkillsAssessment = () => {
     const deepSkillMatrix = deepResult?.skill_matrix || null;
-    const verified = deepSkillMatrix?.verified_competencies || [];
-    const unverified = deepSkillMatrix?.unverified_skills || [];
-    const missing = deepSkillMatrix?.missing_skills || [];
+    const hasDeepSkills = Boolean(
+      deepSkillMatrix && (
+        (deepSkillMatrix.verified_competencies?.length || 0) > 0 ||
+        (deepSkillMatrix.unverified_skills?.length || 0) > 0 ||
+        (deepSkillMatrix.missing_skills?.length || 0) > 0
+      )
+    );
+    const fallbackMatrix = coreResult?.core_skill_matrix || (
+      (coreResult?.verified_competencies || coreResult?.unverified_claims || coreResult?.critical_skill_gaps)
+        ? {
+            verified_competencies: coreResult.verified_competencies || [],
+            unverified_skills: coreResult.unverified_claims || [],
+            missing_skills: coreResult.critical_skill_gaps || [],
+          }
+        : null
+    );
+    const effectiveMatrix = hasDeepSkills ? deepSkillMatrix : fallbackMatrix;
+    const verified = effectiveMatrix?.verified_competencies || [];
+    const unverified = effectiveMatrix?.unverified_skills || [];
+    const missing = effectiveMatrix?.missing_skills || [];
 
     let radarData = [];
-    if (deepSkillMatrix) {
+    if (effectiveMatrix && (verified.length > 0 || unverified.length > 0 || missing.length > 0)) {
       const seen = new Set();
       const addSkills = (arr, score) => arr.forEach(s => {
         const key = s.toLowerCase();
@@ -1147,7 +1392,11 @@ export default function PlaceBuddyDashboard({ onBack }) {
             <div className="flex flex-wrap gap-2 max-h-56 overflow-y-auto">
               {unverified.length > 0 ? unverified.map((s, idx) => (
                 <div key={idx} className="inline-flex items-center px-3 py-1.5 rounded-xl bg-[#F8E9C8]/70 border border-[#EED9AC] text-charcoal font-bold text-xs">{formatSkillName(s)}</div>
-              )) : <div className="text-emerald-700 flex items-center gap-1.5 bg-[#EAF4EE] px-3 py-1.5 rounded-xl font-bold text-xs"><CheckCircle2 className="w-4 h-4" /> All skills verified!</div>}
+              )) : verified.length > 0 ? (
+                <div className="text-emerald-700 flex items-center gap-1.5 bg-[#EAF4EE] px-3 py-1.5 rounded-xl font-bold text-xs"><CheckCircle2 className="w-4 h-4" /> All skills verified!</div>
+              ) : (
+                <div className="text-charcoal-muted flex items-center gap-1.5 bg-[#FAF8FD] border border-[#242424]/8 px-3 py-1.5 rounded-xl font-medium text-xs">No matching role skills extracted</div>
+              )}
             </div>
           </div>
 
@@ -1186,7 +1435,7 @@ export default function PlaceBuddyDashboard({ onBack }) {
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="flex items-center justify-center h-[350px] text-charcoal-muted italic">{isDeepLoading ? 'Building skill matrix...' : 'No skill matrix data available.'}</div>
+            <div className="flex items-center justify-center h-[350px] text-charcoal-muted italic">{isDeepLoading ? 'Building skill matrix...' : 'Skill Matrix Radar unavailable — click Forensic Skill Matrix to retry'}</div>
           )}
         </div>
       </div>

@@ -88,15 +88,44 @@ def _normalize_role_text(role_name: str) -> str:
     return re.sub(r"\s+", " ", (role_name or "").strip().lower())
 
 
+_SENIORITY_PREFIX_RE = re.compile(
+    r"\b(?:junior|jr\.?|entry[- ]level|entry|fresher|intern|graduate|associate|trainee|"
+    r"mid[- ]level|mid|senior|sr\.?|lead|staff|principal)\b",
+    re.IGNORECASE,
+)
+
+_INFRA_ROLE_KEYWORDS = ("devops", "sre", "cloud", "build", "infrastructure", "platform")
+_TIER3_INFRA_TERMS = frozenset({
+    "kubernetes", "helm", "argocd", "terraform", "infrastructure as code",
+    "aws cloudformation", "ansible", "puppet", "chef", "configuration management",
+    "build systems", "jenkins", "spinnaker", "tekton", "kubeflow", "istio",
+})
+
+
+def infer_role_seniority(role_name: Optional[str]) -> str:
+    """Infer target role seniority: 'junior' | 'mid' | 'senior'."""
+    low = _normalize_role_text(role_name or "")
+    if re.search(r"\b(junior|jr\.?|entry[- ]level|entry|fresher|intern|graduate|associate|trainee)\b", low):
+        return "junior"
+    if re.search(r"\b(senior|sr\.?|lead|staff|principal|architect)\b", low):
+        return "senior"
+    return "mid"
+
+
+def _strip_seniority(norm_role: str) -> str:
+    stripped = _SENIORITY_PREFIX_RE.sub("", norm_role)
+    return re.sub(r"\s+", " ", stripped).strip(" -_/")
+
+
 def resolve_role_key(role_name: str) -> Optional[str]:
     """
     Resolve a user/UI role string to a canonical key in the roles dictionary.
 
     Resolution order:
         1. Exact case-insensitive key match.
-        2. Canonical ROLE_ALIASES mapping.
+        2. Canonical ROLE_ALIASES mapping (with and without seniority prefix).
         3. Exact case-insensitive match against entry display_name.
-        4. Case-insensitive rapidfuzz WRatio fuzzy match (threshold >= 70).
+        4. Case-insensitive rapidfuzz WRatio fuzzy match (threshold >= 70) on stripped role.
     """
     norm = _normalize_role_text(role_name)
     if not norm:
@@ -107,21 +136,26 @@ def resolve_role_key(role_name: str) -> Optional[str]:
     if not roles_dict:
         return None
 
-    if norm in roles_dict:
-        return norm
+    candidates = [norm]
+    stripped = _strip_seniority(norm)
+    if stripped and stripped != norm:
+        candidates.append(stripped)
 
-    aliased = ROLE_ALIASES.get(norm)
-    if aliased and aliased in roles_dict:
-        logger.info("Alias match: '%s' -> '%s'", role_name, aliased)
-        return aliased
+    for cand in candidates:
+        if cand in roles_dict:
+            return cand
+        aliased = ROLE_ALIASES.get(cand)
+        if aliased and aliased in roles_dict:
+            logger.info("Alias match: '%s' -> '%s'", role_name, aliased)
+            return aliased
+        for key, entry in roles_dict.items():
+            if _normalize_role_text(entry.get("display_name", "")) == cand:
+                return key
 
-    for key, entry in roles_dict.items():
-        if _normalize_role_text(entry.get("display_name", "")) == norm:
-            return key
-
+    query_for_fuzzy = stripped or norm
     keys = list(roles_dict.keys())
     match = process.extractOne(
-        norm,
+        query_for_fuzzy,
         keys,
         scorer=fuzz.WRatio,
         processor=utils.default_process,
@@ -169,16 +203,96 @@ def get_all_roles() -> List[str]:
 
 def get_role_requirements(role_name: str) -> List[str]:
     """
-    Return a combined list of skills and certifications required for a given role.
-
-    Uses canonical alias normalization, exact lookup, and case-insensitive
-    rapidfuzz fallback via resolve_role_key().
+    Return technical skills required for a given role (certifications excluded — bonus only).
     """
     entry = get_role_entry(role_name)
     if entry is None:
         return []
 
-    combined: List[str] = list(entry.get("skills", []))
-    combined.extend(entry.get("certifications", []))
-    logger.info("Resolved role '%s' — %d requirements", role_name, len(combined))
-    return combined
+    tiered = entry.get("tiered_skills")
+    if isinstance(tiered, dict):
+        seen: set[str] = set()
+        flat: List[str] = []
+        for tier_key in ("tier1", "tier2", "tier3"):
+            for grp in tiered.get(tier_key, []):
+                for opt in grp.get("options", []):
+                    opt_low = opt.strip().lower()
+                    if opt_low and opt_low not in seen:
+                        seen.add(opt_low)
+                        flat.append(opt_low)
+        if flat:
+            return flat
+
+    skills: List[str] = list(entry.get("skills", []))
+    logger.info("Resolved role '%s' — %d technical skills (certifications excluded)", role_name, len(skills))
+    return skills
+
+
+def get_role_certifications(role_name: str) -> List[str]:
+    """Return optional bonus certifications associated with a role."""
+    entry = get_role_entry(role_name)
+    if entry is None:
+        return []
+    return list(entry.get("certifications", []))
+
+
+def get_role_tiered_concepts(role_name: str) -> Dict[str, Any]:
+    """
+    Return seniority-calibrated 3-tier concept buckets and synthesized JD text
+    for the target role.
+
+    On Junior/Mid non-DevOps roles: Tier 1 = 60%, Tier 2 = 30%, Tier 3 = 10%.
+    On Senior or DevOps/SRE/Cloud roles: infrastructure/orchestration tools
+    are promoted into Tier 1/Tier 2 (weights 0.55 / 0.35 / 0.10).
+    """
+    seniority = infer_role_seniority(role_name)
+    norm_role = _normalize_role_text(role_name)
+    is_infra_role = any(k in norm_role for k in _INFRA_ROLE_KEYWORDS)
+    entry = get_role_entry(role_name) or {}
+
+    tiered = entry.get("tiered_skills")
+    if isinstance(tiered, dict):
+        tier1 = [dict(g) for g in tiered.get("tier1", [])]
+        tier2 = [dict(g) for g in tiered.get("tier2", [])]
+        tier3 = [dict(g) for g in tiered.get("tier3", [])]
+    else:
+        raw_skills = [s.strip().lower() for s in entry.get("skills", []) if s and s.strip()]
+        t1_raw, t2_raw, t3_raw = [], [], []
+        for idx, sk in enumerate(raw_skills):
+            if sk in _TIER3_INFRA_TERMS and not is_infra_role:
+                t3_raw.append(sk)
+            elif idx < max(1, (len(raw_skills) + 1) // 2):
+                t1_raw.append(sk)
+            else:
+                t2_raw.append(sk)
+        tier1 = [{"concept": s.title(), "options": [s]} for s in t1_raw]
+        tier2 = [{"concept": s.title(), "options": [s]} for s in t2_raw]
+        tier3 = [{"concept": s.title(), "options": [s]} for s in t3_raw]
+
+    # On Senior or DevOps roles, promote Tier 3 orchestration/IaC concepts into Tier 2
+    if (seniority == "senior" or is_infra_role) and tier3:
+        tier2 = tier2 + tier3
+        tier3 = []
+        weights = {"tier1": 0.60, "tier2": 0.40, "tier3": 0.00}
+    else:
+        weights = {"tier1": 0.60, "tier2": 0.30, "tier3": 0.10}
+
+    # Synthesize dense canonical role JD text for semantic + TF-IDF alignment
+    t1_terms = [opt for g in tier1 for opt in g.get("options", [])[:4]]
+    t2_terms = [opt for g in tier2 for opt in g.get("options", [])[:3]]
+    display = entry.get("display_name") or role_name
+    synthesized_jd = (
+        f"Target Role: {role_name} ({display}, {seniority} level). "
+        f"Core Primitives: {', '.join(t1_terms)}. "
+        f"Supporting Production Ecosystem: {', '.join(t2_terms)}."
+    ).strip()
+
+    return {
+        "seniority": seniority,
+        "is_infra_role": is_infra_role,
+        "tier1": tier1,
+        "tier2": tier2,
+        "tier3": tier3,
+        "weights": weights,
+        "synthesized_jd": synthesized_jd,
+    }

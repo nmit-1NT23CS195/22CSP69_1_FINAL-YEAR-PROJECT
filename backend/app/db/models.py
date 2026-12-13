@@ -360,6 +360,29 @@ class PRSHistory(Base):
     )
 
 
+class ATSAnalysisHistory(Base):
+    """Per-student persisted Cognitive ATS evaluation history."""
+
+    __tablename__ = "ats_analysis_history"
+
+    id            = Column(Integer,     primary_key=True, index=True, autoincrement=True)
+    user_id       = Column(String(255), nullable=False, index=True)
+    file_name     = Column(String(255), nullable=False)
+    target_role   = Column(String(120), nullable=False)
+    best_fit_role = Column(String(120), nullable=True)
+    ats_score     = Column(Integer,     nullable=False)
+    created_at    = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+        index=True,
+    )
+
+    __table_args__ = (
+        Index("ix_ats_history_user_created", "user_id", "created_at"),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Idempotent startup migration for additive columns on existing tables
 # ---------------------------------------------------------------------------
@@ -459,3 +482,37 @@ def run_startup_migrations(db_engine) -> None:
                 ("created_at", "TIMESTAMPTZ NOT NULL DEFAULT NOW()", "DATETIME"),
             ],
         )
+        if dialect == "postgresql":
+            conn.execute(
+                text(
+                    """
+                    CREATE TABLE IF NOT EXISTS ats_analysis_history (
+                        id SERIAL PRIMARY KEY,
+                        user_id VARCHAR(255) NOT NULL,
+                        file_name VARCHAR(255) NOT NULL,
+                        target_role VARCHAR(120) NOT NULL,
+                        best_fit_role VARCHAR(120),
+                        ats_score INTEGER NOT NULL,
+                        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                    )
+                    """
+                )
+            )
+        else:
+            conn.execute(
+                text(
+                    """
+                    CREATE TABLE IF NOT EXISTS ats_analysis_history (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id VARCHAR(255) NOT NULL,
+                        file_name VARCHAR(255) NOT NULL,
+                        target_role VARCHAR(120) NOT NULL,
+                        best_fit_role VARCHAR(120),
+                        ats_score INTEGER NOT NULL,
+                        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """
+                )
+            )
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ats_history_user_id ON ats_analysis_history (user_id)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_ats_history_user_created ON ats_analysis_history (user_id, created_at)"))

@@ -80,7 +80,12 @@ class DataRepository(ABC):
 
     @abstractmethod
     def get_role_requirements(self, role_name: str) -> List[str]:
-        """Return combined skills + certifications for a given role."""
+        """Return technical skills required for a given role (excludes optional certifications)."""
+        ...
+
+    @abstractmethod
+    def get_role_certifications(self, role_name: str) -> List[str]:
+        """Return optional bonus certifications associated with a given role."""
         ...
 
 
@@ -147,17 +152,24 @@ class LocalJsonRepository(DataRepository):
 
     def get_role_requirements(self, role_name: str) -> List[str]:
         """
-        Look up a role by name (case-insensitive) and return its combined
-        skills + certifications as a flat list.  Returns [] if not found.
+        Look up a role by name (case-insensitive) and return its technical
+        skills only (certifications excluded — bonus only).
         """
         roles: Dict[str, Dict[str, Any]] = self.get_roles_dictionary()
         key: str = role_name.strip().lower()
         entry = roles.get(key)
         if entry is None:
             return []
-        combined: List[str] = list(entry.get("skills", []))
-        combined.extend(entry.get("certifications", []))
-        return combined
+        return list(entry.get("skills", []))
+
+    def get_role_certifications(self, role_name: str) -> List[str]:
+        """Return optional bonus certifications for a role."""
+        roles: Dict[str, Dict[str, Any]] = self.get_roles_dictionary()
+        key: str = role_name.strip().lower()
+        entry = roles.get(key)
+        if entry is None:
+            return []
+        return list(entry.get("certifications", []))
 
 
 # ===========================================================================

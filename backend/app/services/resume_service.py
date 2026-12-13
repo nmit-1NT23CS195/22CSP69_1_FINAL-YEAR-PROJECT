@@ -55,28 +55,28 @@ except ImportError:
 _SECTION_PATTERNS: Dict[str, re.Pattern] = {
     "experience": re.compile(
         r"^\s*(?:work\s+experience|professional\s+experience|employment\s+history|"
-        r"experience|work\s+history|career\s+history|professional\s+background)\s*:?\s*$",
+        r"experience|work\s+history|career\s+history|professional\s+background)(?:\s*:|\s*$)",
         re.IGNORECASE | re.MULTILINE,
     ),
     "education": re.compile(
         r"^\s*(?:education|academic\s+background|qualifications|"
-        r"educational\s+background|academic\s+qualifications|degrees?)\s*:?\s*$",
+        r"educational\s+background|academic\s+qualifications|degrees?)(?:\s*:|\s*$)",
         re.IGNORECASE | re.MULTILINE,
     ),
     "projects": re.compile(
         r"^\s*(?:projects?|personal\s+projects?|academic\s+projects?|"
-        r"key\s+projects?|notable\s+projects?|side\s+projects?)\s*:?\s*$",
+        r"key\s+projects?|notable\s+projects?|side\s+projects?)(?:\s*:|\s*$)",
         re.IGNORECASE | re.MULTILINE,
     ),
     "skills": re.compile(
         r"^\s*(?:skills?|technical\s+skills?|core\s+competenc(?:ies|y)|"
         r"technologies|tech\s+stack|tools?\s*(?:&|and)?\s*technologies|"
-        r"programming\s+skills?|software\s+skills?|areas?\s+of\s+expertise)\s*:?\s*$",
+        r"programming\s+skills?|software\s+skills?|areas?\s+of\s+expertise)(?:\s*:|\s*$)",
         re.IGNORECASE | re.MULTILINE,
     ),
     "summary": re.compile(
         r"^\s*(?:summary|professional\s+summary|objective|career\s+objective|"
-        r"profile|about\s+me|personal\s+statement|overview)\s*:?\s*$",
+        r"profile|about\s+me|personal\s+statement|overview)(?:\s*:|\s*$)",
         re.IGNORECASE | re.MULTILINE,
     ),
 }

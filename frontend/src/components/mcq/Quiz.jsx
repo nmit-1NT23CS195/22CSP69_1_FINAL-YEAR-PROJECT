@@ -243,7 +243,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
   }, [onBackToDashboard]);
 
   const { setQ10Score } = useQuiz();
-  const { resumeFile, initialTargetRole, userId } = useApp();
+  const { resumeFile, resumeText, initialTargetRole, userId } = useApp();
   const { technicalQuestions, aptitudeQuestions } = useAssessment();
 
   const _mapStreamQuestions = (rawList) =>
@@ -291,7 +291,7 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
       return;
     }
 
-    if (!resumeFile) {
+    if (!resumeFile && !resumeText) {
       setLaunchError('Resume not found in vault. Please re-onboard from the Dashboard.');
       return;
     }
@@ -300,7 +300,11 @@ export default function Quiz({ moduleType = 'technical', onBackToDashboard }) {
     try {
       setLoadingStage('Analyzing skill profile...');
       const coreForm = new FormData();
-      coreForm.append('resume', resumeFile);
+      if (resumeFile) {
+        coreForm.append('resume_file', resumeFile);
+      } else {
+        coreForm.append('resume_text', resumeText);
+      }
       if (initialTargetRole) coreForm.append('role', initialTargetRole);
 
       const coreRes = await apiFetch('/ats/score/core', {

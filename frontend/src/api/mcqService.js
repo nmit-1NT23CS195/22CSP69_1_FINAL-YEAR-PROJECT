@@ -373,6 +373,16 @@ export async function generateQuiz(topic) {
   }
 }
 
+function getMcqHistoryKey() {
+  try {
+    const uid = localStorage.getItem('placebuddy_user_id') || 'default_user';
+    localStorage.removeItem('placebuddy_mcq_history');
+    return `placebuddy_mcq_history_${uid}`;
+  } catch {
+    return 'placebuddy_mcq_history_default_user';
+  }
+}
+
 export async function saveQuizResult(questions, answers, score) {
   try {
     // Uncomment when FastAPI backend endpoint is ready:
@@ -400,9 +410,10 @@ export async function saveQuizResult(questions, answers, score) {
       timestamp: new Date().toISOString(),
     };
     try {
-      const existing = JSON.parse(localStorage.getItem('placebuddy_mcq_history') || '[]');
+      const histKey = getMcqHistoryKey();
+      const existing = JSON.parse(localStorage.getItem(histKey) || '[]');
       const updated = [resultRecord, ...existing].slice(0, 10);
-      localStorage.setItem('placebuddy_mcq_history', JSON.stringify(updated));
+      localStorage.setItem(histKey, JSON.stringify(updated));
     } catch (_) {}
 
     return resultRecord;
@@ -414,7 +425,7 @@ export async function saveQuizResult(questions, answers, score) {
 
 export async function getMcqHistory() {
   try {
-    const stored = localStorage.getItem('placebuddy_mcq_history');
+    const stored = localStorage.getItem(getMcqHistoryKey());
     return stored ? JSON.parse(stored) : [];
   } catch {
     return [];

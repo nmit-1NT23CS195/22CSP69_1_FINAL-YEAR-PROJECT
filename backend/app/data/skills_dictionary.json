@@ -9,7 +9,8 @@
     "graphql", "protocol buffers", "solidity", "vyper"
   ],
   "web_frameworks": [
-    "django", "flask", "fastapi", "react", "angular", "vue.js", "node.js",
+    "django", "flask", "fastapi", "sqlalchemy", "pydantic", "uvicorn", "celery", "alembic",
+    "react", "angular", "vue.js", "node.js", "prisma", "typeorm", "drizzle",
     "spring boot", ".net", "asp.net", "ruby on rails", "laravel", "symfony",
     "express.js", "next.js", "nuxt.js", "svelte", "ember.js", "backbone.js",
     "meteor", "jquery", "bootstrap", "tailwind css", "material-ui", "ant design",
@@ -34,7 +35,7 @@
     "firebase realtime database", "neo4j", "arangodb", "orientdb", "janusgraph",
     "elasticsearch", "solr", "splunk", "influxdb", "prometheus", "graphite",
     "timescaledb", "cockroachdb", "clickhouse", "snowflake", "bigquery",
-    "redshift", "hbase", "hive"
+    "redshift", "hbase", "hive", "pgvector"
   ],
   "devops_and_cloud": [
     "hadoop", "spark", "kafka", "rabbitmq", "activemq", "zeromq", "nats",
@@ -82,7 +83,10 @@
     "cryptography", "penetration testing", "vulnerability assessment", "siem",
     "soc", "ids/ips", "waf", "ddos protection", "zero trust",
     "zero knowledge proof", "blockchain", "smart contracts", "firewalls",
-    "network security", "ethical hacking"
+    "network security", "ethical hacking",
+    "cisco", "juniper", "routing", "switching", "vlan", "ospf", "bgp",
+    "subnetting", "dhcp", "wireshark", "sd-wan", "acl", "tcpdump",
+    "nat", "mpls", "snmp", "ipsec"
   ],
   "testing_and_qa": [
     "unit testing", "integration testing", "end-to-end testing",
@@ -91,7 +95,7 @@
     "accessibility testing", "automated testing", "manual testing",
     "test driven development", "behavior driven development",
     "jasmine", "karma", "appium", "detox", "cucumber", "specflow",
-    "robot framework", "postman", "soapui", "jmeter"
+    "robot framework", "postman", "soapui", "jmeter", "pytest"
   ],
   "development_practices": [
     "agile", "scrum", "kanban", "waterfall", "api", "rest api", "graphql api",

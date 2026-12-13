@@ -190,7 +190,7 @@ export default function LoginPage({ nextTarget = '/onboarding', onNavigate }) {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@nmit.ac.in"
+                  placeholder="student@placebuddy.app"
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#FAF9FC] border border-slate-200 text-sm font-medium text-[#141418] focus:outline-none focus:ring-2 focus:ring-zinc-900/15 focus:bg-white"
                 />
               </div>
@@ -252,7 +252,7 @@ export default function LoginPage({ nextTarget = '/onboarding', onNavigate }) {
             ) : (
               <>
                 <Sparkles className="w-3.5 h-3.5 text-[#A36F16]" />
-                <span>Quick Demo Login (demo.student@nmit.ac.in)</span>
+                <span>Quick Demo Login (Instant Student Session)</span>
               </>
             )}
           </button>

@@ -14,7 +14,7 @@
   "mysql": ["my sql"],
   "elasticsearch": ["elastic search", "elastic"],
   "kubernetes": ["k8s"],
-  "docker": ["containerization"],
+  "docker": ["containerization", "dockerized", "dockerizing"],
   "amazon web services": ["aws"],
   "google cloud platform": ["gcp", "google cloud"],
   "microsoft azure": ["azure"],
@@ -105,5 +105,16 @@
   "rpa": ["robotic process automation"],
   "xgboost": ["xg boost"],
   "pandas": ["pd"],
-  "numpy": ["np"]
+  "numpy": ["np"],
+  "cisco": ["cisco ios", "cisco asa", "cisco nexus", "cisco catalyst"],
+  "juniper": ["junos", "juniper networks"],
+  "vlan": ["vlans", "802.1q"],
+  "acl": ["acls", "access control list", "access control lists"],
+  "firewall": ["firewalls", "palo alto", "fortigate"],
+  "dns": ["dns/dhcp"],
+  "dhcp": ["dns/dhcp"],
+  "routing": ["static routing", "dynamic routing", "ip routing"],
+  "switching": ["l2 switching", "l3 switching", "spanning tree", "stp"],
+  "sd-wan": ["sdwan"],
+  "infrastructure as code": ["iac"]
 }

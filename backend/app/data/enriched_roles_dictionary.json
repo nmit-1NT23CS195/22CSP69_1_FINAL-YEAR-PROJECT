@@ -34,7 +34,7 @@
     ],
     "certifications": [
       "Red Hat Certified Specialist in Ansible Automation",
-      "AWS Certified DevOps Engineer – Professional"
+      "AWS Certified DevOps Engineer \u2013 Professional"
     ]
   },
   "artifactory administrator": {
@@ -43,7 +43,7 @@
       "Artifactory",
       "Repository Management",
       "DevOps Tools",
-      "CI/CD Pipelines",
+      "CI/CD",
       "Devops"
     ],
     "certifications": [
@@ -54,7 +54,9 @@
   "artificial intelligence / machine learning leader": {
     "display_name": "ARTIFICIAL INTELLIGENCE / MACHINE LEARNING LEADER",
     "skills": [
-      "AI/ML Frameworks",
+      "PyTorch",
+      "TensorFlow",
+      "Scikit-learn",
       "Leadership",
       "Strategic Planning",
       "Data Science",
@@ -69,7 +71,9 @@
   "artificial intelligence / machine learning sr.leader": {
     "display_name": "ARTIFICIAL INTELLIGENCE / MACHINE LEARNING SR.LEADER",
     "skills": [
-      "Advanced AI/ML",
+      "Machine Learning",
+      "Deep Learning",
+      "Transformers",
       "Leadership",
       "Strategic Vision",
       "Team Management",
@@ -84,7 +88,9 @@
   "artificial intelligence architect": {
     "display_name": "ARTIFICIAL INTELLIGENCE ARCHITECT",
     "skills": [
-      "AI/ML Frameworks",
+      "PyTorch",
+      "TensorFlow",
+      "Scikit-learn",
       "System Architecture",
       "Cloud Computing",
       "Data Modeling",
@@ -99,7 +105,8 @@
     "display_name": "ARTIFICIAL INTELLIGENCE RESEARCHER",
     "skills": [
       "Research Methodologies",
-      "AI/ML Algorithms",
+      "Machine Learning",
+      "Deep Learning",
       "Python",
       "Data Analysis",
       "Artificial Intelligence",
@@ -160,7 +167,7 @@
   "build and release engineer": {
     "display_name": "BUILD AND RELEASE ENGINEER",
     "skills": [
-      "CI/CD Pipelines",
+      "CI/CD",
       "Build Systems",
       "Automation",
       "Configuration Management",
@@ -182,7 +189,98 @@
     "certifications": [
       "AWS Certified DevOps Engineer - Professional",
       "Google Cloud DevOps Engineer"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Linux & Scripting",
+          "options": [
+            "linux",
+            "bash",
+            "shell",
+            "python",
+            "powershell"
+          ]
+        },
+        {
+          "concept": "Containers & Orchestration",
+          "options": [
+            "docker",
+            "kubernetes",
+            "containerization",
+            "helm"
+          ]
+        },
+        {
+          "concept": "CI/CD Automation",
+          "options": [
+            "ci/cd",
+            "github actions",
+            "gitlab ci",
+            "jenkins",
+            "azure devops"
+          ]
+        },
+        {
+          "concept": "Cloud Infrastructure",
+          "options": [
+            "aws",
+            "aws ec2",
+            "azure",
+            "gcp",
+            "cloud computing"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Infrastructure as Code",
+          "options": [
+            "terraform",
+            "aws cloudformation",
+            "ansible",
+            "infrastructure as code",
+            "configuration management"
+          ]
+        },
+        {
+          "concept": "Monitoring & Networking",
+          "options": [
+            "prometheus",
+            "nginx",
+            "monitoring",
+            "observability",
+            "load balancer"
+          ]
+        },
+        {
+          "concept": "Build & Artifact Systems",
+          "options": [
+            "build systems",
+            "artifactory",
+            "argocd"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Service Mesh & Secrets",
+          "options": [
+            "istio",
+            "vault",
+            "consul",
+            "nomad"
+          ]
+        }
+      ]
+    }
   },
   "chef operations engineer": {
     "display_name": "CHEF OPERATIONS ENGINEER",
@@ -263,7 +361,98 @@
       "HashiCorp Certified Terraform Associate",
       "Kubernetes Certified Administrator (CKA)",
       "AWS Certified DevOps Engineer"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Linux & Scripting",
+          "options": [
+            "linux",
+            "bash",
+            "shell",
+            "python",
+            "powershell"
+          ]
+        },
+        {
+          "concept": "Containers & Orchestration",
+          "options": [
+            "docker",
+            "kubernetes",
+            "containerization",
+            "helm"
+          ]
+        },
+        {
+          "concept": "CI/CD Automation",
+          "options": [
+            "ci/cd",
+            "github actions",
+            "gitlab ci",
+            "jenkins",
+            "azure devops"
+          ]
+        },
+        {
+          "concept": "Cloud Infrastructure",
+          "options": [
+            "aws",
+            "aws ec2",
+            "azure",
+            "gcp",
+            "cloud computing"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Infrastructure as Code",
+          "options": [
+            "terraform",
+            "aws cloudformation",
+            "ansible",
+            "infrastructure as code",
+            "configuration management"
+          ]
+        },
+        {
+          "concept": "Monitoring & Networking",
+          "options": [
+            "prometheus",
+            "nginx",
+            "monitoring",
+            "observability",
+            "load balancer"
+          ]
+        },
+        {
+          "concept": "Build & Artifact Systems",
+          "options": [
+            "build systems",
+            "artifactory",
+            "argocd"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Service Mesh & Secrets",
+          "options": [
+            "istio",
+            "vault",
+            "consul",
+            "nomad"
+          ]
+        }
+      ]
+    }
   },
   "elk engineer": {
     "display_name": "ELK ENGINEER",
@@ -295,7 +484,7 @@
     "display_name": "JENKINS ENGINEER",
     "skills": [
       "Jenkins",
-      "CI/CD Pipelines",
+      "CI/CD",
       "Build Automation",
       "DevOps Practices",
       "Devops"
@@ -359,13 +548,98 @@
     "certifications": [
       "TensorFlow Developer Certificate",
       "Microsoft Certified: Azure AI Engineer Associate"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Python & Numerical Stack",
+          "options": [
+            "python",
+            "numpy",
+            "pandas",
+            "scikit-learn"
+          ]
+        },
+        {
+          "concept": "ML / Deep Learning Frameworks",
+          "options": [
+            "pytorch",
+            "tensorflow",
+            "keras",
+            "xgboost",
+            "machine learning",
+            "deep learning"
+          ]
+        },
+        {
+          "concept": "Data & Feature Engineering",
+          "options": [
+            "sql",
+            "postgresql",
+            "feature engineering",
+            "data analysis",
+            "nlp",
+            "llm"
+          ]
+        },
+        {
+          "concept": "Model Serving & APIs",
+          "options": [
+            "fastapi",
+            "rest api",
+            "model deployment",
+            "docker"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Experiment Tracking & Pipelines",
+          "options": [
+            "mlflow",
+            "airflow",
+            "mlops",
+            "hugging face",
+            "transformers"
+          ]
+        },
+        {
+          "concept": "Vector DB & Cloud",
+          "options": [
+            "pgvector",
+            "pinecone",
+            "aws",
+            "gcp",
+            "linux"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Distributed ML Orchestration",
+          "options": [
+            "kubeflow",
+            "kubernetes",
+            "terraform",
+            "spark"
+          ]
+        }
+      ]
+    }
   },
   "operations engineer": {
     "display_name": "OPERATIONS ENGINEER",
     "skills": [
       "System Administration",
-      "Linux/Windows Servers",
+      "Linux",
+      "Windows",
       "Troubleshooting",
       "Scripting",
       "Unix"
@@ -378,10 +652,11 @@
   "principle engineer in artificial intelligence": {
     "display_name": "PRINCIPLE ENGINEER IN ARTIFICIAL INTELLIGENCE",
     "skills": [
-      "AI/ML Architecture",
+      "Machine Learning",
+      "Deep Learning",
+      "Neural Networks",
       "Leadership",
-      "Strategic Planning",
-      "Deep Learning"
+      "Strategic Planning"
     ],
     "certifications": [
       "TensorFlow Developer Certificate",
@@ -460,7 +735,7 @@
   "senior build and release engineer": {
     "display_name": "SENIOR BUILD AND RELEASE ENGINEER",
     "skills": [
-      "CI/CD Pipelines",
+      "CI/CD",
       "Build Systems",
       "Automation",
       "Configuration Management",
@@ -500,8 +775,8 @@
       "Kubernetes Certified Administrator (CKA)"
     ]
   },
-  "site reliability engineer (kubernetes – docker)": {
-    "display_name": "Site Reliability Engineer (Kubernetes – Docker)",
+  "site reliability engineer (kubernetes \u2013 docker)": {
+    "display_name": "Site Reliability Engineer (Kubernetes \u2013 Docker)",
     "skills": [
       "SRE",
       "Kubernetes",
@@ -668,7 +943,7 @@
     "skills": [
       "AWS Services",
       "DevOps Practices",
-      "CI/CD Pipelines",
+      "CI/CD",
       "Automation",
       "Aws",
       "Aws Codebuild",
@@ -714,7 +989,7 @@
     "skills": [
       "Azure Services",
       "DevOps Practices",
-      "CI/CD Pipelines",
+      "CI/CD",
       "Automation",
       "Azure",
       "Azure Devops",
@@ -729,7 +1004,7 @@
     "display_name": "BAMBOO ENGINEER",
     "skills": [
       "Bamboo",
-      "CI/CD Pipelines",
+      "CI/CD",
       "Build Automation",
       "Software Configuration Management"
     ],
@@ -744,7 +1019,7 @@
       "Bitbucket",
       "Git",
       "Version Control",
-      "CI/CD Integration",
+      "CI/CD",
       "Git Flow",
       "Github",
       "Github Actions",
@@ -873,7 +1148,98 @@
     "certifications": [
       "Google Cloud Associate Cloud Engineering",
       "CompTIA Cloud+"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Linux & Scripting",
+          "options": [
+            "linux",
+            "bash",
+            "shell",
+            "python",
+            "powershell"
+          ]
+        },
+        {
+          "concept": "Containers & Orchestration",
+          "options": [
+            "docker",
+            "kubernetes",
+            "containerization",
+            "helm"
+          ]
+        },
+        {
+          "concept": "CI/CD Automation",
+          "options": [
+            "ci/cd",
+            "github actions",
+            "gitlab ci",
+            "jenkins",
+            "azure devops"
+          ]
+        },
+        {
+          "concept": "Cloud Infrastructure",
+          "options": [
+            "aws",
+            "aws ec2",
+            "azure",
+            "gcp",
+            "cloud computing"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Infrastructure as Code",
+          "options": [
+            "terraform",
+            "aws cloudformation",
+            "ansible",
+            "infrastructure as code",
+            "configuration management"
+          ]
+        },
+        {
+          "concept": "Monitoring & Networking",
+          "options": [
+            "prometheus",
+            "nginx",
+            "monitoring",
+            "observability",
+            "load balancer"
+          ]
+        },
+        {
+          "concept": "Build & Artifact Systems",
+          "options": [
+            "build systems",
+            "artifactory",
+            "argocd"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Service Mesh & Secrets",
+          "options": [
+            "istio",
+            "vault",
+            "consul",
+            "nomad"
+          ]
+        }
+      ]
+    }
   },
   "cloud network engineer": {
     "display_name": "CLOUD NETWORK ENGINEER",
@@ -905,7 +1271,7 @@
     "display_name": "CNC PROGRAMMER",
     "skills": [
       "CNC Machines",
-      "CAD/CAM Software",
+      "CAD/CAM",
       "G-Code",
       "Manufacturing Processes"
     ],
@@ -1047,7 +1413,7 @@
       "Python"
     ],
     "certifications": [
-      "No direct certification; recommended: Python Institute�s PCPP-32-2 (Advanced Python Programming)"
+      "No direct certification; recommended: Python Institute\ufffds PCPP-32-2 (Advanced Python Programming)"
     ]
   },
   "data analyst": {
@@ -1063,7 +1429,70 @@
     "certifications": [
       "Google Data Analytics Professional Certificate",
       "Microsoft Certified: Power BI Data Analyst Associate"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "SQL Querying",
+          "options": [
+            "sql",
+            "postgresql",
+            "mysql",
+            "sql server",
+            "bigquery"
+          ]
+        },
+        {
+          "concept": "Spreadsheets & BI Tools",
+          "options": [
+            "excel",
+            "tableau",
+            "power bi",
+            "data visualization"
+          ]
+        },
+        {
+          "concept": "Python / Data Wrangling",
+          "options": [
+            "python",
+            "pandas",
+            "numpy",
+            "r",
+            "data analysis"
+          ]
+        },
+        {
+          "concept": "Statistics & Reporting",
+          "options": [
+            "statistical analysis",
+            "a/b testing",
+            "hypothesis testing",
+            "analytics"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Cloud Warehouses & Git",
+          "options": [
+            "snowflake",
+            "redshift",
+            "git",
+            "etl"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Orchestration & ML",
+          "options": [
+            "airflow",
+            "spark",
+            "machine learning"
+          ]
+        }
+      ]
+    }
   },
   "data engineer": {
     "display_name": "DATA ENGINEER",
@@ -1105,7 +1534,83 @@
     "certifications": [
       "IBM Data Science Professional Certificate",
       "AWS Certified Machine Learning - Specialty"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Python / R",
+          "options": [
+            "python",
+            "r",
+            "pandas",
+            "numpy"
+          ]
+        },
+        {
+          "concept": "SQL & Data Querying",
+          "options": [
+            "sql",
+            "postgresql",
+            "mysql",
+            "bigquery",
+            "snowflake"
+          ]
+        },
+        {
+          "concept": "Statistical & ML Modeling",
+          "options": [
+            "scikit-learn",
+            "machine learning",
+            "statistical analysis",
+            "regression analysis",
+            "classification",
+            "xgboost"
+          ]
+        },
+        {
+          "concept": "Visualization & Insights",
+          "options": [
+            "data visualization",
+            "tableau",
+            "matplotlib",
+            "data analysis"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Deep Learning / NLP",
+          "options": [
+            "pytorch",
+            "tensorflow",
+            "nlp",
+            "a/b testing",
+            "hypothesis testing"
+          ]
+        },
+        {
+          "concept": "Workflow & Git",
+          "options": [
+            "git",
+            "jupyter",
+            "docker",
+            "aws"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Big Data / MLOps",
+          "options": [
+            "spark",
+            "hadoop",
+            "kubeflow",
+            "kubernetes",
+            "mlflow"
+          ]
+        }
+      ]
+    }
   },
   "database administrator": {
     "display_name": "DATABASE ADMINISTRATOR",
@@ -1225,7 +1730,8 @@
     "display_name": "EMBEDDED SOFTWARE ENGINEER",
     "skills": [
       "Embedded Systems",
-      "C/C++",
+      "C",
+      "C++",
       "Firmware Development",
       "Hardware Interfaces"
     ],
@@ -1399,12 +1905,115 @@
       "JavaScript",
       "UI/UX Design",
       "Responsive Design",
-      "Ui/Ux"
+      "UI/UX"
     ],
     "certifications": [
       "Meta Front-End Developer Certificate",
       "Google Mobile Web Specialist"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Core Web Stack",
+          "options": [
+            "html",
+            "css",
+            "javascript",
+            "typescript"
+          ]
+        },
+        {
+          "concept": "Frontend Framework",
+          "options": [
+            "react",
+            "angular",
+            "vue.js",
+            "next.js",
+            "svelte",
+            "nuxt.js"
+          ]
+        },
+        {
+          "concept": "Styling & UI",
+          "options": [
+            "tailwind css",
+            "sass",
+            "bootstrap",
+            "material-ui",
+            "css"
+          ]
+        },
+        {
+          "concept": "State & API Integration",
+          "options": [
+            "redux",
+            "axios",
+            "fetch api",
+            "rest api",
+            "graphql",
+            "typescript"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Bundlers & Tooling",
+          "options": [
+            "vite",
+            "webpack",
+            "npm",
+            "pnpm",
+            "eslint",
+            "prettier"
+          ]
+        },
+        {
+          "concept": "Frontend Testing",
+          "options": [
+            "jest",
+            "cypress",
+            "playwright",
+            "unit testing",
+            "end-to-end testing"
+          ]
+        },
+        {
+          "concept": "Responsive / Accessibility",
+          "options": [
+            "accessibility testing",
+            "figma",
+            "ui/ux"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Micro-Frontends / WebGL",
+          "options": [
+            "three.js",
+            "webgl",
+            "webrtc",
+            "service mesh"
+          ]
+        },
+        {
+          "concept": "Cloud / Containers",
+          "options": [
+            "docker",
+            "kubernetes",
+            "terraform",
+            "ci/cd"
+          ]
+        }
+      ]
+    }
   },
   "front end web developer": {
     "display_name": "Front End Web Developer",
@@ -1437,7 +2046,121 @@
     "certifications": [
       "AWS Certified Developer - Associate",
       "Meta Full Stack Developer Certificate"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Programming Language",
+          "options": [
+            "javascript",
+            "typescript",
+            "python",
+            "java",
+            "go",
+            "c#"
+          ]
+        },
+        {
+          "concept": "Frontend Framework",
+          "options": [
+            "react",
+            "next.js",
+            "angular",
+            "vue.js",
+            "html",
+            "css"
+          ]
+        },
+        {
+          "concept": "Backend Framework",
+          "options": [
+            "node.js",
+            "express.js",
+            "fastapi",
+            "django",
+            "flask",
+            "spring boot",
+            ".net"
+          ]
+        },
+        {
+          "concept": "Database",
+          "options": [
+            "postgresql",
+            "mysql",
+            "mongodb",
+            "sqlite",
+            "sql",
+            "redis"
+          ]
+        },
+        {
+          "concept": "REST APIs & Git",
+          "options": [
+            "rest api",
+            "rest apis",
+            "graphql",
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Containerization",
+          "options": [
+            "docker",
+            "containerization"
+          ]
+        },
+        {
+          "concept": "Cloud Deployment",
+          "options": [
+            "aws",
+            "aws ec2",
+            "vercel",
+            "netlify",
+            "azure",
+            "gcp"
+          ]
+        },
+        {
+          "concept": "Linux & Testing",
+          "options": [
+            "linux",
+            "pytest",
+            "jest",
+            "unit testing",
+            "ci/cd"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Kubernetes",
+          "options": [
+            "kubernetes",
+            "helm"
+          ]
+        },
+        {
+          "concept": "Terraform / IaC",
+          "options": [
+            "terraform",
+            "infrastructure as code",
+            "ansible"
+          ]
+        },
+        {
+          "concept": "Message Brokers",
+          "options": [
+            "kafka",
+            "rabbitmq",
+            "microservices"
+          ]
+        }
+      ]
+    }
   },
   "full stack java developer/programmer/engineer": {
     "display_name": "FULL STACK JAVA DEVELOPER/PROGRAMMER/ENGINEER",
@@ -1488,7 +2211,7 @@
     "skills": [
       "Google Cloud Platform",
       "DevOps Practices",
-      "CI/CD Pipelines",
+      "CI/CD",
       "Automation",
       "Azure Devops",
       "Devops",
@@ -1540,7 +2263,7 @@
       "GitHub",
       "Git",
       "Collaboration Tools",
-      "CI/CD Integration",
+      "CI/CD",
       "Git Flow",
       "Github Actions",
       "Github Flow"
@@ -1555,7 +2278,7 @@
     "skills": [
       "GitLab",
       "Git",
-      "CI/CD Pipelines",
+      "CI/CD",
       "DevOps Practices",
       "Devops",
       "Git Flow",
@@ -1640,7 +2363,7 @@
       "Design Patterns",
       "Game Design",
       "Prototyping",
-      "Ui/Ux Design"
+      "UI/UX Design"
     ],
     "certifications": []
   },
@@ -1653,7 +2376,7 @@
       "User Research",
       "Wireframing",
       "Usability Testing",
-      "Ui/Ux"
+      "UI/UX"
     ],
     "certifications": [
       "Interaction Design Foundation Certifications",
@@ -1876,7 +2599,7 @@
       "JavaScript",
       "Git",
       "Web Development Fundamentals",
-      "UI/UX Basics"
+      "UI/UX"
     ],
     "certifications": [
       "HTML/CSS/JavaScript Certifications",
@@ -1979,10 +2702,10 @@
     "display_name": "MOBILE APP DEVELOPER",
     "skills": [
       "Mobile App Development",
-      "iOS/Android SDKs",
+      "iOS",
+      "Android SDK",
       "UI/UX Design",
-      "Programming Languages",
-      "Android Sdk"
+      "Programming Languages"
     ],
     "certifications": [
       "Google Associate Android Developer",
@@ -2038,7 +2761,8 @@
     "skills": [
       "Networking",
       "System Administration",
-      "Linux/Windows Servers",
+      "Linux",
+      "Windows",
       "Troubleshooting"
     ],
     "certifications": [
@@ -2049,15 +2773,129 @@
   "network engineer": {
     "display_name": "NETWORK ENGINEER",
     "skills": [
-      "Networking Protocols",
-      "Cisco/Juniper Devices",
+      "Cisco",
+      "Juniper",
+      "Routing",
+      "Switching",
+      "TCP/IP",
+      "Subnetting",
+      "VLAN",
+      "OSPF",
+      "DNS",
+      "DHCP",
+      "Firewall",
+      "BGP",
+      "Wireshark",
+      "Linux",
       "Network Security",
+      "VPN",
+      "ACL",
       "Troubleshooting"
     ],
     "certifications": [
       "Cisco Certified Network Professional (CCNP)",
+      "Cisco Certified Network Associate (CCNA)",
       "Juniper Networks Certified Associate (JNCIA)"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Routing & OSPF",
+          "options": [
+            "routing",
+            "ospf"
+          ]
+        },
+        {
+          "concept": "Switching & VLANs",
+          "options": [
+            "switching",
+            "vlan"
+          ]
+        },
+        {
+          "concept": "TCP/IP & Subnetting",
+          "options": [
+            "tcp/ip",
+            "subnetting"
+          ]
+        },
+        {
+          "concept": "Cisco/Juniper Platforms",
+          "options": [
+            "cisco",
+            "juniper"
+          ]
+        },
+        {
+          "concept": "DNS & DHCP",
+          "options": [
+            "dns",
+            "dhcp"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Firewall & ACLs",
+          "options": [
+            "firewall",
+            "acl",
+            "firewalls"
+          ]
+        },
+        {
+          "concept": "BGP & VPN",
+          "options": [
+            "bgp",
+            "vpn"
+          ]
+        },
+        {
+          "concept": "Packet Analysis & Diagnostics",
+          "options": [
+            "wireshark",
+            "tcpdump",
+            "troubleshooting"
+          ]
+        },
+        {
+          "concept": "Network Security",
+          "options": [
+            "network security",
+            "ids/ips"
+          ]
+        },
+        {
+          "concept": "Linux Administration",
+          "options": [
+            "linux"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "SD-WAN",
+          "options": [
+            "sd-wan"
+          ]
+        },
+        {
+          "concept": "Kubernetes Networking",
+          "options": [
+            "kubernetes"
+          ]
+        },
+        {
+          "concept": "Terraform & IaC",
+          "options": [
+            "terraform",
+            "infrastructure as code",
+            "ansible"
+          ]
+        }
+      ]
+    }
   },
   "new grad software engineer": {
     "display_name": "New Grad Software Engineer",
@@ -2702,7 +3540,113 @@
       "Microsoft Certified: Azure Developer Associate",
       "AWS Certified Developer - Associate",
       "Oracle Certified Professional Java SE Developer"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Core Programming Language",
+          "options": [
+            "python",
+            "java",
+            "c++",
+            "javascript",
+            "typescript",
+            "go",
+            "c#"
+          ]
+        },
+        {
+          "concept": "Data Structures & Algorithms",
+          "options": [
+            "algorithms",
+            "data structures",
+            "object oriented programming",
+            "design patterns",
+            "clean code"
+          ]
+        },
+        {
+          "concept": "Databases & SQL",
+          "options": [
+            "sql",
+            "postgresql",
+            "mysql",
+            "mongodb",
+            "sqlite"
+          ]
+        },
+        {
+          "concept": "Software & API Design",
+          "options": [
+            "rest api",
+            "rest apis",
+            "api",
+            "software design",
+            "fastapi",
+            "django",
+            "spring boot",
+            "react",
+            "node.js"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Testing & Debugging",
+          "options": [
+            "unit testing",
+            "pytest",
+            "jest",
+            "integration testing"
+          ]
+        },
+        {
+          "concept": "Linux & Containers",
+          "options": [
+            "linux",
+            "docker",
+            "containerization"
+          ]
+        },
+        {
+          "concept": "Cloud & CI/CD",
+          "options": [
+            "aws",
+            "aws ec2",
+            "azure",
+            "gcp",
+            "ci/cd",
+            "github actions"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Kubernetes & IaC",
+          "options": [
+            "kubernetes",
+            "terraform",
+            "ansible",
+            "helm"
+          ]
+        },
+        {
+          "concept": "Distributed Streaming",
+          "options": [
+            "kafka",
+            "rabbitmq",
+            "grpc"
+          ]
+        }
+      ]
+    }
   },
   "sonarqube engineer": {
     "display_name": "SonarQube Engineer",
@@ -2794,7 +3738,98 @@
       "Google Professional Cloud DevOps Engineer",
       "Certified Kubernetes Administrator (CKA)",
       "AWS Certified Solutions Architect - Professional"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Linux & Scripting",
+          "options": [
+            "linux",
+            "bash",
+            "shell",
+            "python",
+            "powershell"
+          ]
+        },
+        {
+          "concept": "Containers & Orchestration",
+          "options": [
+            "docker",
+            "kubernetes",
+            "containerization",
+            "helm"
+          ]
+        },
+        {
+          "concept": "CI/CD Automation",
+          "options": [
+            "ci/cd",
+            "github actions",
+            "gitlab ci",
+            "jenkins",
+            "azure devops"
+          ]
+        },
+        {
+          "concept": "Cloud Infrastructure",
+          "options": [
+            "aws",
+            "aws ec2",
+            "azure",
+            "gcp",
+            "cloud computing"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Infrastructure as Code",
+          "options": [
+            "terraform",
+            "aws cloudformation",
+            "ansible",
+            "infrastructure as code",
+            "configuration management"
+          ]
+        },
+        {
+          "concept": "Monitoring & Networking",
+          "options": [
+            "prometheus",
+            "nginx",
+            "monitoring",
+            "observability",
+            "load balancer"
+          ]
+        },
+        {
+          "concept": "Build & Artifact Systems",
+          "options": [
+            "build systems",
+            "artifactory",
+            "argocd"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Service Mesh & Secrets",
+          "options": [
+            "istio",
+            "vault",
+            "consul",
+            "nomad"
+          ]
+        }
+      ]
+    }
   },
   "systems administrator": {
     "display_name": "SYSTEMS ADMINISTRATOR",
@@ -2942,8 +3977,8 @@
       "Adobe Creative Suite",
       "Figma",
       "User Testing",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX",
+      "UI/UX Design"
     ],
     "certifications": [
       "Google UX Design Professional Certificate",
@@ -2961,7 +3996,7 @@
       "Responsive Design",
       "AngularJS",
       "ReactJS",
-      "Ui/Ux Design"
+      "UI/UX Design"
     ],
     "certifications": [
       "Meta Front-End Developer Certificate",
@@ -2994,8 +4029,8 @@
       "Usability Testing",
       "Interaction Design",
       "Design Patterns",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX",
+      "UI/UX Design"
     ],
     "certifications": [
       "Google UX Design Professional Certificate",
@@ -3027,7 +4062,7 @@
       "Adobe Creative Suite",
       "Figma",
       "Adobe Xd",
-      "Ui/Ux"
+      "UI/UX"
     ],
     "certifications": [
       "Google UX Design Certificate",
@@ -3108,8 +4143,8 @@
       "Google UX Design Professional Certificate"
     ]
   },
-  "site reliability engineer (kubernetes â€ï¿½ docker)": {
-    "display_name": "SITE RELIABILITY ENGINEER (KUBERNETES Â€ï¿½ DOCKER)",
+  "site reliability engineer (kubernetes \u00e2\u20ac\u00ef\u00bf\u00bd docker)": {
+    "display_name": "SITE RELIABILITY ENGINEER (KUBERNETES \u00c2\u20ac\u00ef\u00bf\u00bd DOCKER)",
     "skills": [
       "Kubernetes",
       "Docker",
@@ -3236,7 +4271,8 @@
     "display_name": "EMBEDDED SYSTEMS ENGINEER",
     "skills": [
       "Embedded Systems",
-      "C/C++",
+      "C",
+      "C++",
       "Firmware Development",
       "Hardware Interfaces"
     ],
@@ -3277,7 +4313,7 @@
       "Technical Support",
       "Troubleshooting",
       "Customer Service",
-      "Hardware/Software"
+      "Linux"
     ],
     "certifications": [
       "Esri GIS Certification",
@@ -3342,13 +4378,112 @@
     "display_name": "JAVA ARCHITECT",
     "skills": [
       "Java",
+      "Spring Boot",
       "System Architecture",
+      "Microservices",
       "Design Patterns",
-      "Cloud Computing"
+      "SQL",
+      "PostgreSQL",
+      "Docker",
+      "Kubernetes",
+      "AWS",
+      "Apache Kafka",
+      "CI/CD",
+      "Terraform"
     ],
     "certifications": [
-      "Certified Information Systems Auditor (CISA)"
-    ]
+      "Oracle Certified Master, Java EE Enterprise Architect",
+      "AWS Certified Solutions Architect"
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Java Core",
+          "options": [
+            "java"
+          ]
+        },
+        {
+          "concept": "Spring Ecosystem",
+          "options": [
+            "spring boot",
+            "spring"
+          ]
+        },
+        {
+          "concept": "System Architecture",
+          "options": [
+            "system architecture",
+            "microservices"
+          ]
+        },
+        {
+          "concept": "Design Patterns",
+          "options": [
+            "design patterns",
+            "clean code",
+            "solid principles"
+          ]
+        },
+        {
+          "concept": "Relational Databases",
+          "options": [
+            "sql",
+            "postgresql",
+            "mysql"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Containers & Kubernetes",
+          "options": [
+            "docker",
+            "kubernetes"
+          ]
+        },
+        {
+          "concept": "Cloud Platforms",
+          "options": [
+            "amazon web services",
+            "aws",
+            "gcp",
+            "azure"
+          ]
+        },
+        {
+          "concept": "Distributed Messaging",
+          "options": [
+            "apache kafka",
+            "kafka",
+            "rabbitmq"
+          ]
+        },
+        {
+          "concept": "CI/CD",
+          "options": [
+            "ci/cd",
+            "jenkins"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Infrastructure as Code",
+          "options": [
+            "terraform",
+            "ansible"
+          ]
+        },
+        {
+          "concept": "Service Mesh",
+          "options": [
+            "istio",
+            "service mesh"
+          ]
+        }
+      ]
+    }
   },
   "linux administrator": {
     "display_name": "LINUX ADMINISTRATOR",
@@ -3476,10 +4611,9 @@
     "display_name": "RELEASE MANAGER",
     "skills": [
       "Release Management",
-      "CI/CD Pipelines",
+      "CI/CD",
       "Coordination",
-      "Communication",
-      "Ci/Cd"
+      "Communication"
     ],
     "certifications": [
       "ITIL 4 Foundation",
@@ -3502,12 +4636,11 @@
   "ux/ui designer": {
     "display_name": "UX/UI DESIGNER",
     "skills": [
-      "UX/UI Design",
+      "UI/UX Design",
       "User Research",
       "Prototyping",
       "Usability Testing",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX"
     ],
     "certifications": [
       "Nielsen Norman Group UX Certification",
@@ -3526,17 +4659,177 @@
     "certifications": [
       "AWS Certified Developer - Associate",
       "Oracle Certified Java Developer"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Backend Language",
+          "options": [
+            "python",
+            "java",
+            "node.js",
+            "go",
+            "c#",
+            "ruby",
+            "php",
+            "rust",
+            "typescript"
+          ]
+        },
+        {
+          "concept": "Backend Framework",
+          "options": [
+            "fastapi",
+            "django",
+            "flask",
+            "spring boot",
+            "spring",
+            "express.js",
+            ".net",
+            "asp.net",
+            ".net core",
+            "ruby on rails",
+            "laravel"
+          ]
+        },
+        {
+          "concept": "Relational / NoSQL Database",
+          "options": [
+            "postgresql",
+            "mysql",
+            "mongodb",
+            "sqlite",
+            "sql",
+            "oracle",
+            "sql server",
+            "dynamodb",
+            "pgvector"
+          ]
+        },
+        {
+          "concept": "API Development",
+          "options": [
+            "rest api",
+            "rest apis",
+            "graphql",
+            "grpc",
+            "microservices",
+            "api",
+            "openapi",
+            "swagger",
+            "jwt",
+            "oauth2"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Docker / Containers",
+          "options": [
+            "docker",
+            "containerization"
+          ]
+        },
+        {
+          "concept": "Linux / Unix Environment",
+          "options": [
+            "linux",
+            "unix",
+            "bash",
+            "shell"
+          ]
+        },
+        {
+          "concept": "Cloud Platform Basics",
+          "options": [
+            "aws",
+            "aws ec2",
+            "aws s3",
+            "aws lambda",
+            "aws rds",
+            "azure",
+            "gcp",
+            "google cloud",
+            "cloud computing"
+          ]
+        },
+        {
+          "concept": "ORM / Caching",
+          "options": [
+            "sqlalchemy",
+            "prisma",
+            "hibernate",
+            "typeorm",
+            "drizzle",
+            "alembic",
+            "redis"
+          ]
+        },
+        {
+          "concept": "Testing & CI/CD",
+          "options": [
+            "pytest",
+            "unit testing",
+            "integration testing",
+            "postman",
+            "ci/cd",
+            "github actions"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Kubernetes",
+          "options": [
+            "kubernetes",
+            "helm",
+            "argocd"
+          ]
+        },
+        {
+          "concept": "Terraform / IaC",
+          "options": [
+            "terraform",
+            "infrastructure as code",
+            "aws cloudformation"
+          ]
+        },
+        {
+          "concept": "Configuration Management",
+          "options": [
+            "ansible",
+            "puppet",
+            "chef",
+            "configuration management"
+          ]
+        },
+        {
+          "concept": "Enterprise Build Systems",
+          "options": [
+            "build systems",
+            "jenkins",
+            "spinnaker",
+            "tekton"
+          ]
+        }
+      ]
+    }
   },
   "web designer": {
     "display_name": "WEB DESIGNER",
     "skills": [
       "Web Design",
       "Graphic Design",
-      "UI/UX Principles",
+      "UI/UX Design",
       "Wireframing",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX"
     ],
     "certifications": [
       "Adobe Certified Expert (ACE)",
@@ -3654,7 +4947,12 @@
   "internet engineer": {
     "display_name": "INTERNET ENGINEER",
     "skills": [
-      "Networking Protocols",
+      "TCP/IP",
+      "Routing",
+      "Switching",
+      "OSPF",
+      "DNS",
+      "DHCP",
       "Internet Technologies",
       "System Administration",
       "Security"
@@ -3672,7 +4970,7 @@
       "JavaScript",
       "UI/UX Design",
       "Responsive Design",
-      "Ui/Ux"
+      "UI/UX"
     ],
     "certifications": [
       "Google Mobile Web Specialist",
@@ -3683,7 +4981,8 @@
     "display_name": "MOBILE DEVELOPER",
     "skills": [
       "Mobile App Development",
-      "iOS/Android SDKs",
+      "iOS",
+      "Android SDK",
       "UI/UX Design",
       "Programming Languages"
     ],
@@ -3765,15 +5064,99 @@
   "artificial intelligence engineer": {
     "display_name": "ARTIFICIAL INTELLIGENCE ENGINEER",
     "skills": [
-      "AI/ML Algorithms",
-      "Python",
+      "Machine Learning",
       "Deep Learning",
+      "Python",
       "Neural Networks"
     ],
     "certifications": [
       "TensorFlow Developer Certificate",
       "AWS Certified Machine Learning - Specialty"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Python & Numerical Stack",
+          "options": [
+            "python",
+            "numpy",
+            "pandas",
+            "scikit-learn"
+          ]
+        },
+        {
+          "concept": "ML / Deep Learning Frameworks",
+          "options": [
+            "pytorch",
+            "tensorflow",
+            "keras",
+            "xgboost",
+            "machine learning",
+            "deep learning"
+          ]
+        },
+        {
+          "concept": "Data & Feature Engineering",
+          "options": [
+            "sql",
+            "postgresql",
+            "feature engineering",
+            "data analysis",
+            "nlp",
+            "llm"
+          ]
+        },
+        {
+          "concept": "Model Serving & APIs",
+          "options": [
+            "fastapi",
+            "rest api",
+            "model deployment",
+            "docker"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Experiment Tracking & Pipelines",
+          "options": [
+            "mlflow",
+            "airflow",
+            "mlops",
+            "hugging face",
+            "transformers"
+          ]
+        },
+        {
+          "concept": "Vector DB & Cloud",
+          "options": [
+            "pgvector",
+            "pinecone",
+            "aws",
+            "gcp",
+            "linux"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Distributed ML Orchestration",
+          "options": [
+            "kubeflow",
+            "kubernetes",
+            "terraform",
+            "spark"
+          ]
+        }
+      ]
+    }
   },
   "database architect": {
     "display_name": "DATABASE ARCHITECT",
@@ -3941,7 +5324,12 @@
   "network security engineer": {
     "display_name": "NETWORK SECURITY ENGINEER",
     "skills": [
-      "Networking Protocols",
+      "TCP/IP",
+      "Routing",
+      "Switching",
+      "OSPF",
+      "DNS",
+      "DHCP",
       "Security Protocols",
       "Firewall Management",
       "Intrusion Detection",
@@ -4024,7 +5412,7 @@
       "Technical Support",
       "Troubleshooting",
       "Customer Service",
-      "Hardware/Software"
+      "Linux"
     ],
     "certifications": [
       "CompTIA A+",
@@ -4234,8 +5622,8 @@
       "User Research",
       "Prototyping",
       "Usability Testing",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX",
+      "UI/UX Design"
     ],
     "certifications": [
       "Google UX Design Certificate",
@@ -4287,8 +5675,8 @@
     "skills": [
       "Technical Support",
       "Administrative Support",
-      "Hardware/Software",
-      "Troubleshooting"
+      "Troubleshooting",
+      "Linux"
     ],
     "certifications": [
       "CompTIA IT Fundamentals+",
@@ -4573,7 +5961,7 @@
       "Technical Support",
       "Troubleshooting",
       "Customer Service",
-      "Hardware/Software"
+      "Linux"
     ],
     "certifications": [
       "CompTIA A+",
@@ -4744,7 +6132,7 @@
     "skills": [
       "Technical Support",
       "Troubleshooting",
-      "Hardware/Software",
+      "Linux",
       "Networking"
     ],
     "certifications": [
@@ -4756,7 +6144,8 @@
     "display_name": "IT SYSTEMS ADMINISTRATOR",
     "skills": [
       "System Administration",
-      "Linux/Windows Servers",
+      "Linux",
+      "Windows",
       "Troubleshooting",
       "Scripting"
     ],
@@ -4843,18 +6232,123 @@
     "certifications": [
       "AWS Certified Developer",
       "Microsoft Certified: Azure Developer Associate"
-    ]
+    ],
+    "tiered_skills": {
+      "tier1": [
+        {
+          "concept": "Core Programming Language",
+          "options": [
+            "python",
+            "java",
+            "c++",
+            "javascript",
+            "typescript",
+            "go",
+            "c#"
+          ]
+        },
+        {
+          "concept": "Data Structures & Algorithms",
+          "options": [
+            "algorithms",
+            "data structures",
+            "object oriented programming",
+            "design patterns",
+            "clean code"
+          ]
+        },
+        {
+          "concept": "Databases & SQL",
+          "options": [
+            "sql",
+            "postgresql",
+            "mysql",
+            "mongodb",
+            "sqlite"
+          ]
+        },
+        {
+          "concept": "Software & API Design",
+          "options": [
+            "rest api",
+            "rest apis",
+            "api",
+            "software design",
+            "fastapi",
+            "django",
+            "spring boot",
+            "react",
+            "node.js"
+          ]
+        },
+        {
+          "concept": "Version Control",
+          "options": [
+            "git",
+            "github"
+          ]
+        }
+      ],
+      "tier2": [
+        {
+          "concept": "Testing & Debugging",
+          "options": [
+            "unit testing",
+            "pytest",
+            "jest",
+            "integration testing"
+          ]
+        },
+        {
+          "concept": "Linux & Containers",
+          "options": [
+            "linux",
+            "docker",
+            "containerization"
+          ]
+        },
+        {
+          "concept": "Cloud & CI/CD",
+          "options": [
+            "aws",
+            "aws ec2",
+            "azure",
+            "gcp",
+            "ci/cd",
+            "github actions"
+          ]
+        }
+      ],
+      "tier3": [
+        {
+          "concept": "Kubernetes & IaC",
+          "options": [
+            "kubernetes",
+            "terraform",
+            "ansible",
+            "helm"
+          ]
+        },
+        {
+          "concept": "Distributed Streaming",
+          "options": [
+            "kafka",
+            "rabbitmq",
+            "grpc"
+          ]
+        }
+      ]
+    }
   },
   "application designer": {
     "display_name": "APPLICATION DESIGNER",
     "skills": [
       "Application Design",
-      "UI/UX Principles",
+      "UI/UX Design",
       "Programming Languages",
       "Software Architecture",
       "Design Patterns",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX"
     ],
     "certifications": [
       "Google UX Design Certificate",
@@ -4921,8 +6415,8 @@
       "Usability Testing",
       "Data Analysis",
       "Reporting",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX",
+      "UI/UX Design"
     ],
     "certifications": [
       "Nielsen Norman Group UX Certification",
@@ -4932,12 +6426,11 @@
   "ux/ui specialist": {
     "display_name": "UX/UI SPECIALIST",
     "skills": [
-      "UX/UI Design",
+      "UI/UX Design",
       "User Research",
       "Prototyping",
       "Usability Testing",
-      "Ui/Ux",
-      "Ui/Ux Design"
+      "UI/UX"
     ],
     "certifications": [
       "Interaction Design Foundation (IDF) Certification",
@@ -4948,7 +6441,7 @@
     "display_name": "ANIMATOR",
     "skills": [
       "Animation Software",
-      "2D/3D Animation",
+      "3D Modeling",
       "Storyboarding",
       "Visual Effects"
     ],
@@ -5018,7 +6511,7 @@
       "Storyboarding",
       "Drawing",
       "Visual Communication",
-      "Film/Animation"
+      "Animation"
     ],
     "certifications": [
       "Storyboard Pro Certification",
@@ -5174,7 +6667,8 @@
   "ai researcher": {
     "display_name": "AI RESEARCHER",
     "skills": [
-      "AI/ML Algorithms",
+      "Machine Learning",
+      "Deep Learning",
       "Python",
       "Research Methodologies",
       "Data Analysis",
@@ -5189,7 +6683,9 @@
   "ai software architect": {
     "display_name": "AI SOFTWARE ARCHITECT",
     "skills": [
-      "AI/ML Architecture",
+      "Machine Learning",
+      "Deep Learning",
+      "Neural Networks",
       "Software Design",
       "Cloud Computing",
       "Data Modeling"

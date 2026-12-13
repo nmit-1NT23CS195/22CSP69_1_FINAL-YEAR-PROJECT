@@ -37,6 +37,14 @@ const PREREQUISITE_MODULES = [
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+const TIMEFRAMES = [
+  { key: '1D', label: '1D', ms: 24 * 60 * 60 * 1000, emptyMsg: 'No snapshots recorded in the last 24 hours — switch to 1W, 1M, or ALL' },
+  { key: '1W', label: '1W', ms: 7 * 24 * 60 * 60 * 1000, emptyMsg: 'No snapshots recorded in the last 7 days — switch to 1M, 1Y, or ALL' },
+  { key: '1M', label: '1M', ms: 30 * 24 * 60 * 60 * 1000, emptyMsg: 'No snapshots recorded in the last 30 days — switch to 1Y or ALL' },
+  { key: '1Y', label: '1Y', ms: 365 * 24 * 60 * 60 * 1000, emptyMsg: 'No snapshots recorded in the last 12 months — switch to ALL' },
+  { key: 'ALL', label: 'ALL', ms: null, emptyMsg: '' },
+];
+
 function formatChartDate(iso, includeYear = false) {
   if (!iso) return '—';
   const d = new Date(iso);
@@ -51,6 +59,21 @@ function formatChartDate(iso, includeYear = false) {
   return includeYear
     ? `${day} ${mon} ${yr}, ${hrs}:${mins} ${ampm}`
     : `${day} ${mon}, ${hrs}:${mins} ${ampm}`;
+}
+
+function formatAxisDate(iso, range) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  if (range === '1D') {
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  const day = String(d.getDate()).padStart(2, '0');
+  const mon = MONTHS[d.getMonth()];
+  if (range === '1W' || range === '1M') {
+    return `${day} ${mon}`;
+  }
+  return `${mon} ${d.getFullYear()}`;
 }
 
 function ScoreArcGauge({ score, locked }) {
@@ -108,6 +131,7 @@ function ScoreArcGauge({ score, locked }) {
 function GrowwTrajectoryChart({ history, prsStage }) {
   const svgRef = useRef(null);
   const [hoverIdx, setHoverIdx] = useState(null);
+  const [range, setRange] = useState('ALL');
 
   if (!history || history.length === 0) {
     return (
@@ -115,6 +139,47 @@ function GrowwTrajectoryChart({ history, prsStage }) {
         {prsStage === 'locked'
           ? 'Trajectory unlocks alongside your initial PRS once Modules A, B, and C are completed.'
           : 'Complete diagnostics or save CGPA updates to track your live readiness trajectory.'}
+      </div>
+    );
+  }
+
+  const activeTf = TIMEFRAMES.find((t) => t.key === range) || TIMEFRAMES[TIMEFRAMES.length - 1];
+  const cutoffMs = activeTf.ms != null ? Date.now() - activeTf.ms : null;
+  const filteredHistory = cutoffMs != null
+    ? history.filter((item) => {
+        const ts = item?.created_at ? new Date(item.created_at).getTime() : NaN;
+        return Number.isFinite(ts) && ts >= cutoffMs;
+      })
+    : history;
+
+  if (filteredHistory.length === 0) {
+    return (
+      <div className="rounded-2xl bg-[#FAF9FC] border border-slate-200/80 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+            <TrendingUp className="w-3.5 h-3.5 text-slate-600" />
+            Trajectory (0 snapshots)
+          </span>
+          <div className="inline-flex items-center gap-1 bg-white border border-slate-200/80 rounded-xl p-0.5">
+            {TIMEFRAMES.map((tf) => (
+              <button
+                key={tf.key}
+                type="button"
+                onClick={() => { setRange(tf.key); setHoverIdx(null); }}
+                className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-colors ${
+                  range === tf.key
+                    ? 'bg-zinc-900 text-white'
+                    : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                {tf.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="h-32 flex items-center justify-center px-4 text-center text-xs text-slate-500 font-medium">
+          {activeTf.emptyMsg || 'No snapshots recorded in this timeframe — switch to ALL'}
+        </div>
       </div>
     );
   }
@@ -128,7 +193,7 @@ function GrowwTrajectoryChart({ history, prsStage }) {
   const innerW = w - padLeft - padRight;
   const innerH = h - padTop - padBottom;
 
-  const rawVals = history.map((item) => Math.min(100, Math.max(0, Number(item.prs_score) || 0)));
+  const rawVals = filteredHistory.map((item) => Math.min(100, Math.max(0, Number(item.prs_score) || 0)));
   const dataMin = Math.min(...rawVals);
   const dataMax = Math.max(...rawVals);
   const minY = Math.max(0, Math.floor((dataMin - 8) / 5) * 5);
@@ -138,10 +203,10 @@ function GrowwTrajectoryChart({ history, prsStage }) {
   const midY = (effMinY + effMaxY) / 2;
   const rangeY = Math.max(effMaxY - effMinY, 1);
 
-  const coords = history.map((item, i) => {
-    const x = history.length === 1
+  const coords = filteredHistory.map((item, i) => {
+    const x = filteredHistory.length === 1
       ? padLeft + innerW / 2
-      : padLeft + (i / (history.length - 1)) * innerW;
+      : padLeft + (i / (filteredHistory.length - 1)) * innerW;
     const val = Math.min(100, Math.max(0, Number(item.prs_score) || 0));
     const y = padTop + innerH - ((val - effMinY) / rangeY) * innerH;
     return {
@@ -150,7 +215,7 @@ function GrowwTrajectoryChart({ history, prsStage }) {
       val,
       stage: item.stage || 'final',
       createdAt: item.created_at,
-      prevVal: i > 0 ? Math.min(100, Math.max(0, Number(history[i - 1].prs_score) || 0)) : null,
+      prevVal: i > 0 ? Math.min(100, Math.max(0, Number(filteredHistory[i - 1].prs_score) || 0)) : null,
     };
   });
 
@@ -173,14 +238,14 @@ function GrowwTrajectoryChart({ history, prsStage }) {
 
   const xTicks = [];
   if (coords.length === 1) {
-    xTicks.push({ label: formatChartDate(coords[0].createdAt), x: coords[0].x, anchor: 'middle' });
+    xTicks.push({ label: formatAxisDate(coords[0].createdAt, range), x: coords[0].x, anchor: 'middle' });
   } else {
-    xTicks.push({ label: formatChartDate(coords[0].createdAt), x: coords[0].x, anchor: 'start' });
+    xTicks.push({ label: formatAxisDate(coords[0].createdAt, range), x: coords[0].x, anchor: 'start' });
     if (coords.length >= 3) {
       const midIdx = Math.floor((coords.length - 1) / 2);
-      xTicks.push({ label: formatChartDate(coords[midIdx].createdAt), x: coords[midIdx].x, anchor: 'middle' });
+      xTicks.push({ label: formatAxisDate(coords[midIdx].createdAt, range), x: coords[midIdx].x, anchor: 'middle' });
     }
-    xTicks.push({ label: formatChartDate(coords[coords.length - 1].createdAt), x: coords[coords.length - 1].x, anchor: 'end' });
+    xTicks.push({ label: formatAxisDate(coords[coords.length - 1].createdAt, range), x: coords[coords.length - 1].x, anchor: 'end' });
   }
 
   const updateHoverFromClientX = (clientX) => {
@@ -208,19 +273,35 @@ function GrowwTrajectoryChart({ history, prsStage }) {
   return (
     <div className="rounded-2xl bg-[#FAF9FC] border border-slate-200/80 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-          <TrendingUp className="w-3.5 h-3.5 text-slate-600" />
-          Trajectory ({history.length} {history.length === 1 ? 'snapshot' : 'snapshots'})
-        </span>
         <div className="flex items-center gap-2">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+            <TrendingUp className="w-3.5 h-3.5 text-slate-600" />
+            Trajectory ({filteredHistory.length} {filteredHistory.length === 1 ? 'snapshot' : 'snapshots'})
+          </span>
           <span className="text-[11px] font-bold text-[#141418] tabular-nums">
             {lastVal.toFixed(1)} / 100
           </span>
-          {history.length >= 2 && (
+          {filteredHistory.length >= 2 && (
             <span className={`text-[11px] font-mono font-bold ${trendPositive ? 'text-emerald-700' : 'text-rose-700'}`}>
               {overallDelta >= 0 ? '+' : ''}{overallDelta.toFixed(1)} pts
             </span>
           )}
+        </div>
+        <div className="inline-flex items-center gap-1 bg-white border border-slate-200/80 rounded-xl p-0.5">
+          {TIMEFRAMES.map((tf) => (
+            <button
+              key={tf.key}
+              type="button"
+              onClick={() => { setRange(tf.key); setHoverIdx(null); }}
+              className={`px-2 py-0.5 rounded-lg text-[10px] font-bold transition-colors ${
+                range === tf.key
+                  ? 'bg-zinc-900 text-white'
+                  : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              {tf.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -390,7 +471,7 @@ export default function PRSPanel({ onNavigateModule, onPrsLoaded }) {
     try {
       const [compRes, histRes] = await Promise.all([
         apiFetch('/api/prs/compute', { signal }),
-        apiFetch('/api/prs/history', { signal }),
+        apiFetch('/api/prs/history?limit=365', { signal }),
       ]);
       if (!compRes.ok) {
         const txt = await compRes.text().catch(() => '');

@@ -1,72 +1,50 @@
 """
 scoring_service.py
 ==================
-Multi-signal weighted scoring engine for the ATS pipeline.
+Multi-signal concept-tiered scoring engine for the ATS pipeline.
 
-Upgrades from the original:
-    1. Stop-word filtering: compute_keyword_score now uses SpaCy's stop-word
-       list to strip common English stop words before set intersection,
-       eliminating false matches on "the", "and", "is", etc.
-    2. Goldilocks quality scoring: penalizes both too-short AND too-long resumes.
-    3. Contextual weighting: skills found in Experience/Projects sections
-       receive 2x score multiplier in the technical score calculation.
-    4. New weight distribution (40/15/10/10/10/5/10) incorporating
-       semantic similarity and TF-IDF relevance scores.
-
-All original function signatures are preserved for backward compatibility.
-New functions accept additional optional parameters.
+Features:
+    1. 3-Tier Role Concept Weighting:
+       - Tier 1 (60%): Core role primitives (concept-group aware)
+       - Tier 2 (30%): Supporting production ecosystem
+       - Tier 3 (10% on Junior/Mid; promoted on Senior/DevOps): Senior differentiators
+    2. Evidence Proof Multiplier:
+       - Verified in Projects/Experience: 1.0x credit
+       - Listed only in Skills/Unverified: 0.55x credit
+       - Missing: 0.0x credit
+    3. Bonus-Only Certifications (+0 to +5 pts max, zero penalty)
+    4. 75% Deterministic / 25% LLM Composite (no artificial score floor;
+       renormalizes across deterministic slice if LLM is unavailable).
 """
 
 import logging
 from typing import Any, Dict, List, Optional, Set
 
-# ---------------------------------------------------------------------------
-# Logger
-# ---------------------------------------------------------------------------
 logger = logging.getLogger(__name__)
 
-# ---------------------------------------------------------------------------
-# SpaCy Stop Words — loaded lazily, fallback to basic set if unavailable
-# ---------------------------------------------------------------------------
 _STOP_WORDS: Optional[Set[str]] = None
+
+_TIER3_INFRA_TERMS: frozenset[str] = frozenset({
+    "kubernetes", "helm", "argocd", "terraform", "infrastructure as code",
+    "aws cloudformation", "ansible", "puppet", "chef", "configuration management",
+    "build systems", "jenkins", "spinnaker", "tekton", "kubeflow", "istio",
+})
 
 
 def _get_stop_words() -> Set[str]:
-    """
-    Load SpaCy's English stop-word list.
-    Falls back to a basic hardcoded set if SpaCy is unavailable.
-
-    Returns:
-        A set of lowercase stop words.
-    """
     global _STOP_WORDS
-
     if _STOP_WORDS is not None:
         return _STOP_WORDS
 
     try:
         import spacy
-
         try:
             nlp = spacy.load("en_core_web_sm")
         except OSError:
-            # Try auto-download
-            try:
-                from spacy.cli import download
-                download("en_core_web_sm")
-                nlp = spacy.load("en_core_web_sm")
-            except Exception:
-                raise ImportError("SpaCy model unavailable")
-
+            raise ImportError("SpaCy model unavailable")
         _STOP_WORDS = nlp.Defaults.stop_words
-        logger.info("Loaded %d SpaCy stop words", len(_STOP_WORDS))
         return _STOP_WORDS
-
-    except (ImportError, Exception) as exc:
-        logger.warning(
-            "SpaCy stop words unavailable (%s) — using fallback set", exc
-        )
-        # Fallback: basic English stop words
+    except Exception:
         _STOP_WORDS = {
             "a", "an", "the", "and", "or", "but", "in", "on", "at", "to",
             "for", "of", "with", "by", "from", "is", "are", "was", "were",
@@ -85,29 +63,24 @@ def _get_stop_words() -> Set[str]:
         return _STOP_WORDS
 
 
-# ===========================================================================
-# Weight Function (preserved)
-# ===========================================================================
-
 def get_weight(skill: str, priority_skills: Set[str]) -> int:
-    """
-    Return the weight multiplier for a skill.
-
-    Priority skills receive 5x weight; all others receive 1x.
-
-    Args:
-        skill:           The skill name (lowercase).
-        priority_skills: Set of high-priority skill names.
-
-    Returns:
-        Integer weight: 5 for priority skills, 1 for standard.
-    """
+    """Return the weight multiplier for a skill (5x for priority, 1x standard)."""
     return 5 if skill in priority_skills else 1
 
 
-# ===========================================================================
-# Weighted Skill Score (enhanced with contextual weights)
-# ===========================================================================
+def _evidence_multiplier(skill: str, resume_set: Set[str], contextual_weights: Optional[Dict[str, float]]) -> float:
+    """
+    Evidence Proof Multiplier:
+      - Verified in Experience/Projects (contextual >= 2.0): 1.0x
+      - Listed only in Skills / unverified (< 2.0):       0.55x
+      - Missing:                                           0.0x
+    """
+    if skill not in resume_set:
+        return 0.0
+    if contextual_weights is None:
+        return 1.0
+    return 1.0 if contextual_weights.get(skill, 1.0) >= 2.0 else 0.55
+
 
 def compute_weighted_skill_score(
     required_skills: List[str],
@@ -115,175 +88,157 @@ def compute_weighted_skill_score(
     priority_skills: Set[str],
     contextual_weights: Optional[Dict[str, float]] = None,
 ) -> float:
-    """
-    Calculate a weighted skill match score.
-
-    Each required skill has a base weight (5x for priority, 1x for standard).
-    If contextual_weights are provided (from section-aware extraction),
-    matched skills are further multiplied by their contextual weight
-    (2x for Experience/Projects, 1x for Skills section).
-
-    Args:
-        required_skills:    List of skills required by the JD.
-        resume_skills:      List of skills found in the resume.
-        priority_skills:    Set of high-priority skills.
-        contextual_weights: Optional dict of skill → contextual multiplier.
-
-    Returns:
-        Float score in [0.0, 1.0].
-    """
+    """Weighted skill match score in [0.0, 1.0] using 1.0x / 0.55x / 0.0x evidence proof."""
     if not required_skills:
         return 0.0
 
-    required_set: Set[str] = set(s.strip().lower() for s in required_skills if s)
-    resume_set: Set[str] = set(s.strip().lower() for s in resume_skills if s)
+    required_set: Set[str] = {s.strip().lower() for s in required_skills if s and s.strip()}
+    resume_set: Set[str] = {s.strip().lower() for s in resume_skills if s and s.strip()}
 
-    total_weight: float = 0.0
-    matched_weight: float = 0.0
-
+    total_weight = 0.0
+    matched_weight = 0.0
     for skill in required_set:
-        base_weight: int = get_weight(skill, priority_skills)
-
-        # The maximum possible weight includes contextual bonus
-        # (assume 2x as max contextual multiplier for normalization)
-        max_contextual = 2.0 if contextual_weights else 1.0
-        total_weight += base_weight * max_contextual
-
-        if skill in resume_set:
-            # Apply contextual multiplier if available
-            ctx_multiplier: float = 1.0
-            if contextual_weights and skill in contextual_weights:
-                ctx_multiplier = contextual_weights[skill]
-
-            matched_weight += base_weight * ctx_multiplier
+        base_weight = get_weight(skill, priority_skills)
+        total_weight += float(base_weight)
+        matched_weight += float(base_weight) * _evidence_multiplier(skill, resume_set, contextual_weights)
 
     return matched_weight / total_weight if total_weight > 0 else 0.0
 
 
-# ===========================================================================
-# Backward Compatibility Wrapper
-# ===========================================================================
+def compute_tiered_concept_score(
+    tiered_concepts: Optional[Dict[str, Any]],
+    jd_skills: List[str],
+    resume_skills: List[str],
+    priority_skills: Set[str],
+    contextual_weights: Optional[Dict[str, float]] = None,
+) -> Dict[str, Any]:
+    """
+    Compute 3-tier role/JD concept coverage with 1.0x / 0.55x / 0.0x evidence proof.
+    Never applies an artificial score floor.
+    """
+    resume_set: Set[str] = {s.strip().lower() for s in resume_skills if s and s.strip()}
+
+    if not tiered_concepts:
+        req_set = [s.strip().lower() for s in jd_skills if s and s.strip()]
+        t1 = [{"concept": s.title(), "options": [s]} for s in req_set if s in priority_skills and s not in _TIER3_INFRA_TERMS]
+        t2 = [{"concept": s.title(), "options": [s]} for s in req_set if s not in priority_skills and s not in _TIER3_INFRA_TERMS]
+        t3 = [{"concept": s.title(), "options": [s]} for s in req_set if s in _TIER3_INFRA_TERMS]
+        if not t1 and t2:
+            split = max(1, (len(t2) + 1) // 2)
+            t1, t2 = t2[:split], t2[split:]
+        tiered_concepts = {
+            "seniority": "mid",
+            "tier1": t1,
+            "tier2": t2,
+            "tier3": t3,
+            "weights": {"tier1": 0.60, "tier2": 0.30, "tier3": 0.10},
+        }
+
+    raw_weights = dict(tiered_concepts.get("weights", {"tier1": 0.60, "tier2": 0.30, "tier3": 0.10}))
+    tiers_map = {
+        "tier1": tiered_concepts.get("tier1", []),
+        "tier2": tiered_concepts.get("tier2", []),
+        "tier3": tiered_concepts.get("tier3", []),
+    }
+
+    tier_scores: Dict[str, float] = {}
+    missing_by_tier: Dict[str, List[str]] = {"tier1": [], "tier2": [], "tier3": []}
+    matched_concepts: List[str] = []
+    unverified_concepts: List[str] = []
+
+    active_weight_sum = 0.0
+    for t_key, slots in tiers_map.items():
+        w = float(raw_weights.get(t_key, 0.0))
+        if not slots or w <= 0.0:
+            tier_scores[t_key] = 0.0
+            continue
+        active_weight_sum += w
+        slot_sum = 0.0
+        for slot in slots:
+            concept_name = str(slot.get("concept") or "Skill")
+            options = [str(o).strip().lower() for o in slot.get("options", []) if str(o).strip()]
+            best_credit = 0.0
+            best_opt = ""
+            for opt in options:
+                c = _evidence_multiplier(opt, resume_set, contextual_weights)
+                if c > best_credit:
+                    best_credit = c
+                    best_opt = opt
+            slot_sum += best_credit
+            if best_credit >= 1.0:
+                matched_concepts.append(best_opt or concept_name)
+            elif best_credit > 0.0:
+                unverified_concepts.append(best_opt or concept_name)
+            else:
+                examples = ", ".join(o.title() for o in options[:3])
+                missing_by_tier[t_key].append(f"{concept_name} ({examples})" if examples else concept_name)
+        tier_scores[t_key] = slot_sum / len(slots)
+
+    if active_weight_sum <= 0.0:
+        composite_skill = compute_weighted_skill_score(jd_skills, resume_skills, priority_skills, contextual_weights)
+    else:
+        composite_skill = sum(
+            (float(raw_weights.get(t_key, 0.0)) / active_weight_sum) * tier_scores[t_key]
+            for t_key in ("tier1", "tier2", "tier3")
+            if tiers_map[t_key] and float(raw_weights.get(t_key, 0.0)) > 0.0
+        )
+
+    return {
+        "skill_score": round(min(max(composite_skill, 0.0), 1.0), 4),
+        "tier1_score": round(tier_scores["tier1"] * 100.0, 2),
+        "tier2_score": round(tier_scores["tier2"] * 100.0, 2),
+        "tier3_score": round(tier_scores["tier3"] * 100.0, 2),
+        "weights": raw_weights,
+        "seniority": tiered_concepts.get("seniority", "mid"),
+        "missing_tier1_gaps": missing_by_tier["tier1"],
+        "missing_tier2_gaps": missing_by_tier["tier2"],
+        "missing_tier3_optional": missing_by_tier["tier3"],
+        "matched_concepts": matched_concepts,
+        "unverified_concepts": unverified_concepts,
+    }
+
 
 def compute_ats_score(required_skills: List[str], resume_skills: List[str]) -> float:
-    """
-    Old function wrapper (used by existing APIs).
-    Now internally calls weighted logic with default weights.
-
-    Args:
-        required_skills: Skills required by the JD.
-        resume_skills:   Skills found in the resume.
-
-    Returns:
-        Float score in [0.0, 1.0].
-    """
-    required_set: Set[str] = set(s.strip().lower() for s in required_skills if s)
-    resume_set: Set[str] = set(s.strip().lower() for s in resume_skills if s)
-
+    required_set: Set[str] = {s.strip().lower() for s in required_skills if s}
+    resume_set: Set[str] = {s.strip().lower() for s in resume_skills if s}
     if not required_set:
         return 0.0
+    return len(required_set & resume_set) / len(required_set)
 
-    matched: int = len(required_set & resume_set)
-    return matched / len(required_set)
-
-
-# ===========================================================================
-# Keyword Score (FIXED: stop-word filtering)
-# ===========================================================================
 
 def compute_keyword_score(resume_text: str, jd_text: str) -> float:
-    """
-    Calculate keyword overlap between resume and JD text.
-
-    FIX: Now filters out common English stop words before calculating
-    set intersection, preventing false matches on words like
-    "the", "and", "is", "for", etc.
-
-    Args:
-        resume_text: Raw resume text.
-        jd_text:     Raw job description text.
-
-    Returns:
-        Float score in [0.0, 1.0].
-    """
-    if not jd_text or not jd_text.strip():
+    if not jd_text or not jd_text.strip() or not resume_text or not resume_text.strip():
         return 0.0
-    if not resume_text or not resume_text.strip():
-        return 0.0
-
-    stop_words: Set[str] = _get_stop_words()
-
-    # Tokenize and filter stop words
-    resume_words: Set[str] = {
-        word.lower() for word in resume_text.split()
-        if word.lower() not in stop_words and len(word) > 1
+    stop_words = _get_stop_words()
+    resume_words = {
+        word.strip(".,:;()[]{}").lower()
+        for word in resume_text.split()
+        if word.strip(".,:;()[]{}").lower() not in stop_words and len(word.strip(".,:;()[]{}")) > 1
     }
-    jd_words: Set[str] = {
-        word.lower() for word in jd_text.split()
-        if word.lower() not in stop_words and len(word) > 1
+    jd_words = {
+        word.strip(".,:;()[]{}").lower()
+        for word in jd_text.split()
+        if word.strip(".,:;()[]{}").lower() not in stop_words and len(word.strip(".,:;()[]{}")) > 1
     }
-
     if not jd_words:
         return 0.0
+    return len(resume_words & jd_words) / len(jd_words)
 
-    overlap: int = len(resume_words & jd_words)
-    score: float = overlap / len(jd_words)
-
-    logger.debug(
-        "Keyword score: %d/%d JD words matched (%.3f) — %d stop words filtered",
-        overlap, len(jd_words), score,
-        len(set(jd_text.lower().split())) - len(jd_words),
-    )
-
-    return score
-
-
-# ===========================================================================
-# Quality Score (UPGRADED: Goldilocks curve)
-# ===========================================================================
 
 def compute_quality_score(resume_text: str) -> float:
-    """
-    Calculate a quality score based on resume length.
-
-    Implements the "Goldilocks" scoring curve — real ATS systems penalize
-    both too-short (sparse) AND too-long (text walls) resumes.
-
-    Scoring table:
-        < 200 words   → 0.4 (too sparse)
-        200–400 words → 0.8 (acceptable)
-        400–800 words → 1.0 (optimal — the sweet spot)
-        800–1000 words → 0.7 (getting verbose)
-        > 1000 words  → 0.4 (text wall — likely un-tailored)
-
-    Args:
-        resume_text: Raw resume text.
-
-    Returns:
-        Float score in [0.0, 1.0].
-    """
     if not resume_text or not resume_text.strip():
         return 0.0
-
-    word_count: int = len(resume_text.split())
-
+    word_count = len(resume_text.split())
     if word_count < 200:
-        score = 0.4
-    elif word_count <= 400:
-        score = 0.8
-    elif word_count <= 800:
-        score = 1.0
-    elif word_count <= 1000:
-        score = 0.7
-    else:
-        score = 0.4
+        return 0.4
+    if word_count <= 400:
+        return 0.8
+    if word_count <= 800:
+        return 1.0
+    if word_count <= 1000:
+        return 0.7
+    return 0.4
 
-    logger.debug("Quality score: %d words → %.1f", word_count, score)
-    return score
-
-
-# ===========================================================================
-# Smart ATS Score (UPGRADED: new weight distribution)
-# ===========================================================================
 
 def compute_smart_ats_score(
     jd_text: str,
@@ -297,131 +252,122 @@ def compute_smart_ats_score(
     tfidf_score: float = 0.0,
     contextual_weights: Optional[Dict[str, float]] = None,
     llm_diagnosis_score: float = 0.0,
+    tiered_concepts: Optional[Dict[str, Any]] = None,
+    certification_bonus: float = 0.0,
+    llm_available: Optional[bool] = None,
+    has_explicit_jd: bool = True,
 ) -> Dict[str, Any]:
     """
-    Compute the composite ATS score using multiple weighted signals.
-
-    NEW weight distribution:
-        Technical Skill Score (weighted + contextual) = 40%
-        Semantic Similarity                          = 15%
-        TF-IDF Relevance                             = 10%
-        Soft Skills                                  = 10%
-        Action Verbs (Resume Impact)                 = 10%
-        Keyword Match (stop-word filtered)           =  5%
-        Layout Formatting (Quality Score)            = 10%
-                                                TOTAL = 100%
-
-    All original return keys are preserved. New keys are ADDED to the
-    breakdown dict for downstream ML feature engineering.
-
-    Args:
-        jd_text:             Raw job description text.
-        resume_text:         Raw resume text.
-        jd_skills:           Skills extracted from JD.
-        resume_skills:       Skills extracted from resume.
-        priority_skills:     Set of high-priority skills.
-        soft_skills:         List of soft skills found (optional).
-        action_verbs:        List of action verbs found (optional).
-        semantic_score:      Semantic similarity score [0.0–1.0] (optional).
-        tfidf_score:         TF-IDF relevance score [0.0–1.0] (optional).
-        contextual_weights:  Skill → contextual weight mapping (optional).
-        llm_diagnosis_score: LLM-based subjective score [0.0-1.0] (optional).
-
-    Returns:
-        Dict with "overall_score" and detailed "breakdown" of all components.
+    Compute composite ATS score using:
+      - 75% Deterministic Multi-Signal Engine (no artificial floor)
+      - 25% Gemini LLM Qualitative Audit (renormalizes to 100% deterministic if LLM unavailable)
+      - +0 to +5 additive bonus for matched certifications (zero penalty if absent)
     """
     soft_skills = soft_skills or []
     action_verbs = action_verbs or []
 
-    # ------------------------------------------------------------------
-    # 1. Technical Skill Score (weighted + contextual) — 40%
-    # ------------------------------------------------------------------
-    technical_score_raw: float = compute_weighted_skill_score(
-        jd_skills, resume_skills, priority_skills, contextual_weights
+    tiered_eval = compute_tiered_concept_score(
+        tiered_concepts=tiered_concepts,
+        jd_skills=jd_skills,
+        resume_skills=resume_skills,
+        priority_skills=priority_skills,
+        contextual_weights=contextual_weights,
     )
-    technical_score: float = technical_score_raw * 100
+    technical_score = tiered_eval["skill_score"] * 100.0
 
-    # ------------------------------------------------------------------
-    # 2. Semantic Similarity Score — 15%
-    # ------------------------------------------------------------------
-    semantic_display: float = semantic_score * 100
+    semantic_display = min(max(float(semantic_score), 0.0), 1.0) * 100.0
+    tfidf_display = min(max(float(tfidf_score), 0.0), 1.0) * 100.0
+    soft_skills_score = min(len(soft_skills) / 3.0, 1.0) * 100.0
+    action_verbs_score = min(len(action_verbs) / 5.0, 1.0) * 100.0
+    keyword_score = compute_keyword_score(resume_text, jd_text) * 100.0
+    quality_score = compute_quality_score(resume_text) * 100.0
 
-    # ------------------------------------------------------------------
-    # 3. TF-IDF Relevance Score — 10%
-    # ------------------------------------------------------------------
-    tfidf_display: float = tfidf_score * 100
-
-    # ------------------------------------------------------------------
-    # 4. Soft Skills Score — 10%
-    # Expecting at least 3 soft skills for a perfect score
-    # ------------------------------------------------------------------
-    soft_skills_score: float = min(len(soft_skills) / 3.0, 1.0) * 100
-
-    # ------------------------------------------------------------------
-    # 5. Action Verbs Score — 10%
-    # Expecting at least 5 action verbs for a perfect score
-    # ------------------------------------------------------------------
-    action_verbs_score: float = min(len(action_verbs) / 5.0, 1.0) * 100
-
-    # ------------------------------------------------------------------
-    # 6. Keyword Match Score (stop-word filtered) — 5%
-    # ------------------------------------------------------------------
-    keyword_score: float = compute_keyword_score(resume_text, jd_text) * 100
-
-    # ------------------------------------------------------------------
-    # 7. Quality Score (Goldilocks) — 10%
-    # ------------------------------------------------------------------
-    quality_score: float = compute_quality_score(resume_text) * 100
-
-    # ------------------------------------------------------------------
-    # Combine scores with full 7-signal algorithm (Deterministic Pipeline)
-    # ------------------------------------------------------------------
-    deterministic_pipeline: float = (
-        (technical_score * 0.40) +
-        (semantic_display * 0.15) +
-        (tfidf_display * 0.10) +
-        (soft_skills_score * 0.10) +
-        (action_verbs_score * 0.10) +
-        (keyword_score * 0.05) +
-        (quality_score * 0.10)
-    )
-
-    # ------------------------------------------------------------------
-    # The Hybrid Scoring Logic
-    # ------------------------------------------------------------------
-    if llm_diagnosis_score > 0:
-        final_score: float = (0.6 * deterministic_pipeline) + (0.4 * (llm_diagnosis_score * 100))
+    # Pure deterministic composite (weights sum to 1.00; no score floor).
+    # In Role Mode (no custom JD), rely on Tiered Concepts + Semantic Alignment +
+    # Structure/Impact so candidates are not penalized by TF-IDF/keyword bag-of-words
+    # against mutually exclusive alternative languages/frameworks in the role profile.
+    if has_explicit_jd:
+        det_weights = {
+            "technical": 0.55,
+            "semantic_similarity": 0.20,
+            "tfidf_relevance": 0.10,
+            "keyword_match": 0.05,
+            "layout_formatting": 0.04,
+            "resume_impact_verbs": 0.04,
+            "soft_skills": 0.02,
+        }
     else:
-        final_score: float = deterministic_pipeline
+        det_weights = {
+            "technical": 0.65,
+            "semantic_similarity": 0.25,
+            "tfidf_relevance": 0.00,
+            "keyword_match": 0.00,
+            "layout_formatting": 0.04,
+            "resume_impact_verbs": 0.04,
+            "soft_skills": 0.02,
+        }
+
+    deterministic_pipeline = (
+        (technical_score * det_weights["technical"])
+        + (semantic_display * det_weights["semantic_similarity"])
+        + (tfidf_display * det_weights["tfidf_relevance"])
+        + (keyword_score * det_weights["keyword_match"])
+        + (quality_score * det_weights["layout_formatting"])
+        + (action_verbs_score * det_weights["resume_impact_verbs"])
+        + (soft_skills_score * det_weights["soft_skills"])
+    )
+
+    use_llm = llm_available if llm_available is not None else (llm_diagnosis_score > 0.0)
+    clamped_llm = min(max(float(llm_diagnosis_score), 0.0), 1.0)
+    if use_llm:
+        base_composite = (0.75 * deterministic_pipeline) + (0.25 * (clamped_llm * 100.0))
+    else:
+        # Renormalize cleanly across deterministic slice when Gemini is rate-limited/unavailable
+        base_composite = deterministic_pipeline
+
+    bonus = min(5.0, max(0.0, float(certification_bonus)))
+    final_score = min(100.0, max(0.0, base_composite + bonus))
 
     logger.info(
-        "Smart ATS Score: %.2f | Tech=%.1f Sem=%.1f TFIDF=%.1f "
-        "Soft=%.1f Verbs=%.1f KW=%.1f Qual=%.1f",
-        final_score, technical_score, semantic_display, tfidf_display,
-        soft_skills_score, action_verbs_score, keyword_score, quality_score,
+        "Smart ATS Score: %.2f (det=%.2f, llm_used=%s, llm=%.2f, cert_bonus=+%.1f) | "
+        "Tech=%.1f (T1=%.1f T2=%.1f T3=%.1f) Sem=%.1f TFIDF=%.1f",
+        final_score,
+        deterministic_pipeline,
+        use_llm,
+        clamped_llm,
+        bonus,
+        technical_score,
+        tiered_eval["tier1_score"],
+        tiered_eval["tier2_score"],
+        tiered_eval["tier3_score"],
+        semantic_display,
+        tfidf_display,
     )
 
     return {
         "overall_score": round(final_score, 2),
+        "tiered_evaluation": tiered_eval,
+        "certification_bonus": round(bonus, 2),
         "breakdown": {
-            # Original keys (preserved for backward compatibility)
             "technical_score": round(technical_score, 2),
             "soft_skills_score": round(soft_skills_score, 2),
             "action_verbs_score": round(action_verbs_score, 2),
             "keyword_score": round(keyword_score, 2),
             "quality_score": round(quality_score, 2),
-            # New keys (additive — no existing keys removed)
             "semantic_similarity_score": round(semantic_display, 2),
             "tfidf_relevance_score": round(tfidf_display, 2),
-            # Weight distribution metadata for transparency
+            "deterministic_score": round(deterministic_pipeline, 2),
+            "llm_score": round(clamped_llm * 100.0, 2) if use_llm else None,
+            "certification_bonus": round(bonus, 2),
+            "tier_scores": {
+                "tier1": tiered_eval["tier1_score"],
+                "tier2": tiered_eval["tier2_score"],
+                "tier3": tiered_eval["tier3_score"],
+            },
             "weights": {
-                "technical": 0.40,
-                "semantic_similarity": 0.15,
-                "tfidf_relevance": 0.10,
-                "soft_skills": 0.10,
-                "resume_impact_verbs": 0.10,
-                "keyword_match": 0.05,
-                "layout_formatting": 0.10,
+                **det_weights,
+                "hybrid_deterministic": 0.75 if use_llm else 1.0,
+                "hybrid_llm": 0.25 if use_llm else 0.0,
             },
         },
     }

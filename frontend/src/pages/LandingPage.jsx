@@ -159,7 +159,7 @@ export default function LandingPage({ onNavigate }) {
             <h2 className="text-xs font-extrabold text-slate-500 uppercase tracking-widest">
               4-Module Multimodal Pipeline → Hybrid PRS
             </h2>
-            <span className="text-xs font-mono text-slate-500">NMIT CSE · 22CSP69</span>
+            <span className="text-xs font-mono text-slate-500">PLACEBUDDY · COGNITIVE PLACEMENT READINESS PLATFORM</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -186,7 +186,7 @@ export default function LandingPage({ onNavigate }) {
           </div>
         </section>
 
-        {/* Chrome Extension Companion Highlight */}
+        {/* Companion Extension Coming Soon Card */}
         <section className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-[#FAF9FC] border border-slate-200/80 flex items-center justify-center shrink-0">
@@ -197,21 +197,16 @@ export default function LandingPage({ onNavigate }) {
                 Companion Subsystem
               </span>
               <h3 className="text-lg font-black text-[#141418] mb-1">
-                PlaceBuddy Autonomous Chrome Extension (Manifest V3)
+                PlaceBuddy Browser Companion Extension
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed max-w-2xl">
-                Once your readiness profile is calibrated, pair it with the PlaceBuddy Autofill extension for instant ATS form mapping, Shadow DOM piercing, base64 PDF injection, and STAR-formatted Ghostwriter essay drafts.
+                Browser autofill and application assistance will be directly accessible here once the companion extension integration is enabled.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleCheckPrs}
-            className="shrink-0 inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition-colors"
-          >
-            <span>Get Started</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <span className="shrink-0 inline-flex items-center px-4 py-2 rounded-full bg-zinc-100 text-zinc-500 border border-zinc-200 text-xs font-bold cursor-default select-none">
+            Coming Soon
+          </span>
         </section>
       </main>
     </div>

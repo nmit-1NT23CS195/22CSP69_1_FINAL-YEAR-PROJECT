@@ -591,7 +591,7 @@ export default function Dashboard({ onViewChange, onEditProfile, onSignOut }) {
         </section>
 
         <p className="text-center text-xs text-slate-400 font-medium mt-12 tracking-wide">
-          PLACEBUDDY · COGNITIVE PLACEMENT READINESS COMPANION · NMIT 22CSP69
+          PLACEBUDDY · COGNITIVE PLACEMENT READINESS PLATFORM
         </p>
       </main>
     </div>

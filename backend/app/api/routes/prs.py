@@ -108,7 +108,7 @@ def compute_prs(
 
 @router.get("/history", summary="Fetch chronological PRSHistory snapshots")
 def get_prs_history(
-    limit: int = Query(default=30, ge=1, le=200),
+    limit: int = Query(default=365, ge=1, le=1000),
     current_user_id: str = Depends(get_current_user_id),
     db: Session = Depends(get_db),
 ) -> list[dict]:
